@@ -17716,7 +17716,7 @@ declare class WeaponPredictionController {
     sampleGesture /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     applyRecoil(a: any, b?: any): void;
     hasPredictedTimedRecoil /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    advance(a: any, b: any, c?: number, d?: any, e?: boolean): boolean;
+    advance(a: any, b: any, c?: number, d?: any, e?: boolean, f?: any): boolean;
     step(): void;
     reconcile(a: any): any;
     presentStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
@@ -18088,7 +18088,7 @@ declare class Manager extends PIXI.EventEmitter {
         latest: undefined;
         start: number;
     };
-    updateRemoteProjectionBlend(a: any, b: any, c: any, d: any, e?: any, f?: number): void;
+    updateRemoteProjectionBlend(a: any, b: any, c: any, d: any, e?: any, f?: number, g?: boolean): void;
     sampleRemoteCoastBody /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     advanceRemoteCoast /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     static remoteCoastWeight(a: any): number;
@@ -18167,7 +18167,7 @@ declare class Manager extends PIXI.EventEmitter {
     captureProjectileImpact(a: any, b: any, c?: any): void;
     applyPhysicsContacts /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     onUpdateObject(a: any): void;
-    applyPhysicsUpdate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [r] @param {any} [q] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, r?: any, q?: any): void;
+    applyPhysicsUpdate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any): void;
     preparePresentationSmoothing(a: any): void;
     capturePhysicsPresentation /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     isActorPresentationVisible(a: any): boolean;
@@ -18260,6 +18260,7 @@ declare namespace Manager {
     var REMOTE_CORRECTION_HALF_LIFE_MS: number;
     var REMOTE_CORRECTION_SNAP_PIXELS: number;
     var REMOTE_PROJECTION_BLEND_HALF_LIFE_MS: number;
+    var REMOTE_HIT_BLEND_LIMIT: number;
     var REMOTE_PROJECTION_BLEND_SNAP: number;
     var REMOTE_PROJECTION_BLEND_STALE_MS: number;
     var KINEMATIC_CORRECTION_FREQUENCY: number;
@@ -18695,7 +18696,7 @@ declare class PhysicsWorker {
     static shortestAngleDelta /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     initializePackedUpdateBatch(a?: number): void;
     growPackedUpdateBatch(): void;
-    queuePackedUpdate /** @param {any} a @param {any} b @param {any} c @param {any} d @param {any} e @param {any} f @param {any} [r] @param {any} [q] */(a: any, b: any, c: any, d: any, e: any, f: any, g?: number, h?: number, k?: number, l?: number, m?: number, n?: number, p?: number, r?: any, q?: any): void;
+    queuePackedUpdate /** @param {any} a @param {any} b @param {any} c @param {any} d @param {any} e @param {any} f @param {any} [q] @param {any} [r] */(a: any, b: any, c: any, d: any, e: any, f: any, g?: number, h?: number, k?: number, l?: number, m?: number, n?: number, p?: number, q?: any, r?: any): void;
     queuePackedContacts /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     flushPackedUpdates(): void;
     unlinkContactNode /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -18950,6 +18951,7 @@ declare class PredictionController {
     moveStartBoost: any;
     moveStartBoostEndSpeed: any;
     walkTurnMultiplier: any;
+    walkTurnMinSpeed: any;
     crouchTurnForceMultiplier: any;
     jumpAcceleration: any;
     proneJetHorizontalForce: any;
