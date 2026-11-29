@@ -10507,19 +10507,29 @@ declare class BulletTrails {
     addShot(a: any): void;
     removeShot(a: any): void;
     measure(a: any): void;
-    start(a: any): void;
-    followHeading(a: any): void;
-    moveHead /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    static path(a: any): {
+        px: Float32Array<any>;
+        py: Float32Array<any>;
+        nx: Float32Array<any>;
+        ny: Float32Array<any>;
+        plane: Float64Array<any>;
+    };
+    start /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    atHead /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    static sameHeading /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+    record /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    markSurface /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     beginContrail(a: any): void;
-    contrailPoint /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    endContrail(a: any, b?: any, c?: any): void;
+    addPoint(a: any, b: any, c: any, d: any, e: any, f?: number, g?: number): void;
+    dropPoints /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    endContrail(a: any): void;
     contrailU(a: any): number;
     drawContrails(): void;
-    addPoint /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    contact /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    trim(a: any): void;
-    quad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any): void;
-    draw /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    contact /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    pathQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] @param {any} [t] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any, t?: any): void;
+    static surfaceWidth /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): number;
+    quad(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any): void;
+    draw(a: any, b: any, c?: any, d?: any): void;
     update(a?: number): void;
     flush(a?: number): void;
     clear(): void;
@@ -10529,7 +10539,7 @@ declare namespace BulletTrails {
     var IDLE_FRAMES: number;
     var MAX_POINTS: number;
     var MAX_FADING: number;
-    var MAX_STEP: number;
+    var JOIN_TOLERANCE: number;
     var TEXTURE_SIZE: number;
     var BAND_SIZE: number;
     var BAND_BRIGHTNESS: number[];
@@ -10539,8 +10549,7 @@ declare namespace BulletTrails {
     var CONTRAIL_LIFE: number;
     var CONTRAIL_ALPHA: number;
     var CONTRAIL_X: number;
-    var BEND_SINE: number;
-    var CONTRAIL_BEND_SPACING: number;
+    var BEND_TANGENT: number;
     var profiles: any;
     var texture: any;
 }
@@ -17744,8 +17753,9 @@ declare class RemoteHitTimeline {
     correctionTime: number | null | undefined;
     extrapolated: any;
     constructor();
-    record /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): void;
-    sample(a: any): number | null;
+    record(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: boolean): void;
+    newest(): {} | null;
+    sample(a: any, b?: number): number | null;
     samplePredicted(a: any, b?: number, c?: number): number | null;
     samplePresented /** @param {any} a @param {any} [b] */(a: any, b?: any): number | null;
     resetPresentation(): void;
@@ -17757,6 +17767,7 @@ declare namespace RemoteHitTimeline {
     var MAX_DELIVERY_EXTRAPOLATION_TICKS: number;
     var MAX_PROJECTION_TICKS: number;
     var MAX_COAST_TICKS: number;
+    var MAX_VIEW_BUFFER_TICKS: number;
     export { RemoteSnapshotClock as Clock };
 }
 declare class RemoteSnapshotClock {
@@ -17784,7 +17795,7 @@ declare class RemoteSnapshotClock {
     pinned: boolean | undefined;
     constructor();
     record /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    sample(a: any, b?: number): any;
+    sample(a: any, b?: number, c?: any): number | undefined;
     sampleProjected /** @param {any} a @param {any} [b] */(a: any, b?: any): number | undefined;
 }
 declare var linkgunwater: {};
@@ -17904,7 +17915,7 @@ declare class Manager extends PIXI.EventEmitter {
     pendingSyncOpTtl: number;
     lastTransformTick: number;
     lastAppliedTick: number;
-    remoteViewTick: any;
+    remoteViewTick: number | undefined;
     remoteSnapshotTick: any;
     remotePresentationClock: RemoteSnapshotClock | null;
     networkBodies: {};
@@ -17997,9 +18008,10 @@ declare class Manager extends PIXI.EventEmitter {
     } | undefined;
     linkGunWater: LinkGunWater | null | undefined;
     pendingOwnerUpdates: any[] | undefined;
+    bufferedRemoteView: boolean | undefined;
     remoteSnapshotTime: any;
-    remoteViewTime: number | undefined;
     remoteViewBase: any;
+    remoteViewTime: number | undefined;
     remoteViewHold: {
         ticks: number;
         fraction: number;
@@ -18430,6 +18442,8 @@ declare class DamageVolumeIndex {
     boundSweepEntry: (a: any) => void;
     motionStartPose: {};
     motionEndPose: {};
+    bufferedNextPose: {};
+    bufferedBoundaryPose: {};
     motionStartVolume: {};
     motionEndVolume: {};
     motionRayStart: {
@@ -18487,6 +18501,10 @@ declare class DamageVolumeIndex {
     markPublished(a: any, b: any, c?: any): void;
     getPublishedSource /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     findPublishedTick /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
+    sampleBufferedPose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+    sampleBufferedPoseAt(a: any, b: any, c: any, d: any, e?: boolean): boolean;
+    raycastBufferedMotion /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): boolean;
+    raycastBufferedBoundary /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any): void;
     sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
     sampleProjectedPoseAt(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
     readPublishedPosition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
@@ -18540,6 +18558,7 @@ declare namespace DamageVolumeIndex {
     var SWEEP_EPSILON: number;
     var SERVER_TICK_MS: number;
     var HISTORY_TICKS: number;
+    var MAX_VIEW_BUFFER_TICKS: number;
     var HISTORY_POSE_STRIDE: number;
     var POSE_VOLUME_STRIDE: number;
     var INITIAL_HISTORY_CAPACITY: number;
@@ -18714,7 +18733,7 @@ declare class PhysicsWorker {
         normal: any;
         frac: any;
     };
-    raycastBulletHits /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    raycastBulletHits(a: any, b: any, c: any, d?: boolean): any;
     raycast(a: any, b: any, c: any, d?: boolean, e?: boolean): false | {
         p: any;
         c: any;
