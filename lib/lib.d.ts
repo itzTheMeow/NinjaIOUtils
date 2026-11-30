@@ -8381,6 +8381,7 @@ declare class GameObject {
     presentationSourceDeltaMs: any;
     constructor(a: any);
     update(a: any): any;
+    static applySpawnVisualOffset /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
     enablePresentationSmoothing(a?: {}): this;
     setPresentationSmoothingEnabled(a: any): void;
     resetPresentationSmoothing(): void;
@@ -10489,6 +10490,10 @@ declare class BulletTrails {
     free: any[];
     contrails: any[];
     freeContrails: any[];
+    muzzleDrawOffset: {
+        x: number;
+        y: number;
+    };
     drawn: number;
     quads: number;
     time: number;
@@ -10505,6 +10510,7 @@ declare class BulletTrails {
     static getTexture(): any;
     attachLayer(): void;
     addShot(a: any): void;
+    alignSpawn(a: any): void;
     removeShot(a: any): void;
     measure(a: any): void;
     static path(a: any): {
@@ -10514,7 +10520,7 @@ declare class BulletTrails {
         ny: Float32Array<any>;
         plane: Float64Array<any>;
     };
-    start /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    start(a: any, b: any, c: any, d?: boolean): void;
     atHead /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     static sameHeading /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     record /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
@@ -10529,7 +10535,8 @@ declare class BulletTrails {
     pathQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] @param {any} [t] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any, t?: any): void;
     static surfaceWidth /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): number;
     quad(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any): void;
-    draw(a: any, b: any, c?: any, d?: any): void;
+    draw(a: any, b: any, c?: any, d?: any, e?: number, f?: number): void;
+    updateMuzzleDrawOffset(a: any): void;
     update(a?: number): void;
     flush(a?: number): void;
     clear(): void;
