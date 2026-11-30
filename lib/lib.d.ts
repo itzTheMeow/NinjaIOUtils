@@ -10531,6 +10531,8 @@ declare class BulletTrails {
     };
     drawn: number;
     quads: number;
+    pathOffsetX: number;
+    pathOffsetY: number;
     time: number;
     positions: Float32Array<ArrayBuffer>;
     uvs: Float32Array<ArrayBuffer>;
@@ -10561,6 +10563,8 @@ declare class BulletTrails {
     static sameHeading /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     startReplay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     anchorLaunch(a: any): void;
+    alignFlightLine /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    finishMuzzleAlignment(a: any): void;
     pastGate /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     recordFlight /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
     advanceReplay /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
@@ -11162,6 +11166,7 @@ declare class Canvas extends PIXI.EventEmitter {
     getWeaponMuzzle(a: any): PIXI.Point | null;
     getShotMuzzle(a: any): any;
     alignBulletSpawn(a: any, b?: any, c?: any): void;
+    alignBoltFlight(a: any): void;
     alignDeagleBulletSpawn(a: any, b?: any, c?: any): void;
     getPistolMuzzle(a: any): any;
     isWorldPointInView /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
@@ -17930,6 +17935,7 @@ declare class NetworkUpdateBuffer {
     networkIds: Map<any, any>;
     carryingBacklog: boolean;
     scratch: {};
+    poseSample: {};
     values: string | undefined;
     constructor();
     grow(): void;
@@ -19110,9 +19116,10 @@ declare class PredictionController {
     resetMovementPrediction(): void;
     predictMovement(a: any, b: any, c: any, d?: any): any;
     applyMovementPose(a: any, b?: any): any;
-    reconcileMovement(a: any): any;
+    commandStateIndex(a: any): number;
+    reconcileMovement(a: any, b?: number): any;
     recordCommandState(a: any): void;
-    reconcileCommandState(a: any): any;
+    reconcileCommandState(a: any, b?: number): any;
     trimInputHistory(a: any): void;
     applyLocalPrediction(a: any): void;
     recordLocalMotion /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -19190,7 +19197,7 @@ declare class LocalMovementPrediction {
         rollPower: number;
         reverseRollTicks: number;
     };
-    static phase(a: any): "prone" | "recover" | "roll" | "upright";
+    static rollDirection(a: any): -1 | 0 | 1;
     static step /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static animations /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
 
