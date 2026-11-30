@@ -3559,7 +3559,7 @@ declare class SapphirePanel extends PIXI.Container {
     buy(a: any): Promise<void>;
     resume(): void;
     choosePackage(): void;
-    poll /** @param {any} a @param {any} [b] */(a: any, b?: any): Promise<void>;
+    poll(a: any, b: any, c?: string): Promise<void>;
     close(): void;
     destroy(a: any): void;
 }
@@ -5989,7 +5989,7 @@ declare class TouchSpectator extends PIXI.Container {
     eventMode: string;
     hitArea: PIXI.Rectangle;
     started: number;
-    fingers: number;
+    pinched: boolean;
     tap: boolean;
     distance: number;
     constructor(a: any);
@@ -10562,7 +10562,7 @@ declare class BulletTrails {
     atHead /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     static sameHeading /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     startReplay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
-    anchorLaunch(a: any): void;
+    anchorLaunch(a: any, b?: boolean): void;
     alignFlightLine /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     finishMuzzleAlignment(a: any): void;
     pastGate /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
@@ -14940,6 +14940,7 @@ declare class Hud extends PIXI.Container {
     onKeyDown(a: any): void;
     onKeyUp(a: any): void;
     clearSpectatorNotice(): void;
+    dismissSpectatorBanner(): void;
     applySpecSetup(): void;
     drawSpectatorBar(): void;
     dismissReadyBar(): boolean;
