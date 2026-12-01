@@ -18497,6 +18497,10 @@ declare class DamageVolumeIndex {
     historySnapshots: any[];
     historicalVolume: {
         fixture: null;
+        worldCenter: {
+            x: number;
+            y: number;
+        };
         worldCenterX: number;
         worldCenterY: number;
         cos: number;
@@ -18512,6 +18516,7 @@ declare class DamageVolumeIndex {
     boundRaycastEntry: (a: any) => void;
     boundAABBEntry: (a: any) => void;
     boundSweepEntry: (a: any) => void;
+    boundBufferedSweepReport: (b: any, c?: any, d?: any, e?: any) => void;
     motionStartPose: {};
     motionEndPose: {};
     bufferedNextPose: {};
@@ -18551,11 +18556,11 @@ declare class DamageVolumeIndex {
     activeAABBUpperX: any;
     activeAABBUpperY: any;
     activeAABBReport: any;
+    activeSweepFixture: any;
     activeSweepP1: any;
     activeSweepP2: any;
     activeSweepRadius: any;
-    activeSweepFixture: any;
-    activeSweepLowerX: number | undefined;
+    activeSweepLowerX: any;
     activeSweepLowerY: number | undefined;
     activeSweepUpperX: any;
     activeSweepUpperY: any;
@@ -18575,8 +18580,8 @@ declare class DamageVolumeIndex {
     findPublishedTick /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
     sampleBufferedPose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     sampleBufferedPoseAt(a: any, b: any, c: any, d: any, e?: boolean): boolean;
-    raycastBufferedMotion /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): boolean;
-    raycastBufferedBoundary /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any): void;
+    raycastBufferedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g?: number): boolean;
+    raycastBufferedBoundary /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any): void;
     sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
     sampleProjectedPoseAt(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
     readPublishedPosition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
@@ -18588,8 +18593,9 @@ declare class DamageVolumeIndex {
     sampleHistoricalPose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     raycastMotion(a: any, b: any, c: any, d: any, e: any, f?: number): any;
     raycastMotionSegment(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
-    raycastMotionEntry /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): void;
+    raycastMotionEntry(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k?: number): void;
     static sampleVolume /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    static motionIntersection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number | null;
     raycastPresented(a: any, b: any, c: any, d?: number): number;
     raycastHistorical(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
     static raycastHistoricalVolume /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): null;
@@ -18601,8 +18607,9 @@ declare class DamageVolumeIndex {
     forEachAABBCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     queryAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     queryAABBEntry(a: any): void;
-    querySweptCircle /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any[];
+    querySweptCircle(a: any, b: any, c: any, d: any, e?: number, f?: any): any[];
     querySweptCircleEntry(a: any): void;
+    addSweepHit /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     static compareSweepHits /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
     static shouldCollide /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     static raycastVolume(a: any, b: any, c: any, d?: number): boolean;
