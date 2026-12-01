@@ -3840,6 +3840,7 @@ declare namespace InputField {
     var CHANGE: string;
     var TAB: number;
     var RegisteredFields: any[];
+    var PASSWORD_CHARS: string;
 }
 declare var pvpclient: {};
 declare class PVPClient extends EventDispatcher {
