@@ -1176,6 +1176,7 @@ declare namespace Registry {
         sound: {
             enabled: boolean;
             ambientEnabled: boolean;
+            deathSoundsEnabled: boolean;
             volume: number;
         };
     };
@@ -6183,6 +6184,7 @@ declare class Game extends PIXI.Container {
     onKeyUp(a: any): void;
     isZombieSurvivalObserver(): boolean;
     canCycleTrackedPlayers(): any;
+    canZoomCamera(a?: Player | null): any;
     getTrackablePlayerIds(): any[];
     cycleTrackedPlayer(): void;
     onMouseDown(a: any): void;
@@ -11856,6 +11858,8 @@ declare class BaseSprite extends PIXI.Container {
     update(): void;
     updateGraphics(): void;
     constructTexturedMesh(a: any): void;
+    addTexturedMesh /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    constructPaintedFaces /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     constructPolyMesh /** @param {any} a @param {any} [c] @param {any} [d] */(a: any, b?: number[], c?: any, d?: any): any;
     constructRectMesh /** @param {any} a @param {any} [c] @param {any} [d] */(a: any, b?: number[], c?: any, d?: any): any;
     constructCircleMesh /** @param {any} a @param {any} [c] @param {any} [d] */(a: any, b?: number[], c?: any, d?: any): any;
@@ -13435,6 +13439,8 @@ declare class Parallax extends PIXI.Container {
     constructor();
     clear(): void;
     initialize(a: any): void;
+    resetWarpParticle(a: any, b?: number): void;
+    positionWarpParticle(a: any): void;
     configureStarParticle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     updateStarGlints(a: any): void;
     updateParticleBounds(): void;
@@ -19589,6 +19595,7 @@ declare class SoundTab extends PIXI.Container {
     soundTitle: PIXI.Text;
     soundCheck: Checkbox;
     ambientCheck: Checkbox;
+    deathSoundsCheck: Checkbox;
     volumeSlider: Slider;
     constructor(a: any, b?: number, c?: number);
     stylizeSlider(a: any): void;
