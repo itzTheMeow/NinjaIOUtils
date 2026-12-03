@@ -892,6 +892,31 @@ declare class CachedTextSprite extends PIXI.Sprite {
     set texture(a: PIXI.Texture<PIXI.TextureSource<any>>);
     destroy(a?: boolean): void;
 }
+declare var smoothgraphics: {};
+declare class SmoothGraphics extends PIXI.Container {
+    shape: PIXI.Graphics;
+    view: PIXI.Sprite;
+    bakedResolution: number;
+    dirty: boolean;
+    targetResolution: any;
+    constructor();
+    get context(): PIXI.GraphicsContext;
+    invalidate(): void;
+    static updateAll /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    isShownUnder(a: any): boolean;
+    updateBake(a: any): void;
+    bake /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    createBakeSource(): PIXI.Graphics;
+    showShape(): void;
+    releaseTexture(a: any): void;
+    destroy(a: any): void;
+}
+declare namespace SmoothGraphics {
+    var PADDING: number;
+    var instances: Set<any>;
+    var MAX_RESOLUTION: number;
+    var MAX_PIXELS: number;
+}
 declare var eventdispatcher: {};
 declare class EventDispatcher {
     _listeners: {};
@@ -1297,24 +1322,48 @@ declare class GameMenu extends Feature {
     show(): void;
     resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
 }
+declare var lobbyicons: {};
+declare class LobbyIcons {
+    static create(a: any, b?: number, c?: number): PIXI.Graphics | SmoothGraphics;
+    static crosshairRing /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static skull /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    static biohazard /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static laurel(a: any): void;
+}
+declare var navigationmenu: {};
+declare class NavigationMenu {
+    static build /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    static items /** @param {any} a @param {any} [b] */(a: any, b?: any): ({
+        key: string;
+        icon: string;
+        action: () => any;
+        links?: undefined;
+    } | {
+        key: string;
+        icon: string;
+        action: () => any;
+        links: {
+            id: string;
+            text: string;
+            action: () => any;
+        }[];
+    })[];
+    static bindButton /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+}
+declare namespace NavigationMenu {
+    var Layout: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        padding: number;
+        inset: number;
+    };
+    var ButtonWidth: number;
+    var ButtonHeight: number;
+}
 declare var guestmenu: {};
 declare class GuestMenu extends Feature {
-    background: PIXI.Graphics;
-    discordButton: PIXI.Sprite;
-    joinDiscordText: PIXI.Text;
-    menuPanel: PIXI.Graphics;
-    loginButton: PIXI.Graphics;
-    loginText: PIXI.Text;
-    registerButton: PIXI.Graphics;
-    registerText: PIXI.Text;
-    playButton: GuestMenuButton;
-    tournamentButton: GuestMenuButton;
-    profileButton: GuestMenuButton;
-    shopButton: GuestMenuButton;
-    rankingButton: GuestMenuButton;
-    memberButton: GuestMenuButton;
-    clanButton: GuestMenuButton;
-    contentButton: GuestMenuButton;
     mode: any;
     constructor();
     setMode(a: any): void;
@@ -1332,6 +1381,7 @@ declare namespace GuestMenu {
     var MODE_GUEST_PROFILE: string;
     var MODE_SETTINGS: string;
     var MODE_CONTENT: string;
+    var MODE_HELP: string;
 }
 declare class GuestMenuButton extends PIXI.Container {
     interactiveChildren: boolean;
@@ -1342,30 +1392,16 @@ declare class GuestMenuButton extends PIXI.Container {
     rectHeight: number;
     hitArea: PIXI.Rectangle;
     cursor: string;
-    constructor(a: any, b: any, c: any, d?: any, e?: any, f?: any, g?: any);
+    constructor(a: any, b: any, c: any, d: null | undefined, e: any, f: any, g: any, h?: any[]);
     setActive(a?: boolean): void;
     updateIconState(): void;
 }
 declare namespace GuestMenuButton {
     var BUTTON_PRESSED: string;
+    var LINK_PRESSED: string;
 }
 declare var membermenu: {};
 declare class MemberMenu extends Feature {
-    background: PIXI.Graphics;
-    discordButton: PIXI.Sprite;
-    joinDiscordText: PIXI.Text;
-    logoutButton: PIXI.Graphics;
-    logoutIcon: PIXI.Sprite;
-    logoutText: PIXI.Text;
-    menuPanel: PIXI.Graphics;
-    playButton: MemberMenuButton;
-    tournamentButton: MemberMenuButton;
-    profileButton: MemberMenuButton;
-    shopButton: MemberMenuButton;
-    rankingButton: MemberMenuButton;
-    memberButton: MemberMenuButton;
-    clanButton: MemberMenuButton;
-    contentButton: MemberMenuButton;
     mode: any;
     constructor();
     setMode(a: any): void;
@@ -1381,6 +1417,8 @@ declare namespace MemberMenu {
     var MODE_PROFILE: string;
     var MODE_SETTINGS: string;
     var MODE_CONTENT: string;
+    var MODE_HELP: string;
+    var MODE_ACCOUNT: string;
 }
 declare class MemberMenuButton extends PIXI.Container {
     interactiveChildren: boolean;
@@ -1391,12 +1429,13 @@ declare class MemberMenuButton extends PIXI.Container {
     rectHeight: number;
     hitArea: PIXI.Rectangle;
     cursor: string;
-    constructor(a: any, b: any, c: any, d?: any, e?: any, f?: any, g?: any);
+    constructor(a: any, b: any, c: any, d: null | undefined, e: any, f: any, g: any, h?: any[]);
     setActive(a?: boolean): void;
     updateIconState(): void;
 }
 declare namespace MemberMenuButton {
     var BUTTON_PRESSED: string;
+    var LINK_PRESSED: string;
 }
 declare var xpprogression: {};
 declare class XPProgression {
@@ -1720,6 +1759,8 @@ declare var UITheme: {
         warning: number;
     };
     SocialBackgroundAlpha: number;
+    LobbyPanelRadius: number;
+    DomOccluders: Set<any>;
     MenuLayout: {
         contentOffset: number;
         contentWidth: number;
@@ -1738,14 +1779,25 @@ declare var UITheme: {
     createUIPanel(a: any, b: any, c?: number, d?: number): PIXI.Graphics;
     resizeUIPanel(a: any, b: any, c: any, d?: number, e?: any): void;
     drawMenuPanel(a: any, b: any, c: any, d?: number, e?: number): void;
+    drawLobbyPanel(a: any, b: any, c: any, d?: boolean, e?: number): void;
+    drawLobbyCorners(a: any, b?: any, c?: any, d?: any): void;
     drawMenuButton(a: any, b: any, c: any, d: any, e?: boolean, f?: any, g?: boolean, h?: number): void;
     drawMenuTab(a: any, b: any, c: any, d: any, e?: boolean): void;
     styleMenuTab(a: any, b: any, c: any, d: any, e: any, f?: boolean, g?: any): void;
     paintMenuTab(a: any): void;
-    createFooterIcon(a: any): PIXI.Graphics;
     createRewardChest(): PIXI.Container<PIXI.ContainerChild>;
     createActionIcon(a: any): PIXI.Graphics;
-    createNavigationContent(a: any, b?: any): void;
+    createNavigationContent(a: any, b: any, c?: any[]): void;
+    slantedShape(a: any, b: any, c: any, d: any, e?: number): ({
+        x: any;
+        y: number;
+        radius: any;
+    } | {
+        x: number;
+        y: any;
+        radius: any;
+    })[];
+    createSmoothGraphics(): PIXI.Graphics | SmoothGraphics;
     drawNavigation(a: any): void;
     styleMenuText(a: any): void;
     menuTextStyle(a: any, b?: any): any;
@@ -2133,9 +2185,10 @@ declare class Visualizer extends PIXI.Container {
     profileWeaponsOnly: boolean;
     zombie: boolean;
     previewScale: number;
+    previewY: any;
     viewport: PIXI.Container<PIXI.ContainerChild>;
     viewportMask: PIXI.Graphics;
-    backgroundShape: PIXI.Graphics;
+    backgroundShape: PIXI.Graphics | SmoothGraphics;
     hitArea: PIXI.Rectangle;
     eventMode: string;
     interactiveChildren: boolean;
@@ -2687,6 +2740,45 @@ declare class AchievementCelebration extends PIXI.Container {
     finish(): void;
     static elastic(a: any): number;
 }
+declare var profilestanding: {};
+declare class ProfileStanding extends PIXI.Container {
+    eventMode: string;
+    avatar: any;
+    w: any;
+    h: any;
+    filter: PIXI.ColorMatrixFilter | null;
+    kind: string | null;
+    time: number;
+    beam: PIXI.Graphics | null;
+    fogLayers: PIXI.Graphics[] | null;
+    constructor(a: any, b?: any, c?: any);
+    static kindOf(a: any): string | null;
+    static formatDate(a: any): string;
+    static duration(a: any): string;
+    set(a: any): string | null;
+    clear(): void;
+    update(a: any): void;
+    grade /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    text(a: any, b: any, c: any, d?: {}): any;
+    drawBanned(a: any): void;
+    drawDeactivated(a: any): void;
+    drawMissing(a: any): void;
+    drawLost(a: any): void;
+}
+declare namespace ProfileStanding {
+    var DEACTIVATED: string;
+    var BANNED: string;
+    var LOST: string;
+    var MISSING: string;
+    var MISSING_MONTHS: number;
+    var LOST_MONTHS: number;
+    var TITLE_FILLS: {
+        deactivated: string;
+        banned: string;
+        lost: string;
+        missing: string;
+    };
+}
 declare var species: {};
 declare const Species: {
     HUMAN: string;
@@ -2753,6 +2845,7 @@ declare class UserMenu extends Feature {
     activityLabel: PIXI.Text;
     activityText: PIXI.Text;
     visualizer: Visualizer;
+    standing: ProfileStanding;
     overviewTitle: PIXI.Text;
     speciesText: PIXI.Text;
     clanLabelText: PIXI.Text;
@@ -2813,6 +2906,7 @@ declare class UserMenu extends Feature {
     onCloseButtonReleased(): void;
 }
 declare namespace UserMenu {
+    var TITLE_FILL: string;
     var GENERAL: number;
     var WEAPONS: number;
     var CONTACT: number;
@@ -3462,6 +3556,8 @@ declare class Dropdown extends PIXI.Container {
     interactive: boolean;
     expanded: boolean;
     dropdownIcon: PIXI.Sprite;
+    selectorRadius: any;
+    selectorStroke: any;
     dragStartY: any;
     icon: PIXI.Sprite | undefined;
     constructor(a: any, b: any, c: any, d: any, e?: boolean, f?: any);
@@ -3924,6 +4020,22 @@ declare class SapphirePanel extends PIXI.Container {
     close(): void;
     destroy(a: any): void;
 }
+declare var lobbyactionbutton: {};
+declare class LobbyActionButton extends ProfileActionButton {
+    variant: any;
+    slant: any;
+    radius: any;
+    cursor: string;
+    background: any;
+    menuIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    constructor(a: any, b: any, c: any, d: any, e: any, f: any, g?: {});
+    setSize(a: any): void;
+    layoutContent(): void;
+    draw(): void;
+}
+declare namespace LobbyActionButton {
+    var TEKO_GLYPH_DROP: number;
+}
 declare var customizationmenu: {};
 declare class CustomizationMenu extends Feature {
     initial: boolean;
@@ -3958,7 +4070,7 @@ declare class CustomizationMenu extends Feature {
     savedText: PIXI.Text;
     customizationTitle: PIXI.Text;
     errorMessage: PIXI.Text;
-    currencyChips: PIXI.Graphics;
+    currencyChips: PIXI.Graphics | SmoothGraphics;
     goldIcon: any;
     goldText: any;
     sapphireIcon: any;
@@ -3975,9 +4087,11 @@ declare class CustomizationMenu extends Feature {
     showWeapons: Checkbox;
     purchaseButton: LoginActionButton;
     closeButton: ImgButton;
-    rewardButton: LoginActionButton;
-    currencyTextMaxWidth: number;
-    sapphireTopup: PIXI.Text;
+    rewardButton: LobbyActionButton;
+    goldTextMaxWidth: number;
+    sapphireTextMaxWidth: number;
+    sapphireTopup: PIXI.Container<PIXI.ContainerChild>;
+    sapphireTopupIcon: PIXI.Graphics | SmoothGraphics;
     errorRewardMessage: PIXI.Text;
     countdownMessage: PIXI.Text;
     previewChrome: PIXI.Graphics;
@@ -4102,13 +4216,22 @@ declare class CustomizationMenu extends Feature {
         color: null;
         textMaxWidth: number;
     };
-    layoutCurrencyBalance /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    layoutCurrencyBalance(a: any, b: any, c: any, d: any, e?: number): void;
+    drawSapphireTopup(a: any): void;
 }
 declare namespace CustomizationMenu {
     var PLAYER: string;
     var WEAPONS: string;
     var GOLD_COLOR: number;
     var SAPPHIRE_COLOR: number;
+    var FOOTER: {
+        padding: number;
+        gap: number;
+        height: number;
+        goldWidth: number;
+        sapphireWidth: number;
+        topupRoom: number;
+    };
 }
 declare var inputfield: {};
 declare class InputField extends PIXI.Container {
@@ -4841,9 +4964,7 @@ declare namespace ChatWindow {
 }
 declare var menuhighlights: {};
 declare class MenuHighlights extends PIXI.Container {
-    panelWidth: any;
-    panelHeight: any;
-    columnWidth: number;
+    columnWidths: any;
     ownAt: number;
     publicAt: number;
     ownAccount: any;
@@ -4853,10 +4974,10 @@ declare class MenuHighlights extends PIXI.Container {
     badges: any[];
     avatars: any[];
     columns: PIXI.Container<PIXI.ContainerChild>[];
-    nextLink: string | null;
+    recentLink: string | null;
     recentTimes: any[] | undefined;
-    constructor(a: any, b?: any);
-    addHeader(a: any, b: any, c?: string, d?: any): string | null;
+    constructor(a: any);
+    addHeader(a: any, b: any, c: any, d?: string, e?: any): string | null;
     clearColumn(a: any): void;
     showMessage /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     refresh(a?: boolean): void;
@@ -4866,8 +4987,9 @@ declare class MenuHighlights extends PIXI.Container {
     showRecent(a: any): void;
     updateRecentTimes(): void;
     showNext(a: any): void;
-    createRow(a: any, b: any, c?: number): PIXI.Container<PIXI.ContainerChild>;
-    addRowText(a: any, b: any, c: any, d: any, e?: number): void;
+    createRow(a: any, b: any, c: any, d?: number): PIXI.Container<PIXI.ContainerChild>;
+    addRowDivider /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    addRowText(a: any, b: any, c: any, d: any, e: any, f?: number): void;
     createAvatar /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): PIXI.Container<PIXI.ContainerChild>;
     static renderHead /** @param {any} a @param {any} [b] */(a: any, b?: any): {
         thumbnail: Thumbnail;
@@ -4883,10 +5005,9 @@ declare class MenuHighlights extends PIXI.Container {
     static ago(a: any): string;
 }
 declare namespace MenuHighlights {
-    var PAD: number;
-    var GAP: number;
     var ROWS_Y: number;
     var ROW_HEIGHT: number;
+    var AVATAR_SIZE: number;
     var BODY_FONT: string[];
     var RANK_COLORS: number[];
     var PUBLIC_INTERVAL: number;
@@ -6328,24 +6449,52 @@ declare var logoutmenu: {};
 declare class LogoutMenu extends Feature {
     panelWidth: number;
     panelHeight: number;
-    actionPanelWidth: number;
-    actionPanelHeight: number;
+    panelTop: number;
     background: PIXI.Graphics;
-    actionPanel: PIXI.Graphics;
     closeButton: ImgButton;
-    accountName: PIXI.Text;
-    noticePanel: PIXI.Graphics;
-    noticeTitle: PIXI.Text;
-    noticeText: PIXI.Text;
-    renameButton: ProfileActionButton;
-    logoutButton: ProfileActionButton;
+    dialog: PIXI.Container<PIXI.ContainerChild> | undefined;
+    card: PIXI.Graphics | undefined;
+    badge: PIXI.Graphics | SmoothGraphics | undefined;
+    badgeIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    title: any;
+    subtitle: any;
+    accountBox: PIXI.Graphics | SmoothGraphics | undefined;
+    avatarFrame: PIXI.Graphics | SmoothGraphics | undefined;
+    avatarHolder: PIXI.Container<PIXI.ContainerChild> | undefined;
+    avatarFallback: PIXI.Graphics | SmoothGraphics | undefined;
+    avatarBorder: PIXI.Graphics | SmoothGraphics | undefined;
+    accountLabel: any;
+    accountName: any;
+    accountLevel: any;
+    noticePanel: PIXI.Graphics | SmoothGraphics | undefined;
+    noticeIcons: {
+        key: PIXI.Graphics | SmoothGraphics;
+        warning: PIXI.Graphics | SmoothGraphics;
+    } | undefined;
+    noticeTitle: any;
+    noticeText: any;
+    cancelButton: LobbyActionButton | undefined;
+    renameButton: LobbyActionButton | undefined;
+    logoutButton: LobbyActionButton | undefined;
+    avatar: {
+        thumbnail: Thumbnail;
+        view: PIXI.Sprite;
+    } | null | undefined;
     constructor();
+    createDialog(): void;
     show(a?: boolean): void;
+    layoutDialog(a: any): void;
+    setAvatar(a: any): void;
+    releaseAvatar(): void;
     reset(): void;
     resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    layoutButtons(a: any): void;
     onRenameButtonReleased(): void;
     onLogoutButtonReleased(): void;
+    static text(a: any, b: any, c: any, d?: {}): any;
+}
+declare namespace LogoutMenu {
+    var CARD_WIDTH: number;
+    var INSET: number;
 }
 declare var fastdebuglinerenderer: {};
 declare class FastDebugLineRenderer extends PIXI.Mesh {
@@ -7159,6 +7308,7 @@ declare class MapMenuSurface extends PIXI.Container {
     frame: number;
     savedCursors: any[] | undefined;
     constructor();
+    occluderClip(): string;
     node(a: any, b?: string, c?: HTMLElement): any;
     control(a: any, b: any, c?: HTMLElement): any;
     toggle(a: any, b: any, c: any, d?: HTMLElement): any;
@@ -7482,6 +7632,7 @@ declare class Layer extends PIXI.Container {
     onNewsCancel(): void;
     onPartnerShow(): void;
     onPartnerCancel(): void;
+    onMenuPanelAccess(a: any): void;
     onMenuAccess(): void;
     onClanAccess(a: any): void;
     onClanCancel(): void;
@@ -7592,6 +7743,7 @@ declare namespace Layer {
         SERVER_DETAIL_ACCESS: string;
         SERVER_DETAIL_CANCEL: string;
         MENU_ACCESS: string;
+        MENU_PANEL_ACCESS: string;
         GUEST_PROFILE_ACCESS: string;
         GUEST_PROFILE_HIDE: string;
         SETTINGS_ACCESS: string;
@@ -20173,101 +20325,116 @@ declare namespace LevelBar {
 declare var menu: {};
 declare class Menu extends PIXI.Container {
     container: PIXI.Container<PIXI.ContainerChild>;
+    lobby: PIXI.Container<PIXI.ContainerChild>;
     topContainer: PIXI.Container<PIXI.ContainerChild>;
     active: boolean;
     updating: boolean;
     guestMode: boolean;
     visualizerLoadVersion: number;
+    newsKey: string;
     newsFlashText: string;
-    backgroundImage: PIXI.Graphics;
-    backgroundGraphics: PIXI.Graphics;
-    actionPanel: PIXI.Graphics;
-    regionPanel: PIXI.Graphics;
-    modePanel: PIXI.Graphics;
-    selectorLines: PIXI.Graphics;
-    settingsBackgroundGraphics: PIXI.Graphics;
-    settingsPanel: SettingsPanel;
-    settingsViewport: MenuPanelViewport;
-    backgroundNewsGraphics: PIXI.Graphics;
-    highlights: MenuHighlights;
-    submenuPanelWidth: number;
-    submenuPanelHeight: number;
-    submenuPanel: PIXI.Graphics;
-    chatIcon: PIXI.Container<PIXI.ContainerChild>;
-    settingsIcon: SubmenuButton;
+    rewardCount: number;
+    accountAvatar: {
+        thumbnail: Thumbnail;
+        view: PIXI.Sprite;
+    } | null;
+    topBand: PIXI.Graphics | undefined;
+    menuLogo: PIXI.Sprite | undefined;
+    topDividers: PIXI.Graphics | undefined;
+    gameStatsLight: PIXI.Graphics | SmoothGraphics | undefined;
+    gameStatsPlayers: any;
+    gameStats: any;
+    newsFlash: any;
     newsIcon: SubmenuButton;
-    wikiIcon: SubmenuButton;
-    catalogIcon: PIXI.Container<PIXI.ContainerChild>;
-    catalogPanel: CatalogPanel;
-    catalogViewport: MenuPanelViewport;
-    utilsIcon: SubmenuButton;
-    editorIcon: SubmenuButton;
-    editorsPanel: EditorsPanel;
-    editorsViewport: MenuPanelViewport;
-    feedbackIcon: SubmenuButton;
-    feedbackPanel: FeedbackPanel;
-    feedbackViewport: MenuPanelViewport;
-    versionText: PIXI.Text;
-    newsDescription: PIXI.Text;
-    topAuthPanelWidth: number;
-    topAuthPanelHeight: number;
-    topAuthButtonWidth: number;
-    topAuthButtonHeight: number;
-    topAuthPanel: PIXI.Graphics;
-    topLoginButton: PIXI.Graphics;
-    topRegisterButton: PIXI.Graphics;
-    supportButton: PIXI.Container<PIXI.ContainerChild>;
-    supportButtonLogo: PIXI.Sprite;
-    supportButtonLogoRight: PIXI.Sprite;
-    supportButtonLabel: PIXI.Text;
-    topDiscordIcon: PIXI.Container<PIXI.ContainerChild>;
-    topSocialIcons: PIXI.Container<PIXI.ContainerChild>[];
-    gameStatsTitle: PIXI.Text;
-    gameStatsLight: PIXI.Graphics;
-    gameStatsDivider: PIXI.Graphics;
-    menuLogo: PIXI.Sprite;
-    gameStats: PIXI.Text;
-    gameStatsPlayers: PIXI.Text;
-    newsFlash: PIXI.Text;
-    registerHintTitle: PIXI.Text;
-    visualizerPanel: PIXI.Graphics;
-    visualizer: Visualizer;
-    rewardButton: LoginActionButton;
-    treasureIcon: PIXI.Container<PIXI.ContainerChild>;
-    serverListButton: MenuActionButton;
-    serverCreateButton: MenuActionButton;
-    regionIcon: PIXI.Sprite;
-    modeIcon: PIXI.Sprite;
-    regionData: PIXI.Text;
-    modeData: PIXI.Text;
-    interactive: boolean;
-    nameTitle: PIXI.Text;
-    levelIcon: PIXI.Sprite;
-    skillIcon: PIXI.Sprite;
-    nameField: InputField;
-    guestNameButton: ProfileActionButton;
-    skillText: PIXI.Text;
-    clanText: PIXI.Text;
-    joinButton: MenuActionButton;
-    pvpButton: MenuActionButton;
-    registerGuestText: PIXI.Text;
-    modeContainer: PIXI.Container<PIXI.ContainerChild>;
-    serverContainer: PIXI.Container<PIXI.ContainerChild>;
-    serverList: Dropdown;
-    modeList: Dropdown;
-    particleContainer: ParticleContainer;
-    adblockArea: PIXI.Sprite | undefined;
+    newsDot: PIXI.Graphics | SmoothGraphics | undefined;
+    chatIcon: PIXI.Container<PIXI.ContainerChild> | undefined;
+    supportIcon: PIXI.Container<PIXI.ContainerChild> | undefined;
+    topDiscordIcon: PIXI.Container<PIXI.ContainerChild> | undefined;
+    topLoginButton: ProfileActionButton | undefined;
+    topRegisterButton: ProfileActionButton | undefined;
+    accountChip: PIXI.Container<PIXI.ContainerChild> | undefined;
+    accountMenu: PIXI.Container<PIXI.ContainerChild> | undefined;
+    actionPanel: PIXI.Graphics | undefined;
+    playHeading: PIXI.Graphics | SmoothGraphics | undefined;
+    playTitle: any;
+    playSubtitle: any;
+    playBetaMessage: any;
+    regionIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    playersIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    modeIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    playersLabel: any;
+    modeLabel: any;
+    playersBox: PIXI.Graphics | SmoothGraphics | undefined;
+    modeData: any;
+    regionData: any;
+    modeTiles: any[] | undefined;
+    moreModesTile: PIXI.Container<PIXI.ContainerChild> | undefined;
+    joinButton: MenuActionButton | undefined;
+    pvpButton: MenuActionButton | undefined;
+    serverCreateButton: PIXI.Container<PIXI.ContainerChild> | undefined;
+    serverListButton: PIXI.Container<PIXI.ContainerChild> | undefined;
+    serverContainer: PIXI.Container<PIXI.ContainerChild> | undefined;
+    serverList: Dropdown | undefined;
+    visualizerPanel: PIXI.Graphics | undefined;
+    registerHintTitle: any;
+    visualizer: Visualizer | undefined;
+    nameTitle: any;
+    editNameButton: PIXI.Container<PIXI.ContainerChild> | undefined;
+    experienceIcon: PIXI.Sprite | undefined;
+    skillIcon: PIXI.Sprite | undefined;
+    nameField: InputField | undefined;
+    guestNameButton: ProfileActionButton | undefined;
+    skillText: any;
+    clanText: any;
+    rewardButton: PIXI.Container<PIXI.ContainerChild> | undefined;
+    characterDivider: PIXI.Graphics | undefined;
+    versionText: any;
+    highlightPanels: PIXI.Graphics[] | undefined;
+    highlights: MenuHighlights | undefined;
+    settingsPanel: SettingsPanel | undefined;
+    settingsViewport: MenuPanelViewport | undefined;
+    catalogPanel: CatalogPanel | undefined;
+    catalogViewport: MenuPanelViewport | undefined;
+    editorsPanel: EditorsPanel | undefined;
+    editorsViewport: MenuPanelViewport | undefined;
+    feedbackPanel: FeedbackPanel | undefined;
+    feedbackViewport: MenuPanelViewport | undefined;
+    adblockArea: PIXI.Container<PIXI.ContainerChild> | undefined;
     closeAdButton: ImgButton | undefined;
     adblockBackground: PIXI.Graphics | undefined;
-    adblockText: PIXI.Text | undefined;
+    adblockText: any;
     tournamentAdAt: number | undefined;
     savedGuestName: any;
+    nameEditable: boolean | undefined;
     mode: any;
     guestNameSave: Promise<any> | null | undefined;
     constructor();
-    createTopAuthButton /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): PIXI.Graphics;
-    createSubmenuButton /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Container<PIXI.ContainerChild>;
-    createTopSocialIcon(a: any): PIXI.Container<PIXI.ContainerChild>;
+    createTopBar(): void;
+    createTopIcon /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Container<PIXI.ContainerChild>;
+    createTopAuthButton /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): ProfileActionButton;
+    createAccountChip(): PIXI.Container<PIXI.ContainerChild>;
+    layoutAccountChip(): void;
+    createAccountMenu(): PIXI.Container<PIXI.ContainerChild>;
+    toggleAccountMenu(): void;
+    closeAccountMenu(): void;
+    setAccountAvatar(a: any): Promise<void>;
+    releaseAccountAvatar(): void;
+    layoutTopBar(): void;
+    toggleSocialMenu(): void;
+    syncChatIcon(): void;
+    markNewsSeen(): void;
+    createPlayPanel(): void;
+    createModeTile /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): PIXI.Container<PIXI.ContainerChild>;
+    createTextLink /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): PIXI.Container<PIXI.ContainerChild>;
+    createCharacterPanel(): void;
+    createRewardButton(): PIXI.Container<PIXI.ContainerChild>;
+    createHighlightPanels(): void;
+    createPagePanels(): void;
+    createAdblockNotice(): void;
+    showPanel(a: any): void;
+    closePage(): void;
+    updateLobbyVisibility(): void;
+    hidePages(): void;
     showSettings(): void;
     showFeedback(): void;
     hideFeedback(): void;
@@ -20283,18 +20450,21 @@ declare class Menu extends PIXI.Container {
     refreshTournamentAdvertisement(): Promise<void>;
     selectServer(a: any): void;
     selectMostPopulatedMode(): void;
+    setSelectedModeTile(a: any): void;
+    onModeTileSelected(a: any): void;
     onServerListButtonReleased(): void;
     onServerCreateButtonReleased(): void;
     setPlayerData(a: any): void;
+    setRankIcon /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    setNameCaption(a: any): void;
     loadVisualizerWeapons /** @param {any} a @param {any} [b] */(a: any, b?: any): Promise<void>;
     init(): void;
-    showRewardButton(): void;
+    showRewardButton(a?: number): void;
     hideRewardButton(): void;
     checkRewards(a?: boolean): Promise<void>;
     setMode /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     onJoinButtonReleased(): Promise<void>;
     onMainMenuButtonReleased(): void;
-    onModeButtonReleased(a: any): void;
     onServerButtonReleased(a: any): void;
     resize(): void;
     hideItems(): void;
@@ -20302,7 +20472,13 @@ declare class Menu extends PIXI.Container {
     onNamefieldFocus(a: any): void;
     saveGuestName(): any;
     step(a: any): void;
-}
+    static text(a: any, b: any, c: any, d?: {}): any;
+
+    settingsIcon: SubmenuButton;
+    wikiIcon: SubmenuButton;
+    utilsIcon: SubmenuButton;
+    editorIcon: SubmenuButton;
+    feedbackIcon: SubmenuButton;}
 declare namespace Menu {
     var JOIN_GAME_MODE: string;
     var JOIN_SERVER: string;
@@ -20321,19 +20497,49 @@ declare namespace Menu {
     var LOGIN_ACCESS: string;
     var REGISTER_ACCESS: string;
     var LAYOUT_CHANGE: string;
+    var NEWS_SEEN_KEY: string;
+    var MAIN_WIDTH: number;
+    var MAIN_HEIGHT: number;
+    var SIDE_WIDTH: number;
+    var PANEL_GAP: number;
+    var HIGHLIGHT_WIDTH: number;
+    var HIGHLIGHT_HEIGHT: number;
+    var TILE_HEIGHT: number;
+    var TILE_GAP: number;
+    var TILE_SLANT: number;
+    var TILE_FONT_SIZE: number;
+    var TILE_TEXT_STYLE: {
+        align: string;
+        lineHeight: number;
+        letterSpacing: number;
+    };
+    var MORE_TILE_WIDTH: number;
+    var EXPERIENCE_ICON_SIZE: number;
+    var SKILL_ICON_SIZE: number;
+    var ACCOUNT_MENU_WIDTH: number;
+    var MODE_TILES: string[][];
 }
 declare class MenuActionButton extends ProfileActionButton {
     clickInterval: any;
     clickTimeout: any;
     primary: boolean;
     cursor: string;
-    menuIcon: PIXI.Graphics;
-    constructor(a: any, b: any, c: any, d: any, e?: boolean, f?: any);
+    slanted: boolean;
+    background: any;
+    menuIcon: PIXI.Graphics | SmoothGraphics;
+    subtitle: PIXI.Text | undefined;
+    constructor(a: any, b: any, c: any, d: any, e?: boolean, f?: any, g?: string);
+    setSubtitle(a: any): void;
     layoutContent(): void;
     draw(): void;
+    drawSlanted(): void;
     onMouseDown(a: any): void;
     onMouseUp(a: any): void;
     withinClickInterval(): boolean;
+}
+declare namespace MenuActionButton {
+    var TEKO_GLYPH_DROP: number;
+    var TEKO_CAP_HEIGHT: number;
 }
 declare function User(): void;
 declare var commandconsole: {};
@@ -20525,6 +20731,6 @@ declare var uidpool: {};
 declare namespace UIDpool {
     var CHARSET: string[];
 }
-export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AcceptClanInvitationItem, AcceptInvitationItem, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, AchieverTableRow, ActionTable, ActorHitboxes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatEndAnimation, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanBrowserScrollbar, ClanChatMenu, ClanMemberItem, ClanMemberListScrollbar, ClanMemberMenuItem, ClanMenu, ClanPhotoPanel, ClanService, ClanTab, ClanTableRow, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlsTab, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DailyTopTableRow, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FistSprite, FitBalaclava, Flag, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendDropdown, FriendDropdownActionRow, FriendItem, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, GlobalRankingScrollbar, GlobalRankingTableRow, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyChatPanel, LobbyConfigPanel, LobbyDropdown, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchItem, MedalsTab, MemberBrowserMenu, MemberBrowserScrollbar, MemberDropdown, MemberDropdownActionRow, MemberItem, MemberListScrollbar, MemberMenu, MemberMenuButton, MemberTableRow, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsMessage, PhysicsWorker, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileMenu, ProfileStatGrid, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListMenu, ServerListScrollbar, ServerListTableRow, ServerService, ServiceBase, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, SkillRankingScrollbar, SkillRankingTableRow, Slider, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialChat, SocialChatConnection, SocialMemberDropdown, SocialMemberDropdownActionRow, SocialMenu, SocialMenuListRow, SocialMenuScrollbar, SocialMenuTabButton, SocialMenuToggleButton, SoundTab, Species, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamTrail, TerrainSeams, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponItem, WeaponListItem, WeaponListScrollbar, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponStatsScrollbar, WeaponStatsTableRow, WeaponTypeStatsScrollbar, WeaponTypeStatsTableRow, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieSurvivorTableRow, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actorhitboxes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Body, b2BodyDef, b2BodyType, b2CircleShape, b2ContactListener, b2DestructionListener, b2Filter, b2FilterData, b2Fixture, b2FixtureDef, b2Joint, b2PolygonShape, b2RevoluteJointDef, b2Vec2, b2WeldJointDef, b2World, b2WorldManifold, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, checkbox, clanbrowsermenu, clanchatmenu, clanmenu, clanphotopanel, clanservice, clantab, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, flag, flameeffects, fontstyle, fxtextures, game, gameattribute, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbychat, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicsmessage, physicsworker, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilemenu, profilestatgrid, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, setCookie, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapezombie, shockrifletailrope, shockwavefilter, shurikenicon, slider, snowballicon, socialmenu, soundtab, species, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamtrail, terrainseams, textcache, throwcharge, thumbnail, timer, touchcontrols, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
+export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AcceptClanInvitationItem, AcceptInvitationItem, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, AchieverTableRow, ActionTable, ActorHitboxes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatEndAnimation, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanBrowserScrollbar, ClanChatMenu, ClanMemberItem, ClanMemberListScrollbar, ClanMemberMenuItem, ClanMenu, ClanPhotoPanel, ClanService, ClanTab, ClanTableRow, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlsTab, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DailyTopTableRow, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FistSprite, FitBalaclava, Flag, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendDropdown, FriendDropdownActionRow, FriendItem, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, GlobalRankingScrollbar, GlobalRankingTableRow, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyDropdown, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchItem, MedalsTab, MemberBrowserMenu, MemberBrowserScrollbar, MemberDropdown, MemberDropdownActionRow, MemberItem, MemberListScrollbar, MemberMenu, MemberMenuButton, MemberTableRow, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsMessage, PhysicsWorker, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileMenu, ProfileStanding, ProfileStatGrid, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListMenu, ServerListScrollbar, ServerListTableRow, ServerService, ServiceBase, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, SkillRankingScrollbar, SkillRankingTableRow, Slider, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialChat, SocialChatConnection, SocialMemberDropdown, SocialMemberDropdownActionRow, SocialMenu, SocialMenuListRow, SocialMenuScrollbar, SocialMenuTabButton, SocialMenuToggleButton, SoundTab, Species, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamTrail, TerrainSeams, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponItem, WeaponListItem, WeaponListScrollbar, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponStatsScrollbar, WeaponStatsTableRow, WeaponTypeStatsScrollbar, WeaponTypeStatsTableRow, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieSurvivorTableRow, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actorhitboxes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Body, b2BodyDef, b2BodyType, b2CircleShape, b2ContactListener, b2DestructionListener, b2Filter, b2FilterData, b2Fixture, b2FixtureDef, b2Joint, b2PolygonShape, b2RevoluteJointDef, b2Vec2, b2WeldJointDef, b2World, b2WorldManifold, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, checkbox, clanbrowsermenu, clanchatmenu, clanmenu, clanphotopanel, clanservice, clantab, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, flag, flameeffects, fontstyle, fxtextures, game, gameattribute, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicsmessage, physicsworker, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilemenu, profilestanding, profilestatgrid, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, setCookie, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapezombie, shockrifletailrope, shockwavefilter, shurikenicon, slider, smoothgraphics, snowballicon, socialmenu, soundtab, species, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamtrail, terrainseams, textcache, throwcharge, thumbnail, timer, touchcontrols, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
 export * as PIXI from "pixi.js";
 //# sourceMappingURL=lib.d.ts.map
