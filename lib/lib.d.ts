@@ -2184,6 +2184,7 @@ declare class Visualizer extends PIXI.Container {
     equippedWeaponType: any;
     profileWeaponsOnly: boolean;
     zombie: boolean;
+    showBandana: boolean;
     previewScale: number;
     previewY: any;
     viewport: PIXI.Container<PIXI.ContainerChild>;
@@ -9703,6 +9704,7 @@ declare class TerrainSeams {
     tails: null[];
     static hasCeilingContact /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     static groundFollowState(a: any): any;
+    static supportVelocity /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): null;
     static groundFollowSupport /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     static isGroundLocomotion /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     static getGroundWalkForce /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
@@ -17318,9 +17320,17 @@ declare class WeaponPrediction {
         y: number;
         ticks: number;
     } | null;
-    static pattern(a: any, b: any, c: any, d?: {}): number;
+    static pattern(a: any, b: any, c: any, d?: {}): any;
 }
 declare namespace WeaponPrediction {
+    var flakFuse: (a: any, b: any, c?: number) => {
+        distance: any;
+        speed: any;
+        ttl: number;
+        armTTL: number;
+    };
+    var PROJECTILES: Set<string>;
+    var THROWABLES: Set<string>;
     var MELEE_REACH: number;
     var CHAINSAW_RAY: {
         reach: number;
@@ -18369,8 +18379,10 @@ declare class WeaponPredictionController {
     recoil: {
         x: number;
         y: number;
+        aimX: number | undefined;
+        aimY: number | undefined;
         facing: null;
-        roll: number;
+        roll: any;
         vx: any;
         vy: any;
         cr: any;
@@ -18442,6 +18454,7 @@ declare class WeaponPredictionController {
     fluidQuery: (b: any) => boolean;
     lastHitAt: number | undefined;
     triggerAt: number | undefined;
+    throwCharge: any;
     localContactRay: {
         p1: {};
         p2: {};
@@ -18460,14 +18473,21 @@ declare class WeaponPredictionController {
     constructor(a: any);
     acceptState(a: any): void;
     prepare(a: any, b?: number): any;
+    acceptThrowState(a: any): void;
+    updateThrow(a: any, b: any, c: any, d: any, e?: number, f?: boolean): void;
+    fireThrow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    recordThrowMotion /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    reconcileThrow /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     hasBashTarget(a: any): boolean;
     findBashTarget(a: any): boolean;
     isBashTarget /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     weaponPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
         x: number;
         y: number;
+        aimX: number | undefined;
+        aimY: number | undefined;
         facing: null;
-        roll: number;
+        roll: any;
         vx: any;
         vy: any;
         cr: any;
@@ -18864,6 +18884,8 @@ declare class Manager extends PIXI.EventEmitter {
     sampleRemoteCoastBody /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     advanceRemoteCoast /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     static remoteCoastWeight(a: any): number;
+    recordKinematicSnapshot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    getAuthoritativeKinematicPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     processPendingOwnerUpdates(): void;
     smoothPresentationCorrection(a: any, b: any, c: any, d?: boolean): void;
     smoothMovingRiderCorrection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
@@ -19036,6 +19058,8 @@ declare namespace Manager {
     var REMOTE_PROJECTION_BLEND_SNAP: number;
     var REMOTE_PROJECTION_BLEND_STALE_MS: number;
     var KINEMATIC_CORRECTION_FREQUENCY: number;
+    var KINEMATIC_BODY_TYPE: number;
+    var KINEMATIC_HISTORY_SIZE: number;
     var LOCAL_CORRECTION_MAX_PIXELS: number;
     var LOCAL_CORRECTION_HALF_LIFE_MS: number;
     var LOCAL_CORRECTION_SNAP_PIXELS: number;
@@ -19393,6 +19417,12 @@ declare class PhysicsWorker {
     containsFluid: boolean | undefined;
     kinematicSupportManifold: any;
     kinematicCorrectionPass: any;
+    kinematicStep: any;
+    kinematicSteerUpdate: {
+        u: number;
+        v: number;
+    } | undefined;
+    kinematicSteerVelocity: any;
     feetTerrainPoint: {
         x: number;
         y: number;
@@ -19532,6 +19562,8 @@ declare class PhysicsWorker {
     getPlayerKinematicSupport(a: any): any;
     getPlayerMovingSupport /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     reconcileMovingRiders /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    updateKinematicTarget /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    steerKinematicTargets(): void;
     static translateRiderBody /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     getPlayerProneSlope(a: any): any;
     hasPlayerFeetTerrainContact(a: any, b?: boolean): boolean;
@@ -19605,6 +19637,8 @@ declare namespace PhysicsWorker {
     var KinematicAnimationSyncDistance: number;
     var KinematicAnimationSyncAngle: number;
     var KinematicAnimationStopSpeed: number;
+    var KinematicSteerGain: number;
+    var KinematicSteerMaxTicks: number;
     var NetworkMotionFields: string[];
     var MaxNetworkProjectionTicks: number;
     var ExplosionQueryIgnore: number;
@@ -19811,6 +19845,12 @@ declare class PredictionController {
         input: {};
     } | undefined;
     movementSignature: any;
+    platformPose: {
+        x: number;
+        y: number;
+        u: number;
+        v: number;
+    } | undefined;
     walkStepDirection: number | null | undefined;
     walkStepX: any;
     walkStepY: any;
@@ -19827,7 +19867,9 @@ declare class PredictionController {
     commandStateIndex(a: any): number;
     reconcileMovement(a: any, b?: number): any;
     recordCommandState(a: any): void;
-    reconcileCommandState(a: any, b?: number): any;
+    recordReferencePlatform(a: any): void;
+    static isNearPlatform /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    reconcileCommandState /** @param {any} a @param {any} [c] */(a: any, b?: number, c?: any): any;
     trimInputHistory(a: any): void;
     applyLocalPrediction(a: any): void;
     recordLocalMotion /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -19846,7 +19888,7 @@ declare class PredictionController {
     getPredictedProneSlideBrakeAmount /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
     getPredictedProneSlideFriction /** @param {any} a @param {any} [b] */(a: any, b?: any): number | null;
     getPredictedProneFlightFriction /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
-    acceptAuthoritativeUpdate(a: any): any;
+    acceptAuthoritativeUpdate /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     snapshotInput(a: any): {
         A: boolean;
         D: boolean;
@@ -19882,6 +19924,8 @@ declare class PredictionController {
 }
 declare namespace PredictionController {
     var MAX_MOTION_STATES: number;
+    var PLATFORM_FRAME_MARGIN: number;
+    var PLATFORM_FRAME_HEIGHT: number;
 }
 declare class LocalMovementPrediction {
     static fromAnimations(a?: {}, b?: number): {
