@@ -11043,10 +11043,13 @@ declare class BulletTrails {
     };
     start(a: any, b: any, c: any, d?: boolean): void;
     atHead /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    rejoin /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
     static sameHeading /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     startReplay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     anchorLaunch(a: any, b?: boolean): void;
     alignFlightLine /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    settleFlightLine /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    advanceSettle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     finishMuzzleAlignment(a: any): void;
     pastGate /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     recordFlight /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
@@ -11079,6 +11082,9 @@ declare namespace BulletTrails {
     var JOIN_TOLERANCE: number;
     var REPLAY_FRAMES: number;
     var MAX_ANCHOR_DISTANCE: number;
+    var MAX_REJOIN_SWEEPS: number;
+    var MIN_SETTLE_FRAMES: number;
+    var MAX_SETTLE_FRAMES: number;
     var END_TANGENT: number;
     var MAX_REPLAY_POINTS: number;
     var TEXTURE_SIZE: number;
@@ -11649,6 +11655,7 @@ declare class Canvas extends PIXI.EventEmitter {
     getWeaponMuzzle(a: any): PIXI.Point | null;
     getShotMuzzle(a: any): any;
     alignBulletSpawn(a: any, b?: any, c?: any): void;
+    static isPredictedWeapon(a: any): any;
     alignBoltFlight(a: any): void;
     alignDeagleBulletSpawn(a: any, b?: any, c?: any): void;
     getPistolMuzzle(a: any): any;
@@ -11734,10 +11741,12 @@ declare class Canvas extends PIXI.EventEmitter {
     onFocus(): void;
 
     static bulletWeapons: any;
-    static ElectricCorpseFrames: any;}
+    static ElectricCorpseFrames: any;
+    static predictedWeapons: Set<any>;}
 declare namespace Canvas {
     var ZOMBIE_BACKGROUND_TRANSITION_MS: number;
     var OUTLINE_CHUNK_SIZE: number;
+    var MAX_SIDE_SETTLE_MS: number;
     var CAMERA_MOTION_TRAIL_SECONDS: number;
     var CAMERA_MOTION_MAX_PIXELS: number;
     var CAMERA_MOTION_RESPONSE: number;
