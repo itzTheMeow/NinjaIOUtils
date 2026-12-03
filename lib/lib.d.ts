@@ -18371,9 +18371,8 @@ declare namespace RemoteHitTimeline {
 }
 declare class RemoteSnapshotClock {
     offset: number;
-    jitter: number;
-    cadence: number;
     delay: number;
+    cadence: number;
     offsetSamples: Float64Array<ArrayBuffer>;
     offsetTimes: Float64Array<ArrayBuffer>;
     transitSamples: Float64Array<ArrayBuffer>;
@@ -18382,8 +18381,6 @@ declare class RemoteSnapshotClock {
     projectedOffset: number | undefined;
     lateness: any;
     allowance: number | undefined;
-    gap: any;
-    arrivalTime: any;
     first: any;
     latest: any;
     tick: any;
@@ -18660,6 +18657,7 @@ declare class Manager extends PIXI.EventEmitter {
         part: any;
     }): void;
     _scAgentAlive /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    anchorRemoteCorpse(a: any): void;
     _scAgentHealth /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     presentAuthoritativeProjectileHit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     _scAgentCombo /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
