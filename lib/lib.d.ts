@@ -9764,6 +9764,8 @@ declare class TerrainSeams {
 declare var actorhitboxes: {};
 declare class ActorHitboxes {
     static proneSlopeLowering /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    static encodePose(a: any): number | undefined;
+    static decodePose /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     static create(a: any, b: any, c: any, d: any, e: any, f: any, g?: number): {
         scale: number;
         simplified: boolean;
@@ -9838,6 +9840,7 @@ declare class ActorHitboxes {
     static updatePose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
 }
 declare namespace ActorHitboxes {
+    var Layouts: string[];
     var NextContactKey: number;
 }
 declare var ballcharge: {};
@@ -10032,6 +10035,13 @@ declare class Player extends Agent {
         x: number;
         y: number;
     } | undefined;
+    bufferedRig: {
+        limbs: Float64Array<ArrayBuffer>;
+        state: {
+            animationTicks: {};
+        };
+    } | undefined;
+    bufferedPoseInUse: boolean | undefined;
     armDrawOrderParent: any;
     armDrawOrderFacingLeft: any;
     bowAimMotion: number | undefined;
@@ -10106,7 +10116,7 @@ declare class Player extends Agent {
     isPistolGestureActive(): any;
     syncPistolGesture(): void;
     isWeaponRollPoseActive(): boolean;
-    getWeaponRollRotation(): number;
+    getWeaponRollRotation(): any;
     syncBowPresentation(): void;
     syncBowHoldingArm(): void;
     layoutBowHoldingArm(): boolean;
@@ -10135,6 +10145,23 @@ declare class Player extends Agent {
     getWeaponPoseUpperArmRotation /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): null;
     getSimulationWeaponPoint(a: any, b?: any): any;
     static transformPosePoint /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): null;
+    sampleBufferedRig /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        limbs: Float64Array<ArrayBuffer>;
+        state: {
+            animationTicks: {};
+        };
+    };
+    static createBufferedRagdoll(a: any): {
+        body: string;
+        ragdoll: any;
+        ref: {};
+        animate: {};
+        animating: {};
+        local: boolean;
+        active: boolean;
+        posePosition: any;
+    };
+    presentBufferedPose(a: any): void;
     present(a: any, b: any, c: any, d?: boolean): void;
     syncJetpackFacing(): void;
     presentLegOffsets /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -10217,6 +10244,7 @@ declare namespace Player {
     export var RUN_SWING_PROPERTIES: string[];
     export var RUN_HUNCH_JOINTS: string[];
     export var ARM_JOINTS: string[];
+    export var BUFFERED_RIG_PARTS: string[];
     export var KNEE_JOINTS: string[];
     export var KNEE_LIMIT_SLOP: number;
     export var ROLL_JOINTS: (string | boolean)[][];
@@ -11220,7 +11248,7 @@ declare class BulletTrails {
     contrailU(a: any): number;
     drawContrails(): void;
     contact /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    pathQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] @param {any} [t] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any, t?: any): void;
+    pathQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] @param {any} [u] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any, u?: any): void;
     static surfaceWidth /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): number;
     quad(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any): void;
     draw(a: any, b: any, c?: any, d?: any): void;
@@ -11470,6 +11498,2384 @@ declare namespace ExplosionEffects {
     var muzzleProfiles: any;
     var muzzleSmoke: any;
 }
+declare var physicsmessage: {}, PhysicsMessage: {
+    ADD: number;
+    REMOVE: number;
+    UPDATE: number;
+    UPDATE_OBJECT: number;
+    ADDED: number;
+    REMOVED: number;
+    UPDATED: number;
+    START: number;
+    STOP: number;
+    FASTER: number;
+    SLOWER: number;
+    RESET: number;
+    APPLY: number;
+    APPLIED: number;
+    SUBMERGE: number;
+    SURFACE: number;
+    UPDATE_OBJECT_BATCH: number;
+    ARROW_PIN: number;
+    CORPSE_SEVERED: number;
+};
+declare var weaponprediction: {};
+declare class WeaponPrediction {
+    static damageRay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    static meleeEnd(a: any, b: any, c?: {}): {};
+    static origin(a: any, b: any, c?: number): {
+        x: number;
+        y: any;
+    };
+    static describe(a: any): any;
+    static random(a: any): () => number;
+    static recoil /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
+        x: number;
+        y: number;
+        ticks: number;
+    } | null;
+    static pattern(a: any, b: any, c: any, d?: {}): number | {
+        x: any;
+        y: any;
+        vx: any;
+        vy: any;
+    }[] | {
+        x: any;
+        y: number;
+        vx: number;
+        vy: number;
+        ttl?: any;
+        armTTL?: any;
+        r?: number | undefined;
+    }[];
+}
+declare namespace WeaponPrediction {
+    var flakFuse: (a: any, b: any, c?: number) => {
+        distance: any;
+        speed: any;
+        ttl: number;
+        armTTL: number;
+    };
+    var PROJECTILES: Set<string>;
+    var THROWABLES: Set<string>;
+    var MELEE_REACH: number;
+    var CHAINSAW_RAY: {
+        reach: number;
+        yOffset: number;
+    };
+    var LINK_GUN_RAY: {
+        reach: number;
+        yOffset: number;
+    };
+    var KINDS: Set<string>;
+    var FLIGHT_FIELDS: string[];
+}
+declare var projectilephysics: {};
+declare class ProjectilePhysics {
+    static spawnRadius(a: any, b?: number): number;
+    static safeSpawn /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
+        x: any;
+        y: any;
+    };
+    static penetrate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    static integrate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    static ricochet /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
+}
+declare namespace ProjectilePhysics {
+    var MIN_RADIUS: number;
+    var MARGIN: number;
+    var EPSILON: number;
+}
+declare var animations: {};
+/** @param {any} a @param {any} [b] */ declare function Animation(a: any, b?: any): void;
+declare namespace Animation {
+    var STAND: string;
+    var WALK_LEFT: string;
+    var WALK_RIGHT: string;
+    var CROUCH_LEFT: string;
+    var CROUCH_RIGHT: string;
+    var CROUCH_MOVE_LEFT: string;
+    var CROUCH_MOVE_RIGHT: string;
+    var HOLD_GUN_LEFT: string;
+    var HOLD_GUN_RIGHT: string;
+    var SCOPE_GUN_LEFT: string;
+    var SCOPE_GUN_RIGHT: string;
+    var THROW_NADE_LEFT: string;
+    var THROW_NADE_RIGHT: string;
+    var ROLL_LEFT: string;
+    var ROLL_RIGHT: string;
+    var JUMP_LEFT: string;
+    var JUMP_RIGHT: string;
+    var THROW_LEFT: string;
+    var THROW_RIGHT: string;
+    var JET_LEFT: string;
+    var JET_RIGHT: string;
+    var RELOAD_LEFT: string;
+    var RELOAD_RIGHT: string;
+    var PUNCH_LEFT: string;
+    var PUNCH_RIGHT: string;
+    var FALL_LEFT: string;
+    var FALL_RIGHT: string;
+    var PRONE_LEFT: string;
+    var PRONE_RIGHT: string;
+    var PRONE_SCOPE_LEFT: string;
+    var PRONE_SCOPE_RIGHT: string;
+    var PRONE_END: string;
+    var PRONE_MOVE_LEFT: string;
+    var PRONE_MOVE_RIGHT: string;
+    var SWITCH_LEFT: string;
+    var SWITCH_RIGHT: string;
+    var JUMP_LEFT_2: string;
+    var JUMP_RIGHT_2: string;
+    var SHOOT_BOW_LEFT: string;
+    var SHOOT_BOW_RIGHT: string;
+    var WAVE_LEFT: string;
+    var WAVE_RIGHT: string;
+    var SALUTE_LEFT: string;
+    var SALUTE_RIGHT: string;
+    var CHAT: string;
+    var CHAT_END: string;
+    var MAGIC_LEFT: string;
+    var MAGIC_RIGHT: string;
+    var TOSS_LEFT: string;
+    var TOSS_RIGHT: string;
+    var WEAPON_BASH_LEFT: string;
+    var WEAPON_BASH_RIGHT: string;
+    var DURATIONS: {};
+    var REPEAT: {};
+    var ARM_PAIRS: {};
+}
+declare function StandAnimation(): void;
+declare namespace StandAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function WalkLeftAnimation(): void;
+declare namespace WalkLeftAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function WalkRightAnimation(): void;
+declare namespace WalkRightAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    } | {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    } | {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function CrouchLeftAnimation(): void;
+declare namespace CrouchLeftAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function CrouchRightAnimation(): void;
+declare namespace CrouchRightAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function CrouchMoveLeftAnimation(): void;
+declare namespace CrouchMoveLeftAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function CrouchMoveRightAnimation(): void;
+declare namespace CrouchMoveRightAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function HoldGunLeftAnimation(): void;
+declare namespace HoldGunLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function HoldGunRightAnimation(): void;
+declare namespace HoldGunRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ScopeGunLeftAnimation(): void;
+declare namespace ScopeGunLeftAnimation {
+    var gearOffset: {
+        x: number;
+        y: number;
+    };
+    var gearOffsetSteps: number;
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ScopeGunRightAnimation(): void;
+declare namespace ScopeGunRightAnimation {
+    var gearOffset: {
+        x: number;
+        y: number;
+    };
+    var gearOffsetSteps: number;
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ThrowNadeLeftAnimation(): void;
+declare namespace ThrowNadeLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ThrowNadeRightAnimation(): void;
+declare namespace ThrowNadeRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function RollLeftAnimation(): void;
+declare function RollRightAnimation(): void;
+declare function JumpLeftAnimation(): void;
+declare namespace JumpLeftAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function JumpRightAnimation(): void;
+declare namespace JumpRightAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ThrowLeftAnimation(): void;
+declare namespace ThrowLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ThrowRightAnimation(): void;
+declare namespace ThrowRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function JetLeftAnimation(): void;
+declare namespace JetLeftAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function JetRightAnimation(): void;
+declare namespace JetRightAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ReloadLeftAnimation(): void;
+declare namespace ReloadLeftAnimation {
+    var gearOffset: {
+        x: number;
+        y: number;
+    };
+    var gearOffsetSteps: number;
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ReloadRightAnimation(): void;
+declare namespace ReloadRightAnimation {
+    var gearOffset: {
+        x: number;
+        y: number;
+    };
+    var gearOffsetSteps: number;
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function PunchLeftAnimation(): void;
+declare namespace PunchLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function PunchRightAnimation(): void;
+declare namespace PunchRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function WeaponBashLeftAnimation(): void;
+declare namespace WeaponBashLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function WeaponBashRightAnimation(): void;
+declare namespace WeaponBashRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function FallLeftAnimation(): void;
+declare namespace FallLeftAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function FallRightAnimation(): void;
+declare namespace FallRightAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ProneLeftAnimation(): void;
+declare namespace ProneLeftAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ProneRightAnimation(): void;
+declare namespace ProneRightAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ProneScopeGunLeftAnimation(): void;
+declare namespace ProneScopeGunLeftAnimation {
+    var gearOffset: {
+        x: number;
+        y: number;
+    };
+    var gearOffsetSteps: number;
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ProneScopeGunRightAnimation(): void;
+declare namespace ProneScopeGunRightAnimation {
+    var gearOffset: {
+        x: number;
+        y: number;
+    };
+    var gearOffsetSteps: number;
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ProneEndAnimation(): void;
+declare namespace ProneEndAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftHip: {
+        joint: string;
+        frames: any[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: any[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: any[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: any[];
+    };
+}
+declare function ProneMoveLeftAnimation(): void;
+declare namespace ProneMoveLeftAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ProneMoveRightAnimation(): void;
+declare namespace ProneMoveRightAnimation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function SwitchLeftAnimation(): void;
+declare namespace SwitchLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function SwitchRightAnimation(): void;
+declare namespace SwitchRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function JumpLeft2Animation(): void;
+declare namespace JumpLeft2Animation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function JumpRight2Animation(): void;
+declare namespace JumpRight2Animation {
+    var tlLeftHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftKnee: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightHip: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightKnee: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ShootBowLeftAnimation(): void;
+declare namespace ShootBowLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ShootBowRightAnimation(): void;
+declare namespace ShootBowRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function WaveLeftAnimation(): void;
+declare namespace WaveLeftAnimation {
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function WaveRightAnimation(): void;
+declare namespace WaveRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function SaluteLeftAnimation(): void;
+declare namespace SaluteLeftAnimation {
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function SaluteRightAnimation(): void;
+declare namespace SaluteRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function ChatAnimation(): void;
+declare function ChatEndAnimation(): void;
+declare function MagicLeftAnimation(): void;
+declare namespace MagicLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function MagicRightAnimation(): void;
+declare namespace MagicRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function TossLeftAnimation(): void;
+declare namespace TossLeftAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare function TossRightAnimation(): void;
+declare namespace TossRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
+declare var Animations: {};
+declare var deaglegesture: {};
+declare class DeagleGesture {
+    id: any;
+    started: any;
+    updated: any;
+    gestureLeft: boolean;
+    angles: {};
+    shots: {}[];
+    constructor(a: any, b?: any);
+    getHoldingAnimation(a: any): any;
+    getShot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
+}
+declare var gamemodes: {}, GAME_MODES: {
+    PAINTBALL: string;
+    DEATHMATCH: string;
+    TEAM_DEATHMATCH: string;
+    CAPTURE_THE_FLAG: string;
+    DODGEBALL: string;
+    TRAINING: string;
+    ZOMBIE_SURVIVAL: string;
+    ONE_V_ONE: string;
+    TOURNAMENT: string;
+};
+declare var sludgeflow: {};
+declare class SludgeFlow {
+    static configure /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static prepare(a: any): any;
+    static solve /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+}
+declare var damagevolumeindex: {};
+declare class DamageVolumeIndex {
+    cellSize: number;
+    rows: Map<any, any>;
+    entries: any[];
+    dirtyEntries: any[];
+    queryId: number;
+    sweepHits: any[];
+    sweepHitPool: any[];
+    historySnapshots: any[];
+    historicalVolume: {
+        fixture: null;
+        worldCenter: {
+            x: number;
+            y: number;
+        };
+        worldCenterX: number;
+        worldCenterY: number;
+        cos: number;
+        sin: number;
+        halfWidth: number;
+        halfHeight: number;
+        skinRadius: number;
+        lowerX: number;
+        lowerY: number;
+        upperX: number;
+        upperY: number;
+    };
+    boundRaycastEntry: (a: any) => void;
+    boundAABBEntry: (a: any) => void;
+    boundSweepEntry: (a: any) => void;
+    boundBufferedSweepReport: (b: any, c?: any, d?: any, e?: any) => void;
+    motionStartPose: {};
+    motionEndPose: {};
+    bufferedNextPose: {};
+    bufferedBoundaryPose: {};
+    motionStartVolume: {};
+    motionEndVolume: {};
+    motionRayStart: {
+        x: number;
+        y: number;
+    };
+    motionRayEnd: {
+        x: number;
+        y: number;
+    };
+    motionSplitPoint: {
+        x: number;
+        y: number;
+    };
+    projectionAnchor: {
+        x: number;
+        y: number;
+        vx: number;
+        vy: number;
+    };
+    boundMotionSegmentReport: (b: any, c?: any, d?: any, e?: any) => any;
+    latestHistoryTick: any;
+    motionReport: any;
+    motionFractionOffset: number | undefined;
+    motionFractionScale: number | undefined;
+    activeRayP1: any;
+    activeRayP2: any;
+    activeRayReport: any;
+    activeRayFraction: any;
+    activeRayIncludeStartOverlap: boolean | undefined;
+    activeAABBLowerX: any;
+    activeAABBLowerY: any;
+    activeAABBUpperX: any;
+    activeAABBUpperY: any;
+    activeAABBReport: any;
+    activeSweepFixture: any;
+    activeSweepP1: any;
+    activeSweepP2: any;
+    activeSweepRadius: any;
+    activeSweepLowerX: any;
+    activeSweepLowerY: number | undefined;
+    activeSweepUpperX: any;
+    activeSweepUpperY: any;
+    constructor(a?: number);
+    clear(): void;
+    add(a: any): void;
+    remove(a: any): void;
+    markDirty(a: any): void;
+    markAllDirty(): void;
+    synchronize(): void;
+    synchronizeEntry(a: any): void;
+    synchronizePoseDefinition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    ensureHistorySnapshotCapacity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    captureHistory(a: any): void;
+    markPublished(a: any, b: any, c?: any, d?: number): void;
+    getPublishedSource /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    hasPublishedPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    findPublishedTick(a: any, b: any, c?: any): any;
+    sampleBufferedPose(a: any, b: any, c: any, d: any, e?: any): boolean;
+    sampleBufferedPoseAt(a: any, b: any, c: any, d: any, e?: boolean, f?: any): boolean;
+    raycastBufferedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g?: number, h?: any): boolean;
+    raycastBufferedBoundary /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any): void;
+    sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
+    sampleProjectedPoseAt(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
+    readPublishedPosition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    raycastProjectedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: number): boolean;
+    static querySweepCandidates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static sweepBodyFraction(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any, m?: {
+        sweep: null;
+    }): number;
+    sampleHistoricalPose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+    raycastMotion(a: any, b: any, c: any, d: any, e: any, f?: number): any;
+    raycastMotionSegment(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
+    raycastMotionEntry(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k?: number): void;
+    static sampleVolume /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    static motionIntersection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number | null;
+    raycastPresented(a: any, b: any, c: any, d?: number): number;
+    raycastHistorical(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
+    static raycastHistoricalVolume /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): null;
+    removeFromCells(a: any): void;
+    visitCell /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    forEachRayCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    raycast(a: any, b: any, c: any, d?: number, e?: boolean): any;
+    raycastEntry(a: any): void;
+    forEachAABBCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    queryAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    queryAABBEntry(a: any): void;
+    querySweptCircle(a: any, b: any, c: any, d: any, e?: number, f?: any, g?: any): any[];
+    querySweptCircleEntry(a: any): void;
+    addSweepHit /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    static compareSweepHits /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    static shouldCollide /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    static raycastVolume(a: any, b: any, c: any, d?: number): boolean;
+    static raycastVolumeLocal /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): boolean;
+    static pointInVolume /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    static segmentIntersectsAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): boolean;
+    static toVolumeLocal /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
+    static circleOverlapsVolume /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    static sweepCircleVolume /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number | null;
+}
+declare namespace DamageVolumeIndex {
+    var LocalPoint: {
+        x: number;
+        y: number;
+    };
+    var LocalStart: {
+        x: number;
+        y: number;
+    };
+    var LocalEnd: {
+        x: number;
+        y: number;
+    };
+    var RAY_EPSILON: number;
+    var SWEEP_EPSILON: number;
+    var SERVER_TICK_MS: number;
+    var HISTORY_TICKS: number;
+    var MAX_VIEW_BUFFER_TICKS: number;
+    var HISTORY_POSE_STRIDE: number;
+    var POSE_VOLUME_STRIDE: number;
+    var INITIAL_HISTORY_CAPACITY: number;
+    var MAX_PROJECTION_TICKS: number;
+    var SweepCache: {
+        sweep: null;
+    };
+    var HistoricalPoint: {
+        x: number;
+        y: number;
+    };
+    var HistoricalNormal: {
+        x: number;
+        y: number;
+    };
+}
+declare var physicsworker: {};
+declare const b2WorldManifold: any, b2ContactListener: any, b2DestructionListener: any, b2Filter: any, b2BodyType: any;
+declare class PhysicsWorker {
+    corpseContactManifold: any;
+    terrainSeams: TerrainSeams | null;
+    _expSet: Set<any>;
+    count: number;
+    onMessage: any;
+    timeWarp: number;
+    deltatime: number;
+    world: any;
+    boundExplosionQueryResult: (a: any) => boolean;
+    boundParticleQueryResult: (a: any) => boolean;
+    contactListener: any;
+    destructionListener: any;
+    beginManifold: any;
+    preManifold: any;
+    particleSweepPosition: any;
+    bodyFactory: any;
+    MsgMap: (() => void)[];
+    packedUpdateBatch: {
+        count: number;
+        stride: number;
+        ids: any[];
+        values: Float64Array<ArrayBuffer>;
+        kinds: Uint8Array<ArrayBuffer>;
+        animations: any[];
+        contacts: any[];
+    } | undefined;
+    packedUpdateMessage: {
+        type: number;
+        data: {
+            count: number;
+            stride: number;
+            ids: any[];
+            values: Float64Array<ArrayBuffer>;
+            kinds: Uint8Array<ArrayBuffer>;
+            animations: any[];
+            contacts: any[];
+        };
+    } | undefined;
+    contactValidationDirty: boolean | undefined;
+    activeDamageRayCallback: any;
+    remotePresentationSweep: {
+        sweep: null;
+    } | undefined;
+    networkProjectionManifold: any;
+    hasAccelerators: boolean | undefined;
+    containsFluid: boolean | undefined;
+    kinematicSupportManifold: any;
+    kinematicCorrectionPass: any;
+    kinematicStep: any;
+    kinematicSteerUpdate: {
+        u: number;
+        v: number;
+    } | undefined;
+    kinematicSteerVelocity: any;
+    feetTerrainPoint: {
+        x: number;
+        y: number;
+    } | undefined;
+    slideDustManifold: any;
+    proneExitQuery: {
+        p1: any;
+        p2: any;
+        blocked: boolean;
+        rayMaskBits: number;
+        ReportFixture(d: any): -1 | 0;
+    } | undefined;
+    particlesAdded: {} | undefined;
+    particleWaterProbe: any;
+    dynamicIndex: {
+        source: any;
+        keys: any[];
+        slots: Map<any, any>;
+        holes: number;
+        sync(a: any): /*elided*/ any;
+        append(a: any): void;
+        set(a: any, b?: any): void;
+        delete(a: any, b?: any): void;
+        at(a: any): any;
+        compact(): void;
+    } | undefined;
+    ballChargeImpacts: any[] | undefined;
+    ballChargeStep: any;
+    hasSubmerged: {} | undefined;
+    hasSurfaced: {} | undefined;
+    solved: {} | undefined;
+    damageVolumeIndex: DamageVolumeIndex | undefined;
+    boundDamageRayReport: ((a: any, b?: any, c?: any, d?: any) => any) | undefined;
+    continuous: {} | undefined;
+    contact: {} | undefined;
+    fluids: {} | undefined;
+    submerged: {} | undefined;
+    dynamics: {} | undefined;
+    kinematics: {} | undefined;
+    particles: {} | undefined;
+    entities: {} | undefined;
+    anchors: {} | undefined;
+    joints: {} | undefined;
+    forcesApplied: any[] | undefined;
+    expList: any[] | undefined;
+    corpseCuts: Set<any> | undefined;
+    debugValidateContacts: boolean | undefined;
+    static getTmpVec2(a?: number, b?: number): any;
+    static configureOwnerCollision /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    markOwnerCollisionBounce(a: any): void;
+    static isFiniteNumber(a: any): boolean;
+    static isFiniteVec2(a: any): boolean;
+    static holdsFuse(a: any): boolean;
+    static getRayFraction /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number | null;
+    static clampNumber(a: any, b: any, c?: number): number;
+    static sanitizeVec2 /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        x: any;
+        y: any;
+    };
+    static sanitizeBodyVelocity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static getExplosionDeathVelocity(a: any): {
+        x: any;
+        y: any;
+    };
+    static applyBlastSpin(a: any, b: any, c?: any): void;
+    static getDeathMomentumImpactPoint /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
+        x: any;
+        y: any;
+    } | null;
+    static selectDeathMomentumBodies(a: any, b: any, c?: number): any;
+    static clearRagdollAnimationState(a: any): void;
+    static enableDeadRagdollSleeping(a: any): void;
+    static flailDeadRagdoll /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static releaseElectricDeathLimits(a: any): void;
+    static settleFlailingRagdoll(a: any): void;
+    static corpseReactionKind(a: any): "drag" | "leftelbowjoint" | "leftkneejoint" | "rightelbowjoint" | "rightkneejoint" | "run" | null;
+    static releaseCorpseReaction(a: any): void;
+    static refreshCorpseReaction(a: any): void;
+    static startCorpseReaction(a: any): void;
+    static driveCorpseJoint(a: any, b: any, c: any, d: any, e?: number, f?: number): void;
+    static aimCorpseBody(a: any, b: any, c: any, d: any, e: any, f?: number): void;
+    static reachCorpseArm(a: any, b: any, c: any, d: any, e: any, f?: number): void;
+    hasCorpseGroundContact(a: any): boolean;
+    getCorpseSupport(a: any, b?: boolean): any;
+    liftCorpseFromSupport /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    animateCorpseReaction(a: any): void;
+    constructor(a: any);
+    pushMessage(a: any): void;
+    getBody(a: any): any;
+    static shortestAngleDelta /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    initializePackedUpdateBatch(a?: number): void;
+    growPackedUpdateBatch(): void;
+    queuePackedUpdate /** @param {any} a @param {any} b @param {any} c @param {any} d @param {any} e @param {any} f @param {any} [q] @param {any} [r] */(a: any, b: any, c: any, d: any, e: any, f: any, g?: number, h?: number, k?: number, l?: number, m?: number, n?: number, p?: number, q?: any, r?: any): void;
+    queuePackedContacts /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    flushPackedUpdates(): void;
+    unlinkContactNode /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    destroyContact(a: any): any;
+    contactHasInvalidFixture(a: any): boolean;
+    scrubInvalidContacts(): void;
+    validateContactsBeforeStep(): void;
+    scrubBodyContacts(a: any): void;
+    destroyBody(a: any): void;
+    queryActorDamage /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    raycastBullet /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): false | {
+        body: any;
+        p: any;
+        c: any;
+        normal: any;
+        frac: any;
+    };
+    raycastBulletHits(a: any, b: any, c: any, d?: boolean): any;
+    raycast(a: any, b: any, c: any, d?: boolean, e?: boolean): false | {
+        p: any;
+        c: any;
+        normal: any;
+        id: any;
+    };
+    clipRemotePresentation(a: any, b: any, c: any, d: any, e: any, f: any, g?: any): number;
+    projectNetworkObjectUpdate(a: any, b: any, c: any, d?: number): boolean;
+    applyLocalRayImpulse(a: any, b: any, c: any, d: any, e?: boolean): boolean;
+    detachRagdollJoint /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
+    severCorpseLimb(a: any, b?: boolean): boolean;
+    explosion(a: any, b: any, c?: boolean): any[];
+    resetSimulation(): void;
+    onDestroyJoint(a: any): void;
+    connectBodies(a: any): void;
+    disconnectBodies(a: any): void;
+    static setObjectiveGravityScale /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static setSludgedLimbGravity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static floatSludgedLimb(a: any): void;
+    static limitFlagVelocity(a: any, b?: number): void;
+    add(a: any): void;
+    registerKinematicAnimation /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    setActorsFrozen(a: any): void;
+    update(a: any, b?: boolean): void;
+    updateFacing /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    hasPlayerCeilingTerrainContact(a: any): boolean;
+    getPlayerKinematicSupport(a: any): any;
+    getPlayerMovingSupport /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    reconcileMovingRiders /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    updateKinematicTarget /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    steerKinematicTargets(): void;
+    static translateRiderBody /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    getPlayerProneSlope(a: any): any;
+    hasPlayerFeetTerrainContact(a: any, b?: boolean): boolean;
+    getPlayerTerrainContactPoints /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    hasPlayerMovementContact(a: any): boolean;
+    isPlayerProneExitBlocked /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    predictAcceleratorContact /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    updateLocalContinuousForce(a: any): void;
+    remove(a: any, b: any, c?: boolean): void;
+    limitParticleWaterRange /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    submergeParticle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    surfaceParticle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    onBoundParticleQueryResult(a: any): boolean;
+    tickHeldFuse /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    updateParticles(a: any): void;
+    emitParticleSurface /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    launchArrowDeathPart /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    prepareArrowDeathPin /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    emitArrowPinFlight /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    updateArrowDeathPin(a: any): void;
+    pinArrowCorpse /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    onExplosionQueryResult(a: any): boolean;
+    getDynamicIndex(): {
+        source: any;
+        keys: any[];
+        slots: Map<any, any>;
+        holes: number;
+        sync(a: any): /*elided*/ any;
+        append(a: any): void;
+        set(a: any, b?: any): void;
+        delete(a: any, b?: any): void;
+        at(a: any): any;
+        compact(): void;
+    };
+    simulate(a: any): void;
+    applyMovementForce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    applyForce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    applyTorque /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    clearForces(): void;
+    submerge /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static shiftRagdoll /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    removeFluid(a: any): void;
+    surface /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    beginContact(a: any): void;
+    passesThroughActor(a: any): boolean;
+    preSolve(a: any): void;
+    updatePlayerLinearDamping(a: any): void;
+    preparePlayerTerrainContacts(): void;
+    finishLocalRagdollFollow(a: any): void;
+    filterTerrainSeamContact(a: any): boolean;
+    endContact(a: any): void;
+    _buildContactFeedback /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
+    _clearState(): void;
+
+    static _riderTranslationVec: any;}
+declare namespace PhysicsWorker {
+    var PlayerDampingStartSpeed: number;
+    var PlayerDampingSpeedScale: number;
+    var _vec2Pool: any[];
+    var _vec2PoolIdx: number;
+    var MaxExplosionImpulse: number;
+    var MaxExplosionVelocity: number;
+    var MaxRagdollDeathVelocity: number;
+    var MaxNetworkVelocity: number;
+    var MaxRagdollAngularVelocity: number;
+    var MaxBlastSpin: number;
+    var BlastSpinDamping: number;
+    var MaxNetworkAngularVelocity: number;
+    var DeathMomentumFallbackDistance: number;
+    var RAY_EPSILON: number;
+    var RAY_EPSILON_SQUARED: number;
+    var KinematicAnimationSyncDistance: number;
+    var KinematicAnimationSyncAngle: number;
+    var KinematicAnimationStopSpeed: number;
+    var KinematicSteerGain: number;
+    var KinematicSteerMaxTicks: number;
+    var NetworkMotionFields: string[];
+    var MaxNetworkProjectionTicks: number;
+    var ExplosionQueryIgnore: number;
+    var ExplosionRayCallbackInst: ExplosionRayCallback;
+    var RaycastCallbackInst: RaycastCallback;
+    var RaycastBulletCallbackInst: RaycastBulletCallback;
+    var RaycastBulletCollectCallbackInst: RaycastBulletCollectCallback;
+    var ActiveQueryParticle: any;
+    var TimeDelta: number;
+    var FUSE_HOLD_TICKS: number;
+    var CorpseSides: string[];
+    var ElectricDeathPose: number[];
+    var CorpseTorsoParts: string[];
+    var CorpseSupportParts: string[];
+    var RagdollShift: {
+        x: number;
+        y: number;
+    };
+    var PassThroughActorCategories: number;
+    var PACKED_UPDATE_STRIDE: number;
+    var PACKED_UPDATE_TRANSFORM: number;
+    var PACKED_UPDATE_CONTACTS: number;
+    var Contact: {
+        PRE: number;
+        CON: number;
+        PST: number;
+    };
+    var EntityIndex: {
+        new (): {
+            source: any;
+            keys: any[];
+            slots: Map<any, any>;
+            holes: number;
+            sync(a: any): /*elided*/ any;
+            append(a: any): void;
+            set(a: any, b?: any): void;
+            delete(a: any, b?: any): void;
+            at(a: any): any;
+            compact(): void;
+        };
+    };
+}
+declare class ExplosionRayCallback {
+    rayMaskBits: number;
+    fix: any;
+    frac: number;
+    pt: any;
+    body: any;
+    passBarriers: any;
+    constructor(a: any, b?: any);
+    Set /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): this;
+    ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | 0;
+}
+declare class RaycastCallback {
+    rayMaskBits: number;
+    fix: any;
+    frac: number;
+    pt: any;
+    origin: any;
+    passThroughLocal: boolean;
+    localHits: Map<any, any>;
+    localHitPool: any[];
+    normal: any;
+    constructor(a: any, b?: any);
+    Set(a: any, b: any, c?: boolean): this;
+    ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | null;
+}
+declare namespace RaycastCallback {
+    var Passable: number;
+}
+declare class RaycastBulletCallback {
+    rayMaskBits: number;
+    fix: any;
+    frac: number;
+    pt: any;
+    origin: any;
+    normal: any;
+    constructor(a: any, b?: any);
+    Set /** @param {any} a @param {any} [b] */(a: any, b?: any): this;
+    ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | null;
+}
+declare namespace RaycastBulletCallback {
+    var Passable: number;
+}
+declare class RaycastBulletCollectCallback {
+    origin: any;
+    hits: any[];
+    hitPool: any[];
+    rayMaskBits: number;
+    constructor(a: any);
+    Set(a: any): this;
+    ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | 1;
+    GetHits(): any[];
+}
+declare var weaponpredictioncontroller: {};
+declare class WeaponPredictionController {
+    manager: any;
+    weapons: Map<any, any>;
+    shots: Map<any, any>;
+    recoil: {
+        x: number;
+        y: number;
+        aimX: number | undefined;
+        aimY: number | undefined;
+        facing: null;
+        roll: any;
+        vx: any;
+        vy: any;
+        cr: any;
+        pr: any;
+        fl: boolean;
+        grounded: boolean;
+        moving: boolean;
+        slope: any;
+        id: any;
+        tick: any;
+        endTick: any;
+    } | null;
+    reloadHeld: boolean;
+    held: boolean;
+    sweep: {
+        rayMaskBits: number;
+        hit: boolean;
+        ReportFixture(b: any): -1 | 0;
+    };
+    from: {
+        x: number;
+        y: number;
+    };
+    to: {
+        x: number;
+        y: number;
+    };
+    particle: {
+        ref: null;
+        body: {
+            pos: {
+                x: number;
+                y: number;
+            };
+            vel: {
+                x: number;
+                y: number;
+            };
+        };
+    };
+    terrainRay: {
+        rayMaskBits: number;
+        p: null;
+        gi: number;
+        point: {
+            x: number;
+            y: number;
+        };
+        normal: {
+            x: number;
+            y: number;
+        };
+        ReportFixture(b: any, c?: any, d?: any, e?: any): -1 | null;
+    };
+    spawnRaycast: (b: any, c?: any) => {
+        rayMaskBits: number;
+        p: null;
+        gi: number;
+        point: {
+            x: number;
+            y: number;
+        };
+        normal: {
+            x: number;
+            y: number;
+        };
+        ReportFixture(b: any, c?: any, d?: any, e?: any): -1 | null;
+    };
+    fluidQuery: (b: any) => boolean;
+    lastHitAt: number | undefined;
+    triggerAt: number | undefined;
+    throwCharge: any;
+    localContactRay: {
+        p1: {};
+        p2: {};
+    } | undefined;
+    strikePellet: any;
+    gesture: DeagleGesture | null | undefined;
+    gesturePlayer: {
+        constructor: {
+            FACING_LEFT: boolean;
+        };
+        p: {};
+    } | undefined;
+    gestureSlope: (() => any) | undefined;
+    gestureBody: any;
+    queryFluids: any;
+    constructor(a: any);
+    acceptState(a: any): void;
+    prepare(a: any, b?: number): any;
+    acceptThrowState(a: any): void;
+    updateThrow(a: any, b: any, c: any, d: any, e?: number, f?: boolean): void;
+    fireThrow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    addPredictedRigid(a: any): void;
+    recordThrowMotion /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    reconcileThrow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): null;
+    projectParticleUpdate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
+    hasBashTarget(a: any): boolean;
+    findBashTarget(a: any): boolean;
+    isBashTarget /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    weaponPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
+        x: number;
+        y: number;
+        aimX: number | undefined;
+        aimY: number | undefined;
+        facing: null;
+        roll: any;
+        vx: any;
+        vy: any;
+        cr: any;
+        pr: any;
+        fl: boolean;
+        grounded: boolean;
+        moving: boolean;
+        slope: any;
+    };
+    contactRay /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        p1: {};
+        p2: {};
+    };
+    fire(a: any, b: any, c: any, d: any, e?: number): void;
+    sampleGesture /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    applyRecoil(a: any, b?: any): void;
+    hasPredictedTimedRecoil /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    flightStep(): number;
+    advance(a: any, b: any, c?: number, d?: any, e?: boolean, f?: any, g?: boolean): boolean;
+    step(): void;
+    reconcile(a: any, b?: boolean): {
+        finished: boolean;
+    } | null;
+    completeHandoff /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
+    presentStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    removeVisual(a: any, b?: boolean, c?: any): void;
+    finish(a: any): any;
+    clear(a?: boolean): void;
+
+    static gestureIds: any;}
+declare namespace WeaponPredictionController {
+    var MaxFlightProjectionTicks: number;
+    var ParticleMotionFields: string[];
+    var BASH_RETRY_DELAY: number;
+}
+declare var remotehittimeline: {};
+declare class RemoteHitTimeline {
+    samples: {}[];
+    next: number;
+    count: number;
+    pose: {};
+    presented: {};
+    recovering: boolean | undefined;
+    recoveryX: any;
+    recoveryY: any;
+    recoveryTick: any;
+    correctionX: number | undefined;
+    correctionY: number | undefined;
+    correctionTime: number | null | undefined;
+    extrapolated: any;
+    constructor();
+    record(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: boolean): {} | null | undefined;
+    newest(): {} | null;
+    sample(a: any, b?: number): number | null;
+    samplePredicted(a: any, b?: number, c?: number): number | null;
+    samplePresented /** @param {any} a @param {any} [b] */(a: any, b?: any): number | null;
+    resetPresentation(): void;
+    clear(): void;
+}
+declare namespace RemoteHitTimeline {
+    var MAX_EXTRAPOLATION_TICKS: number;
+    var MAX_EXTRAPOLATION_DISTANCE: number;
+    var MAX_DELIVERY_EXTRAPOLATION_TICKS: number;
+    var MAX_PROJECTION_TICKS: number;
+    var MAX_COAST_TICKS: number;
+    var MAX_VIEW_BUFFER_TICKS: number;
+    export { RemoteSnapshotClock as Clock };
+}
+declare class RemoteSnapshotClock {
+    offset: number;
+    delay: number;
+    cadence: number;
+    offsetSamples: Float64Array<ArrayBuffer>;
+    snapshotTicks: Float64Array<ArrayBuffer>;
+    offsetTimes: Float64Array<ArrayBuffer>;
+    transitSamples: Float64Array<ArrayBuffer>;
+    offsetCount: number;
+    offsetNext: number;
+    projectedOffset: number | undefined;
+    lateness: any;
+    allowance: number | undefined;
+    first: any;
+    latest: any;
+    tick: any;
+    time: any;
+    started: boolean | undefined;
+    projectedTick: number | undefined;
+    projectedTime: any;
+    pinned: boolean | undefined;
+    constructor();
+    record /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    latestBefore(a: any): number | undefined;
+    sample(a: any, b?: number, c?: any): number | undefined;
+    sampleProjected /** @param {any} a @param {any} [b] */(a: any, b?: any): number | undefined;
+}
+declare var linkgunwater: {};
+declare class LinkGunWater {
+    world: any;
+    solids: any;
+    bounds: any;
+    point: any;
+    end: any;
+    source: {
+        point: {
+            x: number;
+            y: number;
+        };
+        normal: {
+            x: number;
+            y: number;
+        };
+        fluid: null;
+        surface: boolean;
+    };
+    hits: any[];
+    hitPool: any[];
+    seen: Set<any>;
+    onPoint: (d: any) => boolean;
+    onEntry: (d: any, e?: any, f?: any, g?: any) => any;
+    onSolid: (d: any) => -1 | 0;
+    blocked: boolean;
+    onFan: (d: any, e?: any, f?: any, g?: any) => any;
+    fanFraction: any;
+    onTarget: (d: any) => boolean;
+    fluids: any;
+    entities: any;
+    owner: any;
+    static RANGE: any;
+    static FULL_DAMAGE_RANGE: any;
+    static MAX_TARGETS: any;
+    static strength(a: any): number;
+    constructor(a: any, b?: any, c?: any);
+    contains /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    find /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
+    targets /** @param {any} a @param {any} [b] */(a: any, b?: any): any[];
+    fanEnd(a: any, b?: () => number): {
+        x: number;
+        y: number;
+    };
+}
+declare var manager: {};
+declare class NetworkBinaryReader {
+    buffer: any;
+    view: DataView<any>;
+    offset: number;
+    constructor(a: any);
+    ensure(a: any): void;
+    readUint8(): any;
+    readUint32(): number;
+    readFloat64(): number;
+    readVarUint(a?: number): number;
+    readVarUint32(): number;
+    readVarInt32(): number;
+    readString(): string;
+}
+declare class NetworkUpdateBuffer {
+    length: number;
+    head: number;
+    tail: number;
+    capacity: number;
+    used: number;
+    free: any[];
+    objects: any[];
+    keys: any[];
+    latest: Map<any, any>;
+    replaceable: Map<any, any>;
+    networkIds: Map<any, any>;
+    carryingBacklog: boolean;
+    scratch: {};
+    poseSample: {};
+    values: string | undefined;
+    constructor();
+    grow(): void;
+    allocate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
+    remove(a: any): void;
+    getKey /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    append /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    appendTransform /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    finishAppend /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    hasEssentialData(a: any): boolean;
+    coalesce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    oldestServerTick(): any;
+    shift(): any;
+    clear(): void;
+}
+declare class Manager extends PIXI.EventEmitter {
+    sid: any;
+    p: PhysicsWorker;
+    localUidPool: any;
+    inBuffer: NetworkUpdateBuffer;
+    bodies: {};
+    explosions: any[];
+    animated: {};
+    animAttribs: any[];
+    localPlayer: Player | null;
+    players: {};
+    playerList: any[];
+    teams: any[];
+    audioManager: AudioManager;
+    backgroundNetworkActive: boolean;
+    resetSimulationDelta: boolean;
+    worldInitialized: boolean;
+    suspended: boolean;
+    simulationTick: number;
+    simulationAccumulatorMs: number;
+    interpolatedBodies: any[];
+    pendingPresentationBodies: any[];
+    pendingBodyConnections: {};
+    environment: any;
+    pendingSyncOps: any[];
+    pendingSyncOpTtl: number;
+    lastTransformTick: number;
+    lastAppliedTick: number;
+    remoteViewTick: number | undefined;
+    remoteSnapshotTick: any;
+    remotePresentationClock: RemoteSnapshotClock | null;
+    networkBodies: {};
+    pendingNetworkUpdates: {};
+    retiredNetworkRanges: any[];
+    lastAckedInputSeq: number;
+    debugClientPerformance: boolean;
+    lastPhysicsUpdateMs: number | null;
+    lastPhysicsSteps: number;
+    syncStats: {
+        droppedStaleFrames: number;
+        queuedMissingStates: number;
+        pendingStateExpirations: number;
+        droppedStaleCorrections: number;
+        correctionDistance: number;
+        rawCorrectionDistance: number;
+        pendingProjectionDistance: number;
+    };
+    prediction: PredictionController;
+    weaponPrediction: WeaponPredictionController;
+    predictionStats: {
+        predictedInputs: number;
+        pendingInputs: number;
+        ignoredSmallCorrections: number;
+        smoothedCorrections: number;
+        snappedCorrections: number;
+        maxCorrectionDistance: number;
+        maxRawCorrectionDistance: number;
+        staleCorrectionDrops: number;
+        projectedCorrections: number;
+        avoidedSnapCorrections: number;
+        cappedProjectedCorrections: number;
+        skippedProjectionIncreasedCorrection: number;
+        maxPendingProjectionDistance: number;
+    };
+    trackedPlayerSid: any;
+    lastScoringPlayerId: any;
+    onPlayerSpawn: any;
+    physicsMessageMap: {
+        [PhysicsMessage.UPDATE_OBJECT]: (a: any) => void;
+        [PhysicsMessage.UPDATE_OBJECT_BATCH]: (a: any) => void;
+        [PhysicsMessage.UPDATED]: () => void;
+        [PhysicsMessage.ADDED]: (a: any) => void;
+        [PhysicsMessage.REMOVED]: (a: any) => void;
+        [PhysicsMessage.SUBMERGE]: (a: any) => void;
+        [PhysicsMessage.SURFACE]: (a: any) => void;
+        [PhysicsMessage.ARROW_PIN]: (a: any) => void;
+        [PhysicsMessage.CORPSE_SEVERED]: ({ id: a, part: b, joints: c }: {
+            id: any;
+            joints: any;
+            part: any;
+        }) => void;
+    } | undefined;
+    localObjectMap: {
+        [ParticleEffects.LOCAL_SAW]: (a: any) => void;
+        [ParticleEffects.LOCAL_PUNCH]: (a: any) => void;
+        [ParticleEffects.LOCAL_EXP]: (a: any) => void;
+        [ParticleEffects.LOCAL_LINK_GUN]: (a: any) => void;
+    } | undefined;
+    stateChangeAgentMap: {
+        [StateChange.Agent.ALIVE]: (a: any, b?: any) => void;
+        [StateChange.Agent.HEALTH]: (a: any, b?: any) => void;
+        [StateChange.Agent.COMBO]: (a: any, b?: any) => boolean;
+        [StateChange.Agent.TELEPORT]: (a: any) => boolean;
+        [StateChange.Agent.INSERTION]: () => boolean;
+        [StateChange.Agent.MESSAGE]: (a: any, b?: any) => false | undefined;
+        [StateChange.Agent.HOSTILE]: (a: any, b?: any) => boolean;
+    } | undefined;
+    stateChangeModelMap: {
+        [StateChange.Model.PAINT_IMPACT]: (a: any) => null;
+        [StateChange.Model.PAINT_LINE]: (a: any) => null;
+        [StateChange.Model.KILL]: (a: any) => boolean;
+        [StateChange.Model.ENVIRONMENT]: (a: any) => boolean;
+        [StateChange.Model.ENERGY_RADIUS]: (a: any) => boolean;
+        [StateChange.Model.END_DB_MATCH]: (a: any) => boolean;
+        [StateChange.Model.INITIAL]: (a: any) => boolean;
+        [StateChange.Model.WAVE]: (a: any) => boolean;
+    } | undefined;
+    stateChangeItemMap: {
+        [StateChange.Item.CARRY_OBJECTIVE]: (a: any) => boolean;
+        [StateChange.Item.DROP_OBJECTIVE]: (a: any) => boolean;
+        [StateChange.Item.SCORE_OBJECTIVE]: (a: any) => boolean;
+        [StateChange.Item.RETURN_OBJECTIVE]: (a: any) => boolean;
+        [StateChange.Item.GORE]: (a: any, b?: any) => null;
+    } | undefined;
+    stateChangeMap: {
+        [StateChange.Agent.RANGE]: (a: any, b?: any) => any;
+        [StateChange.Model.RANGE]: (a: any, b?: any) => boolean | null;
+        [StateChange.Item.RANGE]: (a: any, b?: any) => any;
+    } | undefined;
+    linkGunWater: LinkGunWater | null | undefined;
+    pendingOwnerUpdates: any[] | undefined;
+    bufferedRemoteView: boolean | undefined;
+    contactHitTimeline: boolean | undefined;
+    remoteSnapshotTime: any;
+    remoteViewBase: any;
+    remoteViewTime: number | undefined;
+    remoteViewHold: {
+        ticks: number;
+        fraction: number;
+        advanced: boolean;
+        latest: undefined;
+        start: number;
+    } | undefined;
+    networkUpdateScratch: {} | undefined;
+    camera: any;
+    mode: any;
+    transformIds: Uint32Array<any> | undefined;
+    transformMasks: Uint16Array<any> | undefined;
+    transformValues: Float64Array<ArrayBuffer> | undefined;
+    pendingStaticSnapshotOps: any;
+    awaitingResync: boolean | undefined;
+    networkPackets: any[] | undefined;
+    networkPacketBytes: number | undefined;
+    lastResyncRequestAt: number | undefined;
+    networkArrivalTime: any;
+    waypoints: {} | undefined;
+    networkProcessedOps: number | undefined;
+    networkProcessSpentMs: number | undefined;
+    networkIngestSpentMs: number | undefined;
+    simulationInProgress: boolean | undefined;
+    lastScoringPlayer: any;
+    presentationAlpha: number | undefined;
+    weaponPresentationOwners: any[] | undefined;
+    weaponPresentationPass: any;
+    spentProjectiles: Map<any, any> | undefined;
+    constructor(a: any);
+    _initMessageMaps(): void;
+    isBotActor(a: any, b?: any): boolean;
+    getHudActorName(a: any, b?: any): any;
+    getHudActorColor(a: any, b?: any, c?: number): number;
+    _playWaterSplash(a: any): void;
+    _onSubmerge(a: any): void;
+    _onSurface(a: any): void;
+    _setAuthoritativePlayerSubmerged /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    _onLocalRaycast(a: any): void;
+    _onLocalExplosion(a: any): void;
+    _onLocalLinkGun(a: any): void;
+    _onCorpseSevered({ id: a, part: b, joints: c }: {
+        id: any;
+        joints: any;
+        part: any;
+    }): void;
+    _scAgentAlive /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    anchorRemoteCorpse(a: any): void;
+    _scAgentHealth /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    presentAuthoritativeProjectileHit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    _scAgentCombo /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    _scAgentTeleport(a: any): boolean;
+    _scAgentInsertion(): boolean;
+    _scAgentMessage /** @param {any} a @param {any} [b] */(a: any, b?: any): false | undefined;
+    _scModelKill(a: any): boolean;
+    _scModelEnvironment(a: any): boolean;
+    _scModelEnergyRadius(a: any): boolean;
+    _scModelEndDbMatch(a: any): boolean;
+    _scModelInitial(a: any): boolean;
+    _scModelWave(a: any): boolean;
+    _scItemCarryObjective(a: any): boolean;
+    _scItemDropObjective(a: any): boolean;
+    _scItemScoreObjective(a: any): boolean;
+    _scItemReturnObjective(a: any): boolean;
+    _scItemGore /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
+    _pendingKey /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
+    getPendingBodyConnectionKey /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
+    clearPendingBodyConnection /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    attachObjectiveToCarrier(a: any): boolean;
+    resolvePendingBodyConnections(a?: number): void;
+    preContact /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    contact /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    processBuffer(a?: number, b?: number): number;
+    getNetworkUpdateBuffer(): NetworkUpdateBuffer;
+    _processAdd(a: any): void;
+    _processSyncOp(a: any): boolean;
+    _processStateOp(a: any, b?: boolean): boolean;
+    _processUpdateOp(a: any, b?: boolean): boolean;
+    recordRemoteHitSnapshot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    applyExternalForceUpdate /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    recordRemoteHitClock(a: any): void;
+    presentRemoteHitTimeline(a?: number): void;
+    updateRemoteViewHold /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
+        ticks: number;
+        fraction: number;
+        advanced: boolean;
+        latest: undefined;
+        start: number;
+    };
+    updateRemoteProjectionBlend(a: any, b: any, c: any, d: any, e?: any, f?: number, g?: boolean): void;
+    sampleRemoteCoastBody /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+    advanceRemoteCoast /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    static remoteCoastWeight(a: any): number;
+    recordKinematicSnapshot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    getAuthoritativeKinematicPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    processPendingOwnerUpdates(): void;
+    smoothPresentationCorrection(a: any, b: any, c: any, d?: boolean): void;
+    smoothMovingRiderCorrection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    static translatePresentationSamples /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    static decayPresentationCorrection(a: any): void;
+    findRetiredNetworkRange(a: any): number;
+    isNetworkIdRetired(a: any): boolean;
+    setNetworkIdRetired /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    registerNetworkBody /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    _processNetworkUpdate(a: any, b?: boolean): boolean;
+    getMissingStateDependency(a: any): any;
+    queueMissingSyncOp /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    retryPendingSyncOps(a?: number): void;
+    _processRemove(a: any): void;
+    presentAuthoritativeTerrainStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    static isSameStrike /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    _scAgentHostile /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    queueBodyExplosion(a: any, b?: any): boolean;
+    _processExplosions(a?: number): void;
+    createLocalPlayer /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    createAgent /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    setCamera(a: any): void;
+    instantiate(a: any, b?: any): any;
+    createGameObject(a: any, b?: any): GameObject;
+    applySettings(a: any): void;
+    getLocalPlayer(): Player | null;
+    readBinaryUpdateKey(a: any): any;
+    readBinaryUpdateValue(a: any, b?: number): any;
+    readBinaryUpdateMap(a: any, b?: number): {};
+    readBinaryUpdateOp(a: any): any;
+    readBinaryAddParams(a: any): any;
+    readBinaryAddOp(a: any): {
+        op: string;
+    };
+    pushSyncPacket(a: any): any;
+    pushBinaryUpdatePacket(a: any, b?: any): any;
+    pushUpdates(a: any): void;
+    pushTransformPacket(a: any, b?: any): boolean;
+    ensureTransformCapacity(a: any): void;
+    appendUpdates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    requestNetworkResync(): void;
+    enqueueNetworkPacket /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    ingestNetworkPackets(a?: number): void;
+    requestLocalObject(a: any): void;
+    applyStateChange(a: any): false | ((a: any, b?: any) => any) | null;
+    clear(): void;
+    destroy(): void;
+    getPlayerById(a: any): any;
+    getLastScoringPlayer(): any;
+    trackPlayer(a: any): void;
+    setTrackObject(a: any, b?: boolean): void;
+    setAnnihilatorGuidance /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    clearTrackedPlayer(a: any): void;
+    getTrackObject(): any;
+    beginBackgroundUpdates(): void;
+    processNetworkUpdates(a?: boolean): void;
+    update(a: any): void;
+    static clampSimulationDelta(a: any): number;
+    static getFixedSimulationStepMs(): number;
+    showPlayerChat(a: any, b: any, c?: boolean): void;
+    showBotChat /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    onPlayerJet /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    resume(): void;
+    suspend(): void;
+    applyEnvironment(a: any): void;
+    focus(): void;
+    mute(a: any): void;
+    onPhysicsMessage(a: any): void;
+    onPackedUpdateBatch(a: any): void;
+    onAdded(a: any): void;
+    onPlayerAdded /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    processContacts(a: any, b?: any): boolean;
+    captureProjectileImpact(a: any, b: any, c?: any): void;
+    applyPhysicsContacts /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    onUpdateObject(a: any): void;
+    applyPhysicsUpdate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any): void;
+    preparePresentationSmoothing(a: any): void;
+    capturePhysicsPresentation /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    isActorPresentationVisible(a: any): boolean;
+    static isPresentationBodyInView /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
+    updateActorPresentationVisibility(a: any): void;
+    resetActorPresentationBody(a: any): void;
+    prepareActorFrozenPresentation(a: any): void;
+    presentPhysicsBodies(a: any): void;
+    static kinematicPresentationAlpha /** @param {any} a @param {any} [b] */(a: any, b?: any): 1 | null;
+    static applyPhysicsPresentation(a: any, b: any, c?: number, d?: number, e?: any): void;
+    static shortestAngleDelta /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    finalizePhysicsPresentation(a: any): void;
+    updateRagdollPresentation(a: any): void;
+    onUpdated(): void;
+    onRemoved(a: any): void;
+}
+declare namespace Manager {
+    var DefaultEnvironment: {
+        weather: {
+            precipitation: {
+                type: string;
+                intensity: number;
+            };
+        };
+        gravity: {
+            x: number;
+            y: number;
+        };
+        gradient: {
+            topColor: string;
+            bottomColor: string;
+            topY: number;
+            bottomY: number;
+        };
+        settings: {
+            energy: number;
+        };
+    };
+    var NETWORK_TRANSFORM_FIELDS: {
+        name: string;
+        bit: number;
+        scale: number;
+        bytes: number;
+        type: string;
+    }[];
+    var NETWORK_MOTION_FIELDS: string[];
+    var NETWORK_TRANSFORM_FIELD_BY_NAME: any;
+    var NETWORK_MOTION_MASK: number;
+    var NETWORK_PROCESS_BUDGET_MS: number;
+    var NETWORK_PROCESS_MAX_OPS: number;
+    var NETWORK_MAX_QUEUED_OPS: number;
+    var NETWORK_MAX_PENDING_OWNER_UPDATES: number;
+    var NETWORK_MAX_QUEUED_BYTES: number;
+    var NETWORK_MAX_QUEUED_PACKETS: number;
+    var NETWORK_MAX_QUEUE_AGE_MS: number;
+    var NETWORK_CATCHUP_PACKETS: number;
+    var NETWORK_CATCHUP_BUDGET_MS: number;
+    var NETWORK_CATCHUP_MAX_OPS: number;
+    var NETWORK_UPDATE_MARKER: number;
+    var NETWORK_UPDATE_VERSION: number;
+    var NETWORK_BINARY_MAX_DEPTH: number;
+    var NETWORK_SYNC_MARKER: number;
+    var NETWORK_SYNC_VERSION: number;
+    var NETWORK_SYNC_HEADER_BYTES: number;
+    var NETWORK_BINARY_MAX_OPS: number;
+    var NETWORK_BINARY_MAX_COLLECTION_LENGTH: number;
+    var NETWORK_VALUE_NULL: number;
+    var NETWORK_VALUE_FALSE: number;
+    var NETWORK_VALUE_TRUE: number;
+    var NETWORK_VALUE_UINT: number;
+    var NETWORK_VALUE_SINT: number;
+    var NETWORK_VALUE_FLOAT64: number;
+    var NETWORK_VALUE_STRING: number;
+    var NETWORK_VALUE_ARRAY: number;
+    var NETWORK_VALUE_OBJECT: number;
+    var NETWORK_VALUE_DECIMAL_100: number;
+    var NETWORK_VALUE_DECIMAL_1000: number;
+    var NETWORK_VALUE_DECIMAL_10000: number;
+    var NETWORK_OP_GENERIC: number;
+    var NETWORK_OP_ADD: number;
+    var NETWORK_OP_UPDATE: number;
+    var NETWORK_BINARY_OPS: (string | null)[];
+    var NETWORK_REF_NONE: number;
+    var NETWORK_REF_NETWORK_ID: number;
+    var NETWORK_REF_STRING_ID: number;
+    var NETWORK_BINARY_KEYS: (string | null)[];
+    var NETWORK_BINARY_TEXT_DECODER: TextDecoder;
+    var BASE_SIMULATION_STEP_MS: number;
+    var REMOTE_CORRECTION_MAX_PIXELS: number;
+    var REMOTE_CORRECTION_HALF_LIFE_MS: number;
+    var REMOTE_CORRECTION_SNAP_PIXELS: number;
+    var REMOTE_PROJECTION_BLEND_HALF_LIFE_MS: number;
+    var REMOTE_HIT_BLEND_LIMIT: number;
+    var REMOTE_PROJECTION_BLEND_SNAP: number;
+    var REMOTE_PROJECTION_BLEND_STALE_MS: number;
+    var KINEMATIC_CORRECTION_FREQUENCY: number;
+    var KINEMATIC_BODY_TYPE: number;
+    var KINEMATIC_HISTORY_SIZE: number;
+    var LOCAL_CORRECTION_MAX_PIXELS: number;
+    var LOCAL_CORRECTION_HALF_LIFE_MS: number;
+    var LOCAL_CORRECTION_SNAP_PIXELS: number;
+    var MAX_CATCH_UP_STEPS: number;
+    var MAX_SIMULATION_DEBT_MS: number;
+    var STEP_EPSILON_MS: number;
+    var PACKED_UPDATE_CONTACTS: number;
+    var NETWORK_BINARY_UPDATE_FIELDS: ({
+        name: string;
+        bit: number;
+        scale: number;
+        bytes: number;
+        type: string;
+    } | {
+        name: string;
+        bit: number;
+        type: string;
+    })[];
+    var NETWORK_BINARY_ADD_FIELDS: any[];
+    var NETWORK_BINARY_ADD_PARAM_FIELDS: any[];
+    var STRIKE_MATCH_DISTANCE: number;
+    var MAX_SPENT_PROJECTILES: number;
+}
 declare var canvas: {};
 declare class Canvas extends PIXI.EventEmitter {
     settings: any;
@@ -11527,6 +13933,7 @@ declare class Canvas extends PIXI.EventEmitter {
         onStaticObjectAdded: (a: any) => void;
         onGameObjectAdded: (a: any, b?: boolean) => void;
         onGameObjectRemoved: (a: any) => void;
+        onProjectileConfirmed: (a: any, b?: any) => void;
         onGameObjectContact: (a: any) => void;
         onPaintLine: (a: any) => void;
         onPaintImpact: (b: any) => void;
@@ -11688,6 +14095,8 @@ declare class Canvas extends PIXI.EventEmitter {
     initial(): void;
     onStaticObjectAdded(a: any): void;
     onGameObjectAdded(a: any, b?: boolean): void;
+    applyProjectileHandoff(a: any, b?: boolean): void;
+    onProjectileConfirmed /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     processStaticBuffer(): void;
     buildTerrainOutlines(): void;
     updateVisibleTerrainOutlines /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
@@ -13615,22 +16024,21 @@ declare class SludgeGlobSprite extends PIXI.Mesh {
         final: boolean;
         flightRotation: number;
     } | null;
-    lastSpeed: number | undefined;
-    lastVx: any;
-    lastVy: any;
-    lastX: number | undefined;
-    lastY: number | undefined;
+    flowing: boolean | undefined;
     constructor(a?: {});
     static createGeometry(a: any): PIXI.MeshGeometry;
+    flow(): void;
     land(a: any, b: any, c: any, d: any, e?: boolean): void;
     updateLanding(a: any): boolean;
     animate(a: any): void;
     init(): void;
 
-    static flightGeometry: any;}
+    static flightGeometry: any;
+    static splatGeometry: any;}
 declare namespace SludgeGlobSprite {
     var BALL_DIAMETER: number;
     var ALPHA: number;
+    var ROUND_SPEED: number;
     var TRAVEL_TICKS: number;
     var SQUASH_TICKS: number;
     var FADE_TICKS: number;
@@ -15917,17 +18325,6 @@ declare class WeaponButton extends PIXI.Sprite {
     drawTile(a: any): void;
     drawOutline(a: any): void;
 }
-declare var gamemodes: {}, GAME_MODES: {
-    PAINTBALL: string;
-    DEATHMATCH: string;
-    TEAM_DEATHMATCH: string;
-    CAPTURE_THE_FLAG: string;
-    DODGEBALL: string;
-    TRAINING: string;
-    ZOMBIE_SURVIVAL: string;
-    ONE_V_ONE: string;
-    TOURNAMENT: string;
-};
 declare var gameattribute: {};
 declare function GameAttribute(): void;
 declare namespace GameAttribute {
@@ -16879,7 +19276,7 @@ declare namespace AK47Bullet {
 }
 declare function AnnihilatorMissile(a: any): void;
 declare namespace AnnihilatorMissile {
-    export var Update: (a: any) => void;
+    export var Update: (a: any, b?: any) => void;
     export var Explosive: {
         lethalRadius: number;
         damageRadius: number;
@@ -16935,6 +19332,7 @@ declare namespace DragunovBullet {
 declare function Boomerang(a: any): void;
 declare namespace Boomerang {
     export var Update: (a: any, b?: any) => void;
+    export var projectHeading: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
     var _53: {
         onContact: {
             audio: Howl;
@@ -17284,1805 +19682,6 @@ declare namespace SnowballProjectile {
     };
     export { _79 as Audio };
 }
-declare var physicsmessage: {}, PhysicsMessage: {
-    ADD: number;
-    REMOVE: number;
-    UPDATE: number;
-    UPDATE_OBJECT: number;
-    ADDED: number;
-    REMOVED: number;
-    UPDATED: number;
-    START: number;
-    STOP: number;
-    FASTER: number;
-    SLOWER: number;
-    RESET: number;
-    APPLY: number;
-    APPLIED: number;
-    SUBMERGE: number;
-    SURFACE: number;
-    UPDATE_OBJECT_BATCH: number;
-    ARROW_PIN: number;
-    CORPSE_SEVERED: number;
-};
-declare var weaponprediction: {};
-declare class WeaponPrediction {
-    static damageRay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
-    static meleeEnd(a: any, b: any, c?: {}): {};
-    static origin(a: any, b: any, c?: number): {
-        x: number;
-        y: any;
-    };
-    static describe(a: any): any;
-    static random(a: any): () => number;
-    static recoil /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
-        x: number;
-        y: number;
-        ticks: number;
-    } | null;
-    static pattern(a: any, b: any, c: any, d?: {}): any;
-}
-declare namespace WeaponPrediction {
-    var flakFuse: (a: any, b: any, c?: number) => {
-        distance: any;
-        speed: any;
-        ttl: number;
-        armTTL: number;
-    };
-    var PROJECTILES: Set<string>;
-    var THROWABLES: Set<string>;
-    var MELEE_REACH: number;
-    var CHAINSAW_RAY: {
-        reach: number;
-        yOffset: number;
-    };
-    var LINK_GUN_RAY: {
-        reach: number;
-        yOffset: number;
-    };
-    var KINDS: Set<string>;
-    var FLIGHT_FIELDS: string[];
-}
-declare var projectilephysics: {};
-declare class ProjectilePhysics {
-    static spawnRadius(a: any, b?: number): number;
-    static safeSpawn /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
-        x: any;
-        y: any;
-    };
-    static penetrate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    static integrate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    static ricochet /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
-}
-declare namespace ProjectilePhysics {
-    var MIN_RADIUS: number;
-    var MARGIN: number;
-    var EPSILON: number;
-}
-declare var animations: {};
-/** @param {any} a @param {any} [b] */ declare function Animation(a: any, b?: any): void;
-declare namespace Animation {
-    var STAND: string;
-    var WALK_LEFT: string;
-    var WALK_RIGHT: string;
-    var CROUCH_LEFT: string;
-    var CROUCH_RIGHT: string;
-    var CROUCH_MOVE_LEFT: string;
-    var CROUCH_MOVE_RIGHT: string;
-    var HOLD_GUN_LEFT: string;
-    var HOLD_GUN_RIGHT: string;
-    var SCOPE_GUN_LEFT: string;
-    var SCOPE_GUN_RIGHT: string;
-    var THROW_NADE_LEFT: string;
-    var THROW_NADE_RIGHT: string;
-    var ROLL_LEFT: string;
-    var ROLL_RIGHT: string;
-    var JUMP_LEFT: string;
-    var JUMP_RIGHT: string;
-    var THROW_LEFT: string;
-    var THROW_RIGHT: string;
-    var JET_LEFT: string;
-    var JET_RIGHT: string;
-    var RELOAD_LEFT: string;
-    var RELOAD_RIGHT: string;
-    var PUNCH_LEFT: string;
-    var PUNCH_RIGHT: string;
-    var FALL_LEFT: string;
-    var FALL_RIGHT: string;
-    var PRONE_LEFT: string;
-    var PRONE_RIGHT: string;
-    var PRONE_SCOPE_LEFT: string;
-    var PRONE_SCOPE_RIGHT: string;
-    var PRONE_END: string;
-    var PRONE_MOVE_LEFT: string;
-    var PRONE_MOVE_RIGHT: string;
-    var SWITCH_LEFT: string;
-    var SWITCH_RIGHT: string;
-    var JUMP_LEFT_2: string;
-    var JUMP_RIGHT_2: string;
-    var SHOOT_BOW_LEFT: string;
-    var SHOOT_BOW_RIGHT: string;
-    var WAVE_LEFT: string;
-    var WAVE_RIGHT: string;
-    var SALUTE_LEFT: string;
-    var SALUTE_RIGHT: string;
-    var CHAT: string;
-    var CHAT_END: string;
-    var MAGIC_LEFT: string;
-    var MAGIC_RIGHT: string;
-    var TOSS_LEFT: string;
-    var TOSS_RIGHT: string;
-    var WEAPON_BASH_LEFT: string;
-    var WEAPON_BASH_RIGHT: string;
-    var DURATIONS: {};
-    var REPEAT: {};
-    var ARM_PAIRS: {};
-}
-declare function StandAnimation(): void;
-declare namespace StandAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function WalkLeftAnimation(): void;
-declare namespace WalkLeftAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function WalkRightAnimation(): void;
-declare namespace WalkRightAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    } | {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    } | {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function CrouchLeftAnimation(): void;
-declare namespace CrouchLeftAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function CrouchRightAnimation(): void;
-declare namespace CrouchRightAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function CrouchMoveLeftAnimation(): void;
-declare namespace CrouchMoveLeftAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function CrouchMoveRightAnimation(): void;
-declare namespace CrouchMoveRightAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function HoldGunLeftAnimation(): void;
-declare namespace HoldGunLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function HoldGunRightAnimation(): void;
-declare namespace HoldGunRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ScopeGunLeftAnimation(): void;
-declare namespace ScopeGunLeftAnimation {
-    var gearOffset: {
-        x: number;
-        y: number;
-    };
-    var gearOffsetSteps: number;
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ScopeGunRightAnimation(): void;
-declare namespace ScopeGunRightAnimation {
-    var gearOffset: {
-        x: number;
-        y: number;
-    };
-    var gearOffsetSteps: number;
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ThrowNadeLeftAnimation(): void;
-declare namespace ThrowNadeLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ThrowNadeRightAnimation(): void;
-declare namespace ThrowNadeRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function RollLeftAnimation(): void;
-declare function RollRightAnimation(): void;
-declare function JumpLeftAnimation(): void;
-declare namespace JumpLeftAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function JumpRightAnimation(): void;
-declare namespace JumpRightAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ThrowLeftAnimation(): void;
-declare namespace ThrowLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ThrowRightAnimation(): void;
-declare namespace ThrowRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function JetLeftAnimation(): void;
-declare namespace JetLeftAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function JetRightAnimation(): void;
-declare namespace JetRightAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ReloadLeftAnimation(): void;
-declare namespace ReloadLeftAnimation {
-    var gearOffset: {
-        x: number;
-        y: number;
-    };
-    var gearOffsetSteps: number;
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ReloadRightAnimation(): void;
-declare namespace ReloadRightAnimation {
-    var gearOffset: {
-        x: number;
-        y: number;
-    };
-    var gearOffsetSteps: number;
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function PunchLeftAnimation(): void;
-declare namespace PunchLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function PunchRightAnimation(): void;
-declare namespace PunchRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function WeaponBashLeftAnimation(): void;
-declare namespace WeaponBashLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function WeaponBashRightAnimation(): void;
-declare namespace WeaponBashRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function FallLeftAnimation(): void;
-declare namespace FallLeftAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function FallRightAnimation(): void;
-declare namespace FallRightAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ProneLeftAnimation(): void;
-declare namespace ProneLeftAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ProneRightAnimation(): void;
-declare namespace ProneRightAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ProneScopeGunLeftAnimation(): void;
-declare namespace ProneScopeGunLeftAnimation {
-    var gearOffset: {
-        x: number;
-        y: number;
-    };
-    var gearOffsetSteps: number;
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ProneScopeGunRightAnimation(): void;
-declare namespace ProneScopeGunRightAnimation {
-    var gearOffset: {
-        x: number;
-        y: number;
-    };
-    var gearOffsetSteps: number;
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ProneEndAnimation(): void;
-declare namespace ProneEndAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftHip: {
-        joint: string;
-        frames: any[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: any[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: any[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: any[];
-    };
-}
-declare function ProneMoveLeftAnimation(): void;
-declare namespace ProneMoveLeftAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ProneMoveRightAnimation(): void;
-declare namespace ProneMoveRightAnimation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function SwitchLeftAnimation(): void;
-declare namespace SwitchLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function SwitchRightAnimation(): void;
-declare namespace SwitchRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function JumpLeft2Animation(): void;
-declare namespace JumpLeft2Animation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function JumpRight2Animation(): void;
-declare namespace JumpRight2Animation {
-    var tlLeftHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftKnee: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightHip: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightKnee: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ShootBowLeftAnimation(): void;
-declare namespace ShootBowLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ShootBowRightAnimation(): void;
-declare namespace ShootBowRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function WaveLeftAnimation(): void;
-declare namespace WaveLeftAnimation {
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function WaveRightAnimation(): void;
-declare namespace WaveRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function SaluteLeftAnimation(): void;
-declare namespace SaluteLeftAnimation {
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function SaluteRightAnimation(): void;
-declare namespace SaluteRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function ChatAnimation(): void;
-declare function ChatEndAnimation(): void;
-declare function MagicLeftAnimation(): void;
-declare namespace MagicLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function MagicRightAnimation(): void;
-declare namespace MagicRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function TossLeftAnimation(): void;
-declare namespace TossLeftAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare function TossRightAnimation(): void;
-declare namespace TossRightAnimation {
-    var tlLeftShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlLeftElbow: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightShoulder: {
-        joint: string;
-        frames: number[];
-    };
-    var tlRightElbow: {
-        joint: string;
-        frames: number[];
-    };
-}
-declare var Animations: {};
-declare var deaglegesture: {};
-declare class DeagleGesture {
-    id: any;
-    started: any;
-    updated: any;
-    gestureLeft: boolean;
-    angles: {};
-    shots: {}[];
-    constructor(a: any, b?: any);
-    getHoldingAnimation(a: any): any;
-    getShot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
-}
-declare var weaponpredictioncontroller: {};
-declare class WeaponPredictionController {
-    manager: any;
-    weapons: Map<any, any>;
-    shots: Map<any, any>;
-    recoil: {
-        x: number;
-        y: number;
-        aimX: number | undefined;
-        aimY: number | undefined;
-        facing: null;
-        roll: any;
-        vx: any;
-        vy: any;
-        cr: any;
-        pr: any;
-        fl: boolean;
-        grounded: boolean;
-        moving: boolean;
-        slope: any;
-        id: any;
-        tick: any;
-        endTick: any;
-    } | null;
-    reloadHeld: boolean;
-    held: boolean;
-    sweep: {
-        rayMaskBits: number;
-        hit: boolean;
-        ReportFixture(b: any): -1 | 0;
-    };
-    from: {
-        x: number;
-        y: number;
-    };
-    to: {
-        x: number;
-        y: number;
-    };
-    particle: {
-        ref: null;
-        body: {
-            pos: {
-                x: number;
-                y: number;
-            };
-            vel: {
-                x: number;
-                y: number;
-            };
-        };
-    };
-    terrainRay: {
-        rayMaskBits: number;
-        p: null;
-        gi: number;
-        point: {
-            x: number;
-            y: number;
-        };
-        normal: {
-            x: number;
-            y: number;
-        };
-        ReportFixture(b: any, c?: any, d?: any, e?: any): -1 | null;
-    };
-    spawnRaycast: (b: any, c?: any) => {
-        rayMaskBits: number;
-        p: null;
-        gi: number;
-        point: {
-            x: number;
-            y: number;
-        };
-        normal: {
-            x: number;
-            y: number;
-        };
-        ReportFixture(b: any, c?: any, d?: any, e?: any): -1 | null;
-    };
-    fluidQuery: (b: any) => boolean;
-    lastHitAt: number | undefined;
-    triggerAt: number | undefined;
-    throwCharge: any;
-    localContactRay: {
-        p1: {};
-        p2: {};
-    } | undefined;
-    strikePellet: any;
-    gesture: DeagleGesture | null | undefined;
-    gesturePlayer: {
-        constructor: {
-            FACING_LEFT: boolean;
-        };
-        p: {};
-    } | undefined;
-    gestureSlope: (() => any) | undefined;
-    gestureBody: any;
-    queryFluids: any;
-    constructor(a: any);
-    acceptState(a: any): void;
-    prepare(a: any, b?: number): any;
-    acceptThrowState(a: any): void;
-    updateThrow(a: any, b: any, c: any, d: any, e?: number, f?: boolean): void;
-    fireThrow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
-    recordThrowMotion /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    reconcileThrow /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
-    hasBashTarget(a: any): boolean;
-    findBashTarget(a: any): boolean;
-    isBashTarget /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    weaponPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
-        x: number;
-        y: number;
-        aimX: number | undefined;
-        aimY: number | undefined;
-        facing: null;
-        roll: any;
-        vx: any;
-        vy: any;
-        cr: any;
-        pr: any;
-        fl: boolean;
-        grounded: boolean;
-        moving: boolean;
-        slope: any;
-    };
-    contactRay /** @param {any} a @param {any} [b] */(a: any, b?: any): {
-        p1: {};
-        p2: {};
-    };
-    fire(a: any, b: any, c: any, d: any, e?: number): void;
-    sampleGesture /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
-    applyRecoil(a: any, b?: any): void;
-    hasPredictedTimedRecoil /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    advance(a: any, b: any, c?: number, d?: any, e?: boolean, f?: any): boolean;
-    step(): void;
-    reconcile(a: any): any;
-    presentStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    removeVisual(a: any, b?: boolean, c?: any): void;
-    finish(a: any): any;
-    clear(a?: boolean): void;
-
-    static gestureIds: any;}
-declare namespace WeaponPredictionController {
-    var BASH_RETRY_DELAY: number;
-}
-declare var remotehittimeline: {};
-declare class RemoteHitTimeline {
-    samples: {}[];
-    next: number;
-    count: number;
-    pose: {};
-    presented: {};
-    recovering: boolean | undefined;
-    recoveryX: any;
-    recoveryY: any;
-    recoveryTick: any;
-    correctionX: number | undefined;
-    correctionY: number | undefined;
-    correctionTime: number | null | undefined;
-    extrapolated: any;
-    constructor();
-    record(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: boolean): void;
-    newest(): {} | null;
-    sample(a: any, b?: number): number | null;
-    samplePredicted(a: any, b?: number, c?: number): number | null;
-    samplePresented /** @param {any} a @param {any} [b] */(a: any, b?: any): number | null;
-    resetPresentation(): void;
-    clear(): void;
-}
-declare namespace RemoteHitTimeline {
-    var MAX_EXTRAPOLATION_TICKS: number;
-    var MAX_EXTRAPOLATION_DISTANCE: number;
-    var MAX_DELIVERY_EXTRAPOLATION_TICKS: number;
-    var MAX_PROJECTION_TICKS: number;
-    var MAX_COAST_TICKS: number;
-    var MAX_VIEW_BUFFER_TICKS: number;
-    export { RemoteSnapshotClock as Clock };
-}
-declare class RemoteSnapshotClock {
-    offset: number;
-    delay: number;
-    cadence: number;
-    offsetSamples: Float64Array<ArrayBuffer>;
-    offsetTimes: Float64Array<ArrayBuffer>;
-    transitSamples: Float64Array<ArrayBuffer>;
-    offsetCount: number;
-    offsetNext: number;
-    projectedOffset: number | undefined;
-    lateness: any;
-    allowance: number | undefined;
-    first: any;
-    latest: any;
-    tick: any;
-    time: any;
-    started: boolean | undefined;
-    projectedTick: number | undefined;
-    projectedTime: any;
-    pinned: boolean | undefined;
-    constructor();
-    record /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    sample(a: any, b?: number, c?: any): number | undefined;
-    sampleProjected /** @param {any} a @param {any} [b] */(a: any, b?: any): number | undefined;
-}
-declare var linkgunwater: {};
-declare class LinkGunWater {
-    world: any;
-    solids: any;
-    bounds: any;
-    point: any;
-    end: any;
-    source: {
-        point: {
-            x: number;
-            y: number;
-        };
-        normal: {
-            x: number;
-            y: number;
-        };
-        fluid: null;
-        surface: boolean;
-    };
-    hits: any[];
-    hitPool: any[];
-    seen: Set<any>;
-    onPoint: (d: any) => boolean;
-    onEntry: (d: any, e?: any, f?: any, g?: any) => any;
-    onSolid: (d: any) => -1 | 0;
-    blocked: boolean;
-    onFan: (d: any, e?: any, f?: any, g?: any) => any;
-    fanFraction: any;
-    onTarget: (d: any) => boolean;
-    fluids: any;
-    entities: any;
-    owner: any;
-    static RANGE: any;
-    static FULL_DAMAGE_RANGE: any;
-    static MAX_TARGETS: any;
-    static strength(a: any): number;
-    constructor(a: any, b?: any, c?: any);
-    contains /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    find /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
-    targets /** @param {any} a @param {any} [b] */(a: any, b?: any): any[];
-    fanEnd(a: any, b?: () => number): {
-        x: number;
-        y: number;
-    };
-}
-declare var manager: {};
-declare class NetworkBinaryReader {
-    buffer: any;
-    view: DataView<any>;
-    offset: number;
-    constructor(a: any);
-    ensure(a: any): void;
-    readUint8(): any;
-    readUint32(): number;
-    readFloat64(): number;
-    readVarUint(a?: number): number;
-    readVarUint32(): number;
-    readVarInt32(): number;
-    readString(): string;
-}
-declare class NetworkUpdateBuffer {
-    length: number;
-    head: number;
-    tail: number;
-    capacity: number;
-    used: number;
-    free: any[];
-    objects: any[];
-    keys: any[];
-    latest: Map<any, any>;
-    replaceable: Map<any, any>;
-    networkIds: Map<any, any>;
-    carryingBacklog: boolean;
-    scratch: {};
-    poseSample: {};
-    values: string | undefined;
-    constructor();
-    grow(): void;
-    allocate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
-    remove(a: any): void;
-    getKey /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
-    append /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    appendTransform /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
-    finishAppend /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    hasEssentialData(a: any): boolean;
-    coalesce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
-    oldestServerTick(): any;
-    shift(): any;
-    clear(): void;
-}
-declare class Manager extends PIXI.EventEmitter {
-    sid: any;
-    p: PhysicsWorker;
-    localUidPool: any;
-    inBuffer: NetworkUpdateBuffer;
-    bodies: {};
-    explosions: any[];
-    animated: {};
-    animAttribs: any[];
-    localPlayer: Player | null;
-    players: {};
-    playerList: any[];
-    teams: any[];
-    audioManager: AudioManager;
-    backgroundNetworkActive: boolean;
-    resetSimulationDelta: boolean;
-    worldInitialized: boolean;
-    suspended: boolean;
-    simulationTick: number;
-    simulationAccumulatorMs: number;
-    interpolatedBodies: any[];
-    pendingPresentationBodies: any[];
-    pendingBodyConnections: {};
-    environment: any;
-    pendingSyncOps: any[];
-    pendingSyncOpTtl: number;
-    lastTransformTick: number;
-    lastAppliedTick: number;
-    remoteViewTick: number | undefined;
-    remoteSnapshotTick: any;
-    remotePresentationClock: RemoteSnapshotClock | null;
-    networkBodies: {};
-    pendingNetworkUpdates: {};
-    retiredNetworkRanges: any[];
-    lastAckedInputSeq: number;
-    debugClientPerformance: boolean;
-    lastPhysicsUpdateMs: number | null;
-    lastPhysicsSteps: number;
-    syncStats: {
-        droppedStaleFrames: number;
-        queuedMissingStates: number;
-        pendingStateExpirations: number;
-        droppedStaleCorrections: number;
-        correctionDistance: number;
-        rawCorrectionDistance: number;
-        pendingProjectionDistance: number;
-    };
-    prediction: PredictionController;
-    weaponPrediction: WeaponPredictionController;
-    predictionStats: {
-        predictedInputs: number;
-        pendingInputs: number;
-        ignoredSmallCorrections: number;
-        smoothedCorrections: number;
-        snappedCorrections: number;
-        maxCorrectionDistance: number;
-        maxRawCorrectionDistance: number;
-        staleCorrectionDrops: number;
-        projectedCorrections: number;
-        avoidedSnapCorrections: number;
-        cappedProjectedCorrections: number;
-        skippedProjectionIncreasedCorrection: number;
-        maxPendingProjectionDistance: number;
-    };
-    trackedPlayerSid: any;
-    lastScoringPlayerId: any;
-    onPlayerSpawn: any;
-    physicsMessageMap: {
-        [PhysicsMessage.UPDATE_OBJECT]: (a: any) => void;
-        [PhysicsMessage.UPDATE_OBJECT_BATCH]: (a: any) => void;
-        [PhysicsMessage.UPDATED]: () => void;
-        [PhysicsMessage.ADDED]: (a: any) => void;
-        [PhysicsMessage.REMOVED]: (a: any) => void;
-        [PhysicsMessage.SUBMERGE]: (a: any) => void;
-        [PhysicsMessage.SURFACE]: (a: any) => void;
-        [PhysicsMessage.ARROW_PIN]: (a: any) => void;
-        [PhysicsMessage.CORPSE_SEVERED]: ({ id: a, part: b, joints: c }: {
-            id: any;
-            joints: any;
-            part: any;
-        }) => void;
-    } | undefined;
-    localObjectMap: {
-        [ParticleEffects.LOCAL_SAW]: (a: any) => void;
-        [ParticleEffects.LOCAL_PUNCH]: (a: any) => void;
-        [ParticleEffects.LOCAL_EXP]: (a: any) => void;
-        [ParticleEffects.LOCAL_LINK_GUN]: (a: any) => void;
-    } | undefined;
-    stateChangeAgentMap: {
-        [StateChange.Agent.ALIVE]: (a: any, b?: any) => void;
-        [StateChange.Agent.HEALTH]: (a: any, b?: any) => void;
-        [StateChange.Agent.COMBO]: (a: any, b?: any) => boolean;
-        [StateChange.Agent.TELEPORT]: (a: any) => boolean;
-        [StateChange.Agent.INSERTION]: () => boolean;
-        [StateChange.Agent.MESSAGE]: (a: any, b?: any) => false | undefined;
-        [StateChange.Agent.HOSTILE]: (a: any, b?: any) => boolean;
-    } | undefined;
-    stateChangeModelMap: {
-        [StateChange.Model.PAINT_IMPACT]: (a: any) => null;
-        [StateChange.Model.PAINT_LINE]: (a: any) => null;
-        [StateChange.Model.KILL]: (a: any) => boolean;
-        [StateChange.Model.ENVIRONMENT]: (a: any) => boolean;
-        [StateChange.Model.ENERGY_RADIUS]: (a: any) => boolean;
-        [StateChange.Model.END_DB_MATCH]: (a: any) => boolean;
-        [StateChange.Model.INITIAL]: (a: any) => boolean;
-        [StateChange.Model.WAVE]: (a: any) => boolean;
-    } | undefined;
-    stateChangeItemMap: {
-        [StateChange.Item.CARRY_OBJECTIVE]: (a: any) => boolean;
-        [StateChange.Item.DROP_OBJECTIVE]: (a: any) => boolean;
-        [StateChange.Item.SCORE_OBJECTIVE]: (a: any) => boolean;
-        [StateChange.Item.RETURN_OBJECTIVE]: (a: any) => boolean;
-        [StateChange.Item.GORE]: (a: any, b?: any) => null;
-    } | undefined;
-    stateChangeMap: {
-        [StateChange.Agent.RANGE]: (a: any, b?: any) => any;
-        [StateChange.Model.RANGE]: (a: any, b?: any) => boolean | null;
-        [StateChange.Item.RANGE]: (a: any, b?: any) => any;
-    } | undefined;
-    linkGunWater: LinkGunWater | null | undefined;
-    pendingOwnerUpdates: any[] | undefined;
-    bufferedRemoteView: boolean | undefined;
-    contactHitTimeline: boolean | undefined;
-    remoteSnapshotTime: any;
-    remoteViewBase: any;
-    remoteViewTime: number | undefined;
-    remoteViewHold: {
-        ticks: number;
-        fraction: number;
-        advanced: boolean;
-        latest: undefined;
-        start: number;
-    } | undefined;
-    networkUpdateScratch: {} | undefined;
-    camera: any;
-    mode: any;
-    transformIds: Uint32Array<any> | undefined;
-    transformMasks: Uint16Array<any> | undefined;
-    transformValues: Float64Array<ArrayBuffer> | undefined;
-    pendingStaticSnapshotOps: any;
-    awaitingResync: boolean | undefined;
-    networkPackets: any[] | undefined;
-    networkPacketBytes: number | undefined;
-    lastResyncRequestAt: number | undefined;
-    networkArrivalTime: any;
-    waypoints: {} | undefined;
-    networkProcessedOps: number | undefined;
-    networkProcessSpentMs: number | undefined;
-    networkIngestSpentMs: number | undefined;
-    simulationInProgress: boolean | undefined;
-    lastScoringPlayer: any;
-    presentationAlpha: number | undefined;
-    weaponPresentationOwners: any[] | undefined;
-    weaponPresentationPass: any;
-    spentProjectiles: Map<any, any> | undefined;
-    constructor(a: any);
-    _initMessageMaps(): void;
-    isBotActor(a: any, b?: any): boolean;
-    getHudActorName(a: any, b?: any): any;
-    getHudActorColor(a: any, b?: any, c?: number): number;
-    _playWaterSplash(a: any): void;
-    _onSubmerge(a: any): void;
-    _onSurface(a: any): void;
-    _setAuthoritativePlayerSubmerged /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    _onLocalRaycast(a: any): void;
-    _onLocalExplosion(a: any): void;
-    _onLocalLinkGun(a: any): void;
-    _onCorpseSevered({ id: a, part: b, joints: c }: {
-        id: any;
-        joints: any;
-        part: any;
-    }): void;
-    _scAgentAlive /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    anchorRemoteCorpse(a: any): void;
-    _scAgentHealth /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    presentAuthoritativeProjectileHit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    _scAgentCombo /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    _scAgentTeleport(a: any): boolean;
-    _scAgentInsertion(): boolean;
-    _scAgentMessage /** @param {any} a @param {any} [b] */(a: any, b?: any): false | undefined;
-    _scModelKill(a: any): boolean;
-    _scModelEnvironment(a: any): boolean;
-    _scModelEnergyRadius(a: any): boolean;
-    _scModelEndDbMatch(a: any): boolean;
-    _scModelInitial(a: any): boolean;
-    _scModelWave(a: any): boolean;
-    _scItemCarryObjective(a: any): boolean;
-    _scItemDropObjective(a: any): boolean;
-    _scItemScoreObjective(a: any): boolean;
-    _scItemReturnObjective(a: any): boolean;
-    _scItemGore /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
-    _pendingKey /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
-    getPendingBodyConnectionKey /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
-    clearPendingBodyConnection /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    attachObjectiveToCarrier(a: any): boolean;
-    resolvePendingBodyConnections(a?: number): void;
-    preContact /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    contact /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    processBuffer(a?: number, b?: number): number;
-    getNetworkUpdateBuffer(): NetworkUpdateBuffer;
-    _processAdd(a: any): void;
-    _processSyncOp(a: any): boolean;
-    _processStateOp(a: any, b?: boolean): boolean;
-    _processUpdateOp(a: any, b?: boolean): boolean;
-    recordRemoteHitSnapshot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    applyExternalForceUpdate /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    recordRemoteHitClock(a: any): void;
-    presentRemoteHitTimeline(a?: number): void;
-    updateRemoteViewHold /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
-        ticks: number;
-        fraction: number;
-        advanced: boolean;
-        latest: undefined;
-        start: number;
-    };
-    updateRemoteProjectionBlend(a: any, b: any, c: any, d: any, e?: any, f?: number, g?: boolean): void;
-    sampleRemoteCoastBody /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
-    advanceRemoteCoast /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    static remoteCoastWeight(a: any): number;
-    recordKinematicSnapshot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    getAuthoritativeKinematicPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    processPendingOwnerUpdates(): void;
-    smoothPresentationCorrection(a: any, b: any, c: any, d?: boolean): void;
-    smoothMovingRiderCorrection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    static translatePresentationSamples /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    static decayPresentationCorrection(a: any): void;
-    findRetiredNetworkRange(a: any): number;
-    isNetworkIdRetired(a: any): boolean;
-    setNetworkIdRetired /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    registerNetworkBody /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    _processNetworkUpdate(a: any, b?: boolean): boolean;
-    getMissingStateDependency(a: any): any;
-    queueMissingSyncOp /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    retryPendingSyncOps(a?: number): void;
-    _processRemove(a: any): void;
-    presentAuthoritativeTerrainStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    static isSameStrike /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    _scAgentHostile /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    queueBodyExplosion(a: any, b?: any): boolean;
-    _processExplosions(a?: number): void;
-    createLocalPlayer /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    createAgent /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    setCamera(a: any): void;
-    instantiate(a: any): any;
-    createGameObject(a: any): GameObject;
-    applySettings(a: any): void;
-    getLocalPlayer(): Player | null;
-    readBinaryUpdateKey(a: any): any;
-    readBinaryUpdateValue(a: any, b?: number): any;
-    readBinaryUpdateMap(a: any, b?: number): {};
-    readBinaryUpdateOp(a: any): any;
-    readBinaryAddParams(a: any): any;
-    readBinaryAddOp(a: any): {
-        op: string;
-    };
-    pushSyncPacket(a: any): any;
-    pushBinaryUpdatePacket(a: any, b?: any): any;
-    pushUpdates(a: any): void;
-    pushTransformPacket(a: any, b?: any): boolean;
-    ensureTransformCapacity(a: any): void;
-    appendUpdates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    requestNetworkResync(): void;
-    enqueueNetworkPacket /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    ingestNetworkPackets(a?: number): void;
-    requestLocalObject(a: any): void;
-    applyStateChange(a: any): false | ((a: any, b?: any) => any) | null;
-    clear(): void;
-    destroy(): void;
-    getPlayerById(a: any): any;
-    getLastScoringPlayer(): any;
-    trackPlayer(a: any): void;
-    setTrackObject(a: any, b?: boolean): void;
-    setAnnihilatorGuidance /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    clearTrackedPlayer(a: any): void;
-    getTrackObject(): any;
-    beginBackgroundUpdates(): void;
-    processNetworkUpdates(a?: boolean): void;
-    update(a: any): void;
-    static clampSimulationDelta(a: any): number;
-    static getFixedSimulationStepMs(): number;
-    showPlayerChat(a: any, b: any, c?: boolean): void;
-    showBotChat /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    onPlayerJet /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    resume(): void;
-    suspend(): void;
-    applyEnvironment(a: any): void;
-    focus(): void;
-    mute(a: any): void;
-    onPhysicsMessage(a: any): void;
-    onPackedUpdateBatch(a: any): void;
-    onAdded(a: any): void;
-    onPlayerAdded /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    processContacts(a: any, b?: any): boolean;
-    captureProjectileImpact(a: any, b: any, c?: any): void;
-    applyPhysicsContacts /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    onUpdateObject(a: any): void;
-    applyPhysicsUpdate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any): void;
-    preparePresentationSmoothing(a: any): void;
-    capturePhysicsPresentation /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    isActorPresentationVisible(a: any): boolean;
-    static isPresentationBodyInView /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
-    updateActorPresentationVisibility(a: any): void;
-    resetActorPresentationBody(a: any): void;
-    prepareActorFrozenPresentation(a: any): void;
-    presentPhysicsBodies(a: any): void;
-    static kinematicPresentationAlpha /** @param {any} a @param {any} [b] */(a: any, b?: any): 1 | null;
-    static applyPhysicsPresentation(a: any, b: any, c?: number, d?: number, e?: any): void;
-    static shortestAngleDelta /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    finalizePhysicsPresentation(a: any): void;
-    updateRagdollPresentation(a: any): void;
-    onUpdated(): void;
-    onRemoved(a: any): void;
-}
-declare namespace Manager {
-    var DefaultEnvironment: {
-        weather: {
-            precipitation: {
-                type: string;
-                intensity: number;
-            };
-        };
-        gravity: {
-            x: number;
-            y: number;
-        };
-        gradient: {
-            topColor: string;
-            bottomColor: string;
-            topY: number;
-            bottomY: number;
-        };
-        settings: {
-            energy: number;
-        };
-    };
-    var NETWORK_TRANSFORM_FIELDS: {
-        name: string;
-        bit: number;
-        scale: number;
-        bytes: number;
-        type: string;
-    }[];
-    var NETWORK_MOTION_FIELDS: string[];
-    var NETWORK_TRANSFORM_FIELD_BY_NAME: any;
-    var NETWORK_MOTION_MASK: number;
-    var NETWORK_PROCESS_BUDGET_MS: number;
-    var NETWORK_PROCESS_MAX_OPS: number;
-    var NETWORK_MAX_QUEUED_OPS: number;
-    var NETWORK_MAX_PENDING_OWNER_UPDATES: number;
-    var NETWORK_MAX_QUEUED_BYTES: number;
-    var NETWORK_MAX_QUEUED_PACKETS: number;
-    var NETWORK_MAX_QUEUE_AGE_MS: number;
-    var NETWORK_CATCHUP_PACKETS: number;
-    var NETWORK_CATCHUP_BUDGET_MS: number;
-    var NETWORK_CATCHUP_MAX_OPS: number;
-    var NETWORK_UPDATE_MARKER: number;
-    var NETWORK_UPDATE_VERSION: number;
-    var NETWORK_BINARY_MAX_DEPTH: number;
-    var NETWORK_SYNC_MARKER: number;
-    var NETWORK_SYNC_VERSION: number;
-    var NETWORK_SYNC_HEADER_BYTES: number;
-    var NETWORK_BINARY_MAX_OPS: number;
-    var NETWORK_BINARY_MAX_COLLECTION_LENGTH: number;
-    var NETWORK_VALUE_NULL: number;
-    var NETWORK_VALUE_FALSE: number;
-    var NETWORK_VALUE_TRUE: number;
-    var NETWORK_VALUE_UINT: number;
-    var NETWORK_VALUE_SINT: number;
-    var NETWORK_VALUE_FLOAT64: number;
-    var NETWORK_VALUE_STRING: number;
-    var NETWORK_VALUE_ARRAY: number;
-    var NETWORK_VALUE_OBJECT: number;
-    var NETWORK_VALUE_DECIMAL_100: number;
-    var NETWORK_VALUE_DECIMAL_1000: number;
-    var NETWORK_VALUE_DECIMAL_10000: number;
-    var NETWORK_OP_GENERIC: number;
-    var NETWORK_OP_ADD: number;
-    var NETWORK_OP_UPDATE: number;
-    var NETWORK_BINARY_OPS: (string | null)[];
-    var NETWORK_REF_NONE: number;
-    var NETWORK_REF_NETWORK_ID: number;
-    var NETWORK_REF_STRING_ID: number;
-    var NETWORK_BINARY_KEYS: (string | null)[];
-    var NETWORK_BINARY_TEXT_DECODER: TextDecoder;
-    var BASE_SIMULATION_STEP_MS: number;
-    var REMOTE_CORRECTION_MAX_PIXELS: number;
-    var REMOTE_CORRECTION_HALF_LIFE_MS: number;
-    var REMOTE_CORRECTION_SNAP_PIXELS: number;
-    var REMOTE_PROJECTION_BLEND_HALF_LIFE_MS: number;
-    var REMOTE_HIT_BLEND_LIMIT: number;
-    var REMOTE_PROJECTION_BLEND_SNAP: number;
-    var REMOTE_PROJECTION_BLEND_STALE_MS: number;
-    var KINEMATIC_CORRECTION_FREQUENCY: number;
-    var KINEMATIC_BODY_TYPE: number;
-    var KINEMATIC_HISTORY_SIZE: number;
-    var LOCAL_CORRECTION_MAX_PIXELS: number;
-    var LOCAL_CORRECTION_HALF_LIFE_MS: number;
-    var LOCAL_CORRECTION_SNAP_PIXELS: number;
-    var MAX_CATCH_UP_STEPS: number;
-    var MAX_SIMULATION_DEBT_MS: number;
-    var STEP_EPSILON_MS: number;
-    var PACKED_UPDATE_CONTACTS: number;
-    var NETWORK_BINARY_UPDATE_FIELDS: ({
-        name: string;
-        bit: number;
-        scale: number;
-        bytes: number;
-        type: string;
-    } | {
-        name: string;
-        bit: number;
-        type: string;
-    })[];
-    var NETWORK_BINARY_ADD_FIELDS: any[];
-    var NETWORK_BINARY_ADD_PARAM_FIELDS: any[];
-    var STRIKE_MATCH_DISTANCE: number;
-    var MAX_SPENT_PROJECTILES: number;
-}
 declare var modelevent: {};
 /** @param {any} a @param {any} [b] */ declare function ModelEvent(a: any, b?: any): void;
 declare namespace ModelEvent {
@@ -19090,6 +19689,7 @@ declare namespace ModelEvent {
     var GAMEOBJECT_ADDED: string;
     var GAMEOBJECT_UPDATED: string;
     var GAMEOBJECT_DELETED: string;
+    var PROJECTILE_CONFIRMED: string;
     var GAMEOBJECT_CONTACT: string;
     var PAINT_LINE: string;
     var PAINT_IMPACT: string;
@@ -19197,541 +19797,6 @@ declare var BodyFactory: {
 } & {
     ShapeMap: (typeof ShapePlayer | null)[];
 };
-declare var damagevolumeindex: {};
-declare class DamageVolumeIndex {
-    cellSize: number;
-    rows: Map<any, any>;
-    entries: any[];
-    dirtyEntries: any[];
-    queryId: number;
-    sweepHits: any[];
-    sweepHitPool: any[];
-    historySnapshots: any[];
-    historicalVolume: {
-        fixture: null;
-        worldCenter: {
-            x: number;
-            y: number;
-        };
-        worldCenterX: number;
-        worldCenterY: number;
-        cos: number;
-        sin: number;
-        halfWidth: number;
-        halfHeight: number;
-        skinRadius: number;
-        lowerX: number;
-        lowerY: number;
-        upperX: number;
-        upperY: number;
-    };
-    boundRaycastEntry: (a: any) => void;
-    boundAABBEntry: (a: any) => void;
-    boundSweepEntry: (a: any) => void;
-    boundBufferedSweepReport: (b: any, c?: any, d?: any, e?: any) => void;
-    motionStartPose: {};
-    motionEndPose: {};
-    bufferedNextPose: {};
-    bufferedBoundaryPose: {};
-    motionStartVolume: {};
-    motionEndVolume: {};
-    motionRayStart: {
-        x: number;
-        y: number;
-    };
-    motionRayEnd: {
-        x: number;
-        y: number;
-    };
-    motionSplitPoint: {
-        x: number;
-        y: number;
-    };
-    projectionAnchor: {
-        x: number;
-        y: number;
-        vx: number;
-        vy: number;
-    };
-    boundMotionSegmentReport: (b: any, c?: any, d?: any, e?: any) => any;
-    latestHistoryTick: any;
-    motionReport: any;
-    motionFractionOffset: number | undefined;
-    motionFractionScale: number | undefined;
-    activeRayP1: any;
-    activeRayP2: any;
-    activeRayReport: any;
-    activeRayFraction: any;
-    activeRayIncludeStartOverlap: boolean | undefined;
-    activeAABBLowerX: any;
-    activeAABBLowerY: any;
-    activeAABBUpperX: any;
-    activeAABBUpperY: any;
-    activeAABBReport: any;
-    activeSweepFixture: any;
-    activeSweepP1: any;
-    activeSweepP2: any;
-    activeSweepRadius: any;
-    activeSweepLowerX: any;
-    activeSweepLowerY: number | undefined;
-    activeSweepUpperX: any;
-    activeSweepUpperY: any;
-    constructor(a?: number);
-    clear(): void;
-    add(a: any): void;
-    remove(a: any): void;
-    markDirty(a: any): void;
-    markAllDirty(): void;
-    synchronize(): void;
-    synchronizeEntry(a: any): void;
-    synchronizePoseDefinition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    ensureHistorySnapshotCapacity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    captureHistory(a: any): void;
-    markPublished(a: any, b: any, c?: any): void;
-    getPublishedSource /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    findPublishedTick /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
-    sampleBufferedPose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
-    sampleBufferedPoseAt(a: any, b: any, c: any, d: any, e?: boolean): boolean;
-    raycastBufferedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g?: number): boolean;
-    raycastBufferedBoundary /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any): void;
-    sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
-    sampleProjectedPoseAt(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
-    readPublishedPosition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    raycastProjectedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: number): boolean;
-    static querySweepCandidates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    static sweepBodyFraction(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any, m?: {
-        sweep: null;
-    }): number;
-    sampleHistoricalPose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
-    raycastMotion(a: any, b: any, c: any, d: any, e: any, f?: number): any;
-    raycastMotionSegment(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
-    raycastMotionEntry(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k?: number): void;
-    static sampleVolume /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    static motionIntersection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number | null;
-    raycastPresented(a: any, b: any, c: any, d?: number): number;
-    raycastHistorical(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
-    static raycastHistoricalVolume /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): null;
-    removeFromCells(a: any): void;
-    visitCell /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    forEachRayCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    raycast(a: any, b: any, c: any, d?: number, e?: boolean): any;
-    raycastEntry(a: any): void;
-    forEachAABBCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    queryAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    queryAABBEntry(a: any): void;
-    querySweptCircle(a: any, b: any, c: any, d: any, e?: number, f?: any): any[];
-    querySweptCircleEntry(a: any): void;
-    addSweepHit /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    static compareSweepHits /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
-    static shouldCollide /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    static raycastVolume(a: any, b: any, c: any, d?: number): boolean;
-    static raycastVolumeLocal /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): boolean;
-    static pointInVolume /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    static segmentIntersectsAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): boolean;
-    static toVolumeLocal /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
-    static circleOverlapsVolume /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    static sweepCircleVolume /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number | null;
-}
-declare namespace DamageVolumeIndex {
-    var LocalPoint: {
-        x: number;
-        y: number;
-    };
-    var LocalStart: {
-        x: number;
-        y: number;
-    };
-    var LocalEnd: {
-        x: number;
-        y: number;
-    };
-    var RAY_EPSILON: number;
-    var SWEEP_EPSILON: number;
-    var SERVER_TICK_MS: number;
-    var HISTORY_TICKS: number;
-    var MAX_VIEW_BUFFER_TICKS: number;
-    var HISTORY_POSE_STRIDE: number;
-    var POSE_VOLUME_STRIDE: number;
-    var INITIAL_HISTORY_CAPACITY: number;
-    var MAX_PROJECTION_TICKS: number;
-    var SweepCache: {
-        sweep: null;
-    };
-    var HistoricalPoint: {
-        x: number;
-        y: number;
-    };
-    var HistoricalNormal: {
-        x: number;
-        y: number;
-    };
-}
-declare var physicsworker: {};
-declare const b2WorldManifold: any, b2ContactListener: any, b2DestructionListener: any, b2Filter: any, b2BodyType: any;
-declare class PhysicsWorker {
-    corpseContactManifold: any;
-    terrainSeams: TerrainSeams | null;
-    _expSet: Set<any>;
-    count: number;
-    onMessage: any;
-    timeWarp: number;
-    deltatime: number;
-    world: any;
-    boundExplosionQueryResult: (a: any) => boolean;
-    boundParticleQueryResult: (a: any) => boolean;
-    contactListener: any;
-    destructionListener: any;
-    beginManifold: any;
-    preManifold: any;
-    particleSweepPosition: any;
-    bodyFactory: any;
-    MsgMap: (() => void)[];
-    packedUpdateBatch: {
-        count: number;
-        stride: number;
-        ids: any[];
-        values: Float64Array<ArrayBuffer>;
-        kinds: Uint8Array<ArrayBuffer>;
-        animations: any[];
-        contacts: any[];
-    } | undefined;
-    packedUpdateMessage: {
-        type: number;
-        data: {
-            count: number;
-            stride: number;
-            ids: any[];
-            values: Float64Array<ArrayBuffer>;
-            kinds: Uint8Array<ArrayBuffer>;
-            animations: any[];
-            contacts: any[];
-        };
-    } | undefined;
-    contactValidationDirty: boolean | undefined;
-    activeDamageRayCallback: any;
-    remotePresentationSweep: {
-        sweep: null;
-    } | undefined;
-    networkProjectionManifold: any;
-    hasAccelerators: boolean | undefined;
-    containsFluid: boolean | undefined;
-    kinematicSupportManifold: any;
-    kinematicCorrectionPass: any;
-    kinematicStep: any;
-    kinematicSteerUpdate: {
-        u: number;
-        v: number;
-    } | undefined;
-    kinematicSteerVelocity: any;
-    feetTerrainPoint: {
-        x: number;
-        y: number;
-    } | undefined;
-    slideDustManifold: any;
-    proneExitQuery: {
-        p1: any;
-        p2: any;
-        blocked: boolean;
-        rayMaskBits: number;
-        ReportFixture(d: any): -1 | 0;
-    } | undefined;
-    particlesAdded: {} | undefined;
-    particleWaterProbe: any;
-    dynamicIndex: {
-        source: any;
-        keys: any[];
-        slots: Map<any, any>;
-        holes: number;
-        sync(a: any): /*elided*/ any;
-        append(a: any): void;
-        set(a: any, b?: any): void;
-        delete(a: any, b?: any): void;
-        at(a: any): any;
-        compact(): void;
-    } | undefined;
-    ballChargeImpacts: any[] | undefined;
-    ballChargeStep: any;
-    hasSubmerged: {} | undefined;
-    hasSurfaced: {} | undefined;
-    solved: {} | undefined;
-    damageVolumeIndex: DamageVolumeIndex | undefined;
-    boundDamageRayReport: ((a: any, b?: any, c?: any, d?: any) => any) | undefined;
-    continuous: {} | undefined;
-    contact: {} | undefined;
-    fluids: {} | undefined;
-    submerged: {} | undefined;
-    dynamics: {} | undefined;
-    kinematics: {} | undefined;
-    particles: {} | undefined;
-    entities: {} | undefined;
-    anchors: {} | undefined;
-    joints: {} | undefined;
-    forcesApplied: any[] | undefined;
-    expList: any[] | undefined;
-    corpseCuts: Set<any> | undefined;
-    debugValidateContacts: boolean | undefined;
-    static getTmpVec2(a?: number, b?: number): any;
-    static configureOwnerCollision /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    markOwnerCollisionBounce(a: any): void;
-    static isFiniteNumber(a: any): boolean;
-    static isFiniteVec2(a: any): boolean;
-    static getRayFraction /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number | null;
-    static clampNumber(a: any, b: any, c?: number): number;
-    static sanitizeVec2 /** @param {any} a @param {any} [b] */(a: any, b?: any): {
-        x: any;
-        y: any;
-    };
-    static sanitizeBodyVelocity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    static getExplosionDeathVelocity(a: any): {
-        x: any;
-        y: any;
-    };
-    static applyBlastSpin(a: any, b: any, c?: any): void;
-    static getDeathMomentumImpactPoint /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
-        x: any;
-        y: any;
-    } | null;
-    static selectDeathMomentumBodies(a: any, b: any, c?: number): any;
-    static clearRagdollAnimationState(a: any): void;
-    static enableDeadRagdollSleeping(a: any): void;
-    static flailDeadRagdoll /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    static releaseElectricDeathLimits(a: any): void;
-    static settleFlailingRagdoll(a: any): void;
-    static corpseReactionKind(a: any): "drag" | "leftelbowjoint" | "leftkneejoint" | "rightelbowjoint" | "rightkneejoint" | "run" | null;
-    static releaseCorpseReaction(a: any): void;
-    static refreshCorpseReaction(a: any): void;
-    static startCorpseReaction(a: any): void;
-    static driveCorpseJoint(a: any, b: any, c: any, d: any, e?: number, f?: number): void;
-    static aimCorpseBody(a: any, b: any, c: any, d: any, e: any, f?: number): void;
-    static reachCorpseArm(a: any, b: any, c: any, d: any, e: any, f?: number): void;
-    hasCorpseGroundContact(a: any): boolean;
-    getCorpseSupport(a: any, b?: boolean): any;
-    liftCorpseFromSupport /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    animateCorpseReaction(a: any): void;
-    constructor(a: any);
-    pushMessage(a: any): void;
-    getBody(a: any): any;
-    static shortestAngleDelta /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    initializePackedUpdateBatch(a?: number): void;
-    growPackedUpdateBatch(): void;
-    queuePackedUpdate /** @param {any} a @param {any} b @param {any} c @param {any} d @param {any} e @param {any} f @param {any} [q] @param {any} [r] */(a: any, b: any, c: any, d: any, e: any, f: any, g?: number, h?: number, k?: number, l?: number, m?: number, n?: number, p?: number, q?: any, r?: any): void;
-    queuePackedContacts /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    flushPackedUpdates(): void;
-    unlinkContactNode /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    destroyContact(a: any): any;
-    contactHasInvalidFixture(a: any): boolean;
-    scrubInvalidContacts(): void;
-    validateContactsBeforeStep(): void;
-    scrubBodyContacts(a: any): void;
-    destroyBody(a: any): void;
-    queryActorDamage /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    raycastBullet /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): false | {
-        body: any;
-        p: any;
-        c: any;
-        normal: any;
-        frac: any;
-    };
-    raycastBulletHits(a: any, b: any, c: any, d?: boolean): any;
-    raycast(a: any, b: any, c: any, d?: boolean, e?: boolean): false | {
-        p: any;
-        c: any;
-        normal: any;
-        id: any;
-    };
-    clipRemotePresentation(a: any, b: any, c: any, d: any, e: any, f: any, g?: any): number;
-    projectNetworkObjectUpdate /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    applyLocalRayImpulse(a: any, b: any, c: any, d: any, e?: boolean): boolean;
-    detachRagdollJoint /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
-    severCorpseLimb(a: any, b?: boolean): boolean;
-    explosion(a: any, b: any, c?: boolean): any[];
-    resetSimulation(): void;
-    onDestroyJoint(a: any): void;
-    connectBodies(a: any): void;
-    disconnectBodies(a: any): void;
-    static setObjectiveGravityScale /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    static setSludgedLimbGravity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    static floatSludgedLimb(a: any): void;
-    static limitFlagVelocity(a: any, b?: number): void;
-    add(a: any): void;
-    registerKinematicAnimation /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    setActorsFrozen(a: any): void;
-    update(a: any, b?: boolean): void;
-    updateFacing /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    hasPlayerCeilingTerrainContact(a: any): boolean;
-    getPlayerKinematicSupport(a: any): any;
-    getPlayerMovingSupport /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    reconcileMovingRiders /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    updateKinematicTarget /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    steerKinematicTargets(): void;
-    static translateRiderBody /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    getPlayerProneSlope(a: any): any;
-    hasPlayerFeetTerrainContact(a: any, b?: boolean): boolean;
-    getPlayerTerrainContactPoints /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
-    hasPlayerMovementContact(a: any): boolean;
-    isPlayerProneExitBlocked /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    predictAcceleratorContact /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    updateLocalContinuousForce(a: any): void;
-    remove /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    limitParticleWaterRange /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    submergeParticle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    surfaceParticle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    onBoundParticleQueryResult(a: any): boolean;
-    updateParticles(a: any): void;
-    emitParticleSurface /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    launchArrowDeathPart /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    prepareArrowDeathPin /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    emitArrowPinFlight /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    updateArrowDeathPin(a: any): void;
-    pinArrowCorpse /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    onExplosionQueryResult(a: any): boolean;
-    getDynamicIndex(): {
-        source: any;
-        keys: any[];
-        slots: Map<any, any>;
-        holes: number;
-        sync(a: any): /*elided*/ any;
-        append(a: any): void;
-        set(a: any, b?: any): void;
-        delete(a: any, b?: any): void;
-        at(a: any): any;
-        compact(): void;
-    };
-    simulate(a: any): void;
-    applyMovementForce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    applyForce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    applyTorque /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    clearForces(): void;
-    submerge /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    static shiftRagdoll /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    removeFluid(a: any): void;
-    surface /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    beginContact(a: any): void;
-    passesThroughActor(a: any): boolean;
-    preSolve(a: any): void;
-    updatePlayerLinearDamping(a: any): void;
-    preparePlayerTerrainContacts(): void;
-    finishLocalRagdollFollow(a: any): void;
-    filterTerrainSeamContact(a: any): boolean;
-    endContact(a: any): void;
-    _buildContactFeedback /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
-    _clearState(): void;
-
-    static _riderTranslationVec: any;}
-declare namespace PhysicsWorker {
-    var PlayerDampingStartSpeed: number;
-    var PlayerDampingSpeedScale: number;
-    var _vec2Pool: any[];
-    var _vec2PoolIdx: number;
-    var MaxExplosionImpulse: number;
-    var MaxExplosionVelocity: number;
-    var MaxRagdollDeathVelocity: number;
-    var MaxNetworkVelocity: number;
-    var MaxRagdollAngularVelocity: number;
-    var MaxBlastSpin: number;
-    var BlastSpinDamping: number;
-    var MaxNetworkAngularVelocity: number;
-    var DeathMomentumFallbackDistance: number;
-    var RAY_EPSILON: number;
-    var RAY_EPSILON_SQUARED: number;
-    var KinematicAnimationSyncDistance: number;
-    var KinematicAnimationSyncAngle: number;
-    var KinematicAnimationStopSpeed: number;
-    var KinematicSteerGain: number;
-    var KinematicSteerMaxTicks: number;
-    var NetworkMotionFields: string[];
-    var MaxNetworkProjectionTicks: number;
-    var ExplosionQueryIgnore: number;
-    var ExplosionRayCallbackInst: ExplosionRayCallback;
-    var RaycastCallbackInst: RaycastCallback;
-    var RaycastBulletCallbackInst: RaycastBulletCallback;
-    var RaycastBulletCollectCallbackInst: RaycastBulletCollectCallback;
-    var ActiveQueryParticle: any;
-    var TimeDelta: number;
-    var CorpseSides: string[];
-    var ElectricDeathPose: number[];
-    var CorpseTorsoParts: string[];
-    var CorpseSupportParts: string[];
-    var RagdollShift: {
-        x: number;
-        y: number;
-    };
-    var PassThroughActorCategories: number;
-    var PACKED_UPDATE_STRIDE: number;
-    var PACKED_UPDATE_TRANSFORM: number;
-    var PACKED_UPDATE_CONTACTS: number;
-    var Contact: {
-        PRE: number;
-        CON: number;
-        PST: number;
-    };
-    var EntityIndex: {
-        new (): {
-            source: any;
-            keys: any[];
-            slots: Map<any, any>;
-            holes: number;
-            sync(a: any): /*elided*/ any;
-            append(a: any): void;
-            set(a: any, b?: any): void;
-            delete(a: any, b?: any): void;
-            at(a: any): any;
-            compact(): void;
-        };
-    };
-}
-declare class ExplosionRayCallback {
-    rayMaskBits: number;
-    fix: any;
-    frac: number;
-    pt: any;
-    body: any;
-    passBarriers: any;
-    constructor(a: any, b?: any);
-    Set /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): this;
-    ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | 0;
-}
-declare class RaycastCallback {
-    rayMaskBits: number;
-    fix: any;
-    frac: number;
-    pt: any;
-    origin: any;
-    passThroughLocal: boolean;
-    localHits: Map<any, any>;
-    localHitPool: any[];
-    normal: any;
-    constructor(a: any, b?: any);
-    Set(a: any, b: any, c?: boolean): this;
-    ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | null;
-}
-declare namespace RaycastCallback {
-    var Passable: number;
-}
-declare class RaycastBulletCallback {
-    rayMaskBits: number;
-    fix: any;
-    frac: number;
-    pt: any;
-    origin: any;
-    normal: any;
-    constructor(a: any, b?: any);
-    Set /** @param {any} a @param {any} [b] */(a: any, b?: any): this;
-    ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | null;
-}
-declare namespace RaycastBulletCallback {
-    var Passable: number;
-}
-declare class RaycastBulletCollectCallback {
-    origin: any;
-    hits: any[];
-    hitPool: any[];
-    rayMaskBits: number;
-    constructor(a: any);
-    Set(a: any): this;
-    ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | 1;
-    GetHits(): any[];
-}
 declare var playerevent: {}, PlayerEvent: {
     WIN_DM: string;
     WIN_CTF: string;
@@ -20406,11 +20471,12 @@ declare class Menu extends PIXI.Container {
     regionIcon: PIXI.Graphics | SmoothGraphics | undefined;
     playersIcon: PIXI.Graphics | SmoothGraphics | undefined;
     modeIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    regionLabel: any;
     playersLabel: any;
     modeLabel: any;
-    playersBox: PIXI.Graphics | SmoothGraphics | undefined;
-    modeData: any;
-    regionData: any;
+    playersMarks: PIXI.Graphics | SmoothGraphics | undefined;
+    regionCount: any;
+    regionCountUnit: any;
     modeTiles: any[] | undefined;
     moreModesTile: PIXI.Container<PIXI.ContainerChild> | undefined;
     joinButton: MenuActionButton | undefined;
@@ -20451,6 +20517,8 @@ declare class Menu extends PIXI.Container {
     savedGuestName: any;
     nameEditable: boolean | undefined;
     mode: any;
+    playersCountX: any;
+    playersCountY: any;
     guestNameSave: Promise<any> | null | undefined;
     constructor();
     createTopBar(): void;
@@ -20491,6 +20559,7 @@ declare class Menu extends PIXI.Container {
     setServerStatus(a: any): void;
     setServerData(a: any): void;
     setLobbyDataText(): void;
+    layoutPlayerCounts(): void;
     refreshTournamentAdvertisement(): Promise<void>;
     selectServer(a: any): void;
     selectMostPopulatedMode(): void;
@@ -20551,6 +20620,15 @@ declare namespace Menu {
     var TILE_HEIGHT: number;
     var TILE_GAP: number;
     var TILE_SLANT: number;
+    var FIELD_ICON_SIZE: number;
+    var FIELD_HEIGHT: number;
+    var HEADER_GAP: number;
+    var REGION_WIDTH: number;
+    var COUNT_SIZE: number;
+    var COUNT_UNIT_SIZE: number;
+    var TILE_PLAYERS_SIZE: number;
+    var TILE_PLAYERS_Y: number;
+    var TILE_PLAYERS_TINT: number;
     var TOP_LOGOS: {
         buymeacoffee: {
             texture: string;
@@ -20784,6 +20862,6 @@ declare var uidpool: {};
 declare namespace UIDpool {
     var CHARSET: string[];
 }
-export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AcceptClanInvitationItem, AcceptInvitationItem, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, AchieverTableRow, ActionTable, ActorHitboxes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatEndAnimation, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanBrowserScrollbar, ClanChatMenu, ClanMemberItem, ClanMemberListScrollbar, ClanMemberMenuItem, ClanMenu, ClanPhotoPanel, ClanService, ClanTab, ClanTableRow, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlsTab, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DailyTopTableRow, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FistSprite, FitBalaclava, Flag, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendDropdown, FriendDropdownActionRow, FriendItem, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, GlobalRankingScrollbar, GlobalRankingTableRow, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyDropdown, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchItem, MedalsTab, MemberBrowserMenu, MemberBrowserScrollbar, MemberDropdown, MemberDropdownActionRow, MemberItem, MemberListScrollbar, MemberMenu, MemberMenuButton, MemberTableRow, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsMessage, PhysicsWorker, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileMenu, ProfileStanding, ProfileStatGrid, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListMenu, ServerListScrollbar, ServerListTableRow, ServerService, ServiceBase, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, SkillRankingScrollbar, SkillRankingTableRow, Slider, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialChat, SocialChatConnection, SocialMemberDropdown, SocialMemberDropdownActionRow, SocialMenu, SocialMenuListRow, SocialMenuScrollbar, SocialMenuTabButton, SocialMenuToggleButton, SoundTab, Species, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamTrail, TerrainSeams, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponItem, WeaponListItem, WeaponListScrollbar, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponStatsScrollbar, WeaponStatsTableRow, WeaponTypeStatsScrollbar, WeaponTypeStatsTableRow, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieSurvivorTableRow, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actorhitboxes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Body, b2BodyDef, b2BodyType, b2CircleShape, b2ContactListener, b2DestructionListener, b2Filter, b2FilterData, b2Fixture, b2FixtureDef, b2Joint, b2PolygonShape, b2RevoluteJointDef, b2Vec2, b2WeldJointDef, b2World, b2WorldManifold, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, checkbox, clanbrowsermenu, clanchatmenu, clanmenu, clanphotopanel, clanservice, clantab, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, flag, flameeffects, fontstyle, fxtextures, game, gameattribute, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicsmessage, physicsworker, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilemenu, profilestanding, profilestatgrid, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, setCookie, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapezombie, shockrifletailrope, shockwavefilter, shurikenicon, slider, smoothgraphics, snowballicon, socialmenu, soundtab, species, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamtrail, terrainseams, textcache, throwcharge, thumbnail, timer, touchcontrols, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
+export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AcceptClanInvitationItem, AcceptInvitationItem, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, AchieverTableRow, ActionTable, ActorHitboxes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatEndAnimation, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanBrowserScrollbar, ClanChatMenu, ClanMemberItem, ClanMemberListScrollbar, ClanMemberMenuItem, ClanMenu, ClanPhotoPanel, ClanService, ClanTab, ClanTableRow, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlsTab, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DailyTopTableRow, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FistSprite, FitBalaclava, Flag, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendDropdown, FriendDropdownActionRow, FriendItem, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, GlobalRankingScrollbar, GlobalRankingTableRow, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyDropdown, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchItem, MedalsTab, MemberBrowserMenu, MemberBrowserScrollbar, MemberDropdown, MemberDropdownActionRow, MemberItem, MemberListScrollbar, MemberMenu, MemberMenuButton, MemberTableRow, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsMessage, PhysicsWorker, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileMenu, ProfileStanding, ProfileStatGrid, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListMenu, ServerListScrollbar, ServerListTableRow, ServerService, ServiceBase, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, SkillRankingScrollbar, SkillRankingTableRow, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialChat, SocialChatConnection, SocialMemberDropdown, SocialMemberDropdownActionRow, SocialMenu, SocialMenuListRow, SocialMenuScrollbar, SocialMenuTabButton, SocialMenuToggleButton, SoundTab, Species, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamTrail, TerrainSeams, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponItem, WeaponListItem, WeaponListScrollbar, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponStatsScrollbar, WeaponStatsTableRow, WeaponTypeStatsScrollbar, WeaponTypeStatsTableRow, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieSurvivorTableRow, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actorhitboxes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Body, b2BodyDef, b2BodyType, b2CircleShape, b2ContactListener, b2DestructionListener, b2Filter, b2FilterData, b2Fixture, b2FixtureDef, b2Joint, b2PolygonShape, b2RevoluteJointDef, b2Vec2, b2WeldJointDef, b2World, b2WorldManifold, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, checkbox, clanbrowsermenu, clanchatmenu, clanmenu, clanphotopanel, clanservice, clantab, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, flag, flameeffects, fontstyle, fxtextures, game, gameattribute, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicsmessage, physicsworker, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilemenu, profilestanding, profilestatgrid, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, setCookie, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapezombie, shockrifletailrope, shockwavefilter, shurikenicon, slider, sludgeflow, smoothgraphics, snowballicon, socialmenu, soundtab, species, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamtrail, terrainseams, textcache, throwcharge, thumbnail, timer, touchcontrols, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
 export * as PIXI from "pixi.js";
 //# sourceMappingURL=lib.d.ts.map
