@@ -5059,15 +5059,26 @@ declare class RankingMenu extends Feature {
     skillRankingTableContainerMask: PIXI.Graphics;
     skillRankingTableContainer: PIXI.Container<PIXI.ContainerChild>;
     skillRanking: SkillRankingScrollbar;
-    weaponTypeText: PIXI.Text;
-    weaponKillsText: PIXI.Text;
+    weaponTypeText: any;
+    weaponShareText: any;
+    weaponKillsText: any;
+    weaponStatsEmptyText: any;
+    weaponKills: Map<any, any>;
     weaponStatsTableContainerMask: PIXI.Graphics;
     weaponStatsTableContainer: PIXI.Container<PIXI.ContainerChild>;
     weaponStats: WeaponStatsScrollbar;
-    weaponTypeIcon: true | null;
+    weaponTypeIcon: any;
+    weaponUsersRequest: number;
+    weaponTypeCard: PIXI.Graphics;
+    weaponTypeBackButton: LobbyActionButton;
     weaponTypeLabel: PIXI.Text;
-    weaponTypeNameText: PIXI.Text;
-    weaponTypeKillsText: PIXI.Text;
+    weaponTypeSubtitle: PIXI.Text;
+    weaponTypeTotalLabel: PIXI.Text;
+    weaponTypeTotal: PIXI.Text;
+    weaponTypeNameText: any;
+    weaponTypeShareText: any;
+    weaponTypeKillsText: any;
+    weaponTypeEmptyText: any;
     weaponTypeTableContainerMask: PIXI.Graphics;
     weaponTypeTableContainer: PIXI.Container<PIXI.ContainerChild>;
     weaponType: WeaponTypeStatsScrollbar;
@@ -5087,6 +5098,9 @@ declare class RankingMenu extends Feature {
     resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     onCloseButtonReleased(): void;
     createTab /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any[];
+    addHeader /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): null;
+    addEmptyText /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
+    drawWeaponTypeCard(): void;
     createTableView /** @param {any} a @param {any} [b] */(a: any, b?: any): {
         container: PIXI.Container<PIXI.ContainerChild>;
         table: PIXI.Container<PIXI.ContainerChild>;
@@ -5095,6 +5109,7 @@ declare class RankingMenu extends Feature {
     views(): any[][];
     showView(a: any): void;
     show(): Promise<void>;
+    fillWeaponStats(a: any): void;
     hide(): void;
     displayDailyTop(): void;
     displayGlobalRanking(): void;
@@ -5104,6 +5119,7 @@ declare class RankingMenu extends Feature {
     displayZombieSurvivors(): void;
     updateTabStates(): void;
     displayWeaponUsers(a: any): Promise<void>;
+    layoutWeaponTypeHeader(a: any): void;
     fillDailyTop(a: any): void;
     avatarTable(): (number | PIXI.Container<PIXI.ContainerChild>)[] | null;
     updateAvatars(): void;
@@ -5130,6 +5146,22 @@ declare namespace RankingMenu {
     var AVATAR_BATCH: number;
     var ROW_EXTENT: number;
     var RENDER_BUDGET_MS: number;
+    var WEAPON_ROW_HEIGHT: number;
+    var WEAPON_ROW_SPACING: number;
+    var WEAPON_USER_ROW_SPACING: number;
+    var WEAPON_USERS_TOP: number;
+    var WEAPON_CARD: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        backWidth: number;
+        plate: {
+            x: number;
+            width: number;
+            height: number;
+        };
+    };
     var Columns: {
         name: number;
         level: number;
@@ -5139,6 +5171,13 @@ declare namespace RankingMenu {
         youtube: number;
         twitch: number;
         kills: number;
+        weaponIcon: number;
+        weaponName: number;
+        weaponShare: number;
+        weaponShareWidth: number;
+        weaponChevron: number;
+        weaponUserShare: number;
+        weaponUserShareWidth: number;
         tiers: number[];
         unlocked: number;
         score: number;
@@ -5150,6 +5189,13 @@ declare namespace RankingMenu {
         dailyExperience: number;
     };
     var clearTable: (a: any) => void;
+    var weaponTitle: (a: any) => any;
+    var createWeaponIcon: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
+    var formatShare: (a: any) => string;
+    var addShareBar: (a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any) => {
+        bar: PIXI.Graphics;
+        label: any;
+    };
     var addAvatar: (a: any, b?: any, c?: any, d?: any) => any;
     var bakeAvatar: (a: any) => number;
     var createPlaceBadge: (a: any, b?: any) => any;
@@ -5245,11 +5291,18 @@ declare class WeaponStatsTableRow extends PIXI.Container {
     id: string;
     index: any;
     interactive: boolean;
+    cursor: string;
     background: PIXI.Graphics;
-    icon: true | null;
-    nameText: PIXI.Text;
-    killsText: PIXI.Text;
-    constructor(a: any, b?: any, c?: any);
+    rankText: any;
+    icon: any;
+    nameText: any;
+    share: {
+        bar: PIXI.Graphics;
+        label: any;
+    };
+    killsText: any;
+    chevron: PIXI.Graphics | SmoothGraphics;
+    constructor(a: any, b: any, c: any, d?: number, e?: number);
 }
 declare class WeaponStatsScrollbar extends PIXI.Container {
     scrolling: boolean;
@@ -5274,12 +5327,16 @@ declare namespace WeaponStatsScrollbar {
 declare class WeaponTypeStatsTableRow extends PIXI.Container {
     index: any;
     interactive: boolean;
+    cursor: string;
     background: PIXI.Graphics;
-    icon: PIXI.Sprite;
-    indexText: PIXI.Text;
-    nameText: PIXI.Text;
-    killsText: PIXI.Text;
-    constructor(a: any, b?: any, c?: any, d?: any, e?: any);
+    indexText: any;
+    nameText: any;
+    share: {
+        bar: PIXI.Graphics;
+        label: any;
+    } | undefined;
+    killsText: any;
+    constructor(a: any, b: any, c: any, d: any, e: any, f?: number, g?: number);
 }
 declare class WeaponTypeStatsScrollbar extends PIXI.Container {
     scrolling: boolean;
@@ -6947,6 +7004,7 @@ declare namespace Game {
         34: string;
         35: string;
         36: string;
+        37: string;
         39: string;
         40: string;
         41: string;
@@ -11249,7 +11307,7 @@ declare class BulletTrails {
     contrailU(a: any): number;
     drawContrails(): void;
     contact /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    pathQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] @param {any} [u] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any, u?: any): void;
+    pathQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] @param {any} [t] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any, t?: any): void;
     static surfaceWidth /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): number;
     quad(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any): void;
     draw(a: any, b: any, c?: any, d?: any): void;
