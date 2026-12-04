@@ -20469,7 +20469,7 @@ declare class Menu extends PIXI.Container {
     markNewsSeen(): void;
     createPlayPanel(): void;
     createModeTile /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): PIXI.Container<PIXI.ContainerChild>;
-    createTextLink /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): PIXI.Container<PIXI.ContainerChild>;
+    createSecondaryButton /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): PIXI.Container<PIXI.ContainerChild>;
     createCharacterPanel(): void;
     createRewardButton(): PIXI.Container<PIXI.ContainerChild>;
     createHighlightPanels(): void;
@@ -20551,6 +20551,15 @@ declare namespace Menu {
     var TILE_HEIGHT: number;
     var TILE_GAP: number;
     var TILE_SLANT: number;
+    var TOP_LOGOS: {
+        buymeacoffee: {
+            texture: string;
+            height: number;
+        };
+    };
+    var ACTION_SLOPE: number;
+    var SECONDARY_HEIGHT: number;
+    var SECONDARY_GAP: number;
     var TILE_FONT_SIZE: number;
     var TILE_TEXT_STYLE: {
         align: string;
