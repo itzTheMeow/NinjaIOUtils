@@ -1779,6 +1779,7 @@ declare var UITheme: {
     createUIPanel(a: any, b: any, c?: number, d?: number): PIXI.Graphics;
     resizeUIPanel(a: any, b: any, c: any, d?: number, e?: any): void;
     drawMenuPanel(a: any, b: any, c: any, d?: number, e?: number): void;
+    mixColor(a: any, b?: any, c?: any): number;
     drawLobbyPanel(a: any, b: any, c: any, d?: boolean, e?: number): void;
     drawLobbyCorners(a: any, b?: any, c?: any, d?: any): void;
     drawMenuButton(a: any, b: any, c: any, d: any, e?: boolean, f?: any, g?: boolean, h?: number): void;
@@ -13453,6 +13454,7 @@ declare class NetworkUpdateBuffer {
     appendTransform /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
     finishAppend /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     hasEssentialData(a: any): boolean;
+    hasEssentialObjectData(a: any): boolean;
     coalesce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     oldestServerTick(): any;
     shift(): any;
@@ -19546,7 +19548,11 @@ declare namespace SludgeGlob {
         fr: number;
         re: number;
     }[];
-    var _70: {};
+    var _70: {
+        onRemove: {
+            audio: Howl;
+        }[];
+    };
     export { _70 as Audio };
 }
 declare function SludgePuddle(a: any): void;
