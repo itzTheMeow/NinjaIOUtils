@@ -13456,7 +13456,7 @@ declare class NetworkUpdateBuffer {
     hasEssentialData(a: any): boolean;
     hasEssentialObjectData(a: any): boolean;
     coalesce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
-    oldestServerTick(): any;
+    oldestServerTick(): number;
     shift(): any;
     clear(): void;
 }
@@ -13493,6 +13493,7 @@ declare class Manager extends PIXI.EventEmitter {
     remotePresentationClock: RemoteSnapshotClock | null;
     networkBodies: {};
     pendingNetworkUpdates: {};
+    pendingNetworkUpdateCount: number;
     retiredNetworkRanges: any[];
     lastAckedInputSeq: number;
     debugClientPerformance: boolean;
@@ -13690,6 +13691,7 @@ declare class Manager extends PIXI.EventEmitter {
     isNetworkIdRetired(a: any): boolean;
     setNetworkIdRetired /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     registerNetworkBody /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    takePendingNetworkUpdate(a: any): any;
     _processNetworkUpdate(a: any, b?: boolean): boolean;
     getMissingStateDependency(a: any): any;
     queueMissingSyncOp /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -13809,6 +13811,7 @@ declare namespace Manager {
     var NETWORK_PROCESS_MAX_OPS: number;
     var NETWORK_MAX_QUEUED_OPS: number;
     var NETWORK_MAX_PENDING_OWNER_UPDATES: number;
+    var NETWORK_MAX_PENDING_BODY_TRANSFORMS: number;
     var NETWORK_MAX_QUEUED_BYTES: number;
     var NETWORK_MAX_QUEUED_PACKETS: number;
     var NETWORK_MAX_QUEUE_AGE_MS: number;
