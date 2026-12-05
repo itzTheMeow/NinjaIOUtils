@@ -14279,12 +14279,18 @@ declare class Manager extends PIXI.EventEmitter {
         [StateChange.Model.RANGE]: (a: any, b?: any) => boolean | null;
         [StateChange.Item.RANGE]: (a: any, b?: any) => any;
     } | undefined;
+    releaseRemoteWaterSplashHandler: ((a: any) => void) | undefined;
+    releaseRemoteWaterTransitionHandler: ((a: any, b?: any, c?: any) => void) | undefined;
     linkGunWater: LinkGunWater | null | undefined;
     pendingOwnerUpdates: any[] | undefined;
     bufferedRemoteView: boolean | undefined;
     contactHitTimeline: boolean | undefined;
+    releaseRemoteContactHandler: ((a: any, b?: any, c?: any) => void) | undefined;
     ownerInputTickOffset: number | undefined;
+    remoteSnapshotStep: number | undefined;
     remoteSnapshotTime: any;
+    remoteColliderEffects: any;
+    remoteColliderEffectSpare: any;
     remoteViewBase: any;
     remoteViewTime: number | undefined;
     remoteViewHold: {
@@ -14324,7 +14330,9 @@ declare class Manager extends PIXI.EventEmitter {
     _playWaterSplash(a: any): void;
     _onSubmerge(a: any): void;
     _onSurface(a: any): void;
-    _setAuthoritativePlayerSubmerged /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    _setAuthoritativePlayerSubmerged /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    presentWaterTransition(a: any): void;
+    releaseRemoteWaterTransition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     _onLocalRaycast(a: any): void;
     _onLocalExplosion(a: any): void;
     _onLocalLinkGun(a: any): void;
@@ -14359,6 +14367,7 @@ declare class Manager extends PIXI.EventEmitter {
     resolvePendingBodyConnections(a?: number): void;
     preContact /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     contact /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    releaseRemoteContact /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     processBuffer(a?: number, b?: number): number;
     getNetworkUpdateBuffer(): NetworkUpdateBuffer;
     _processAdd(a: any): void;
@@ -14368,6 +14377,10 @@ declare class Manager extends PIXI.EventEmitter {
     recordRemoteHitSnapshot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     applyExternalForceUpdate /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     recordRemoteHitClock(a: any): void;
+    getRemoteColliderTick(): any;
+    deferRemoteColliderEffect(a: any, b: any, c: any, d?: any, e?: any, f?: any): boolean;
+    releaseRemoteColliderEffects(): void;
+    clearRemoteColliderEffects(): void;
     presentRemoteHitTimeline(a?: number): void;
     updateRemoteViewHold /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
         ticks: number;
@@ -14555,6 +14568,10 @@ declare namespace Manager {
     var REMOTE_HIT_BLEND_LIMIT: number;
     var REMOTE_PROJECTION_BLEND_SNAP: number;
     var REMOTE_PROJECTION_BLEND_STALE_MS: number;
+    var REMOTE_COLLIDER_EFFECT_MAX_WAIT_MS: number;
+    var REMOTE_COLLIDER_EFFECT_TOLERANCE: number;
+    var MAX_REMOTE_COLLIDER_EFFECTS: number;
+    var REMOTE_COLLIDER_TICK_EPSILON: number;
     var KINEMATIC_CORRECTION_FREQUENCY: number;
     var KINEMATIC_BODY_TYPE: number;
     var KINEMATIC_HISTORY_SIZE: number;
@@ -14702,8 +14719,10 @@ declare class Canvas extends PIXI.EventEmitter {
     zoomFunction: (() => void) | (() => void) | null;
     scaleTarget: number | undefined;
     paintStepPoints: any[] | undefined;
+    releaseRemotePaintStepHandler: ((a: any, b?: any, c?: any) => void) | undefined;
     proneSlideDustPoints: any[] | undefined;
     proneSlideDustEffect: any;
+    releaseRemoteSlideDustHandler: ((a: any, b?: any, c?: any) => void) | undefined;
     presentationSuspended: boolean | undefined;
     paintLines: PaintLineLayer | undefined;
     pendingBulletSpawns: any[] | undefined;
@@ -14768,7 +14787,9 @@ declare class Canvas extends PIXI.EventEmitter {
     updateAllEmitters(a?: number): void;
     updateSpawnProtectionBubbles(): void;
     updatePaintFootsteps(a: any): void;
+    releaseRemotePaintStep /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     updateProneSlideDust(a: any): void;
+    releaseRemoteSlideDust /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     isWorldPointNearViewport(a: any, b: any, c?: number): boolean;
     updateRopes(a?: number): void;
     isRopePhysicsNearViewport /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
@@ -20852,10 +20873,12 @@ declare class CatalogSurface extends MapMenuSurface {
     image(a: any, b?: boolean): HTMLImageElement | null;
     select(a: any, b?: boolean): void;
     onKey(a: any): void;
+    static textureImage(a: any): any;
     static spriteImage(a: any): any;
     static installStyles(): void;
 
-    static spriteCache: Map<any, any>;}
+    static spriteCache: Map<any, any>;
+    static textureCache: Map<any, any>;}
 declare namespace CatalogSurface {
     var CATEGORY_ORDER: string[];
     var LABELS: {
