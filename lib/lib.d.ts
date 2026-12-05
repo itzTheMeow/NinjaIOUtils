@@ -16240,7 +16240,7 @@ declare class NadeLauncherSprite extends PIXI.Sprite {
     };
     symmetricGearArmGrip: boolean;
     reloading: boolean;
-    reloadDuration: number;
+    reloadDuration: any;
     spentShell: boolean;
     shellEjected: boolean | undefined;
     reloadStartedAt: number | undefined;
