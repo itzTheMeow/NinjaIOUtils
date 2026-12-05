@@ -11237,6 +11237,7 @@ declare namespace Player {
     export var MAP_STYLE_TINT: number;
     export var LEG_STANCE_OFFSET: number;
     export var UPPER_CHEST_FORWARD_OFFSET: number;
+    export var HEAD_FORWARD_OFFSET: number;
     export var PRONE_LEFT_GEAR_ARM_Y_OFFSET: number;
     export var PRONE_EXIT_WEAPON_BLEND_MS: number;
     export var PRONE_LEFT_GEAR_ARM_ROTATION_OFFSET: number;
