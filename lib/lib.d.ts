@@ -1333,7 +1333,7 @@ declare class LobbyIcons {
 declare var navigationmenu: {};
 declare class NavigationMenu {
     static build /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    static items /** @param {any} a @param {any} [b] */(a: any, b?: any): ({
+    static items(a: any): ({
         key: string;
         icon: string;
         action: () => any;
@@ -1378,7 +1378,6 @@ declare namespace GuestMenu {
     var MODE_CLAN: string;
     var MODE_SHOP: string;
     var MODE_PARTNER: string;
-    var MODE_GUEST_PROFILE: string;
     var MODE_SETTINGS: string;
     var MODE_CONTENT: string;
     var MODE_HELP: string;
@@ -1447,76 +1446,6 @@ declare namespace XPProgression {
     var BADGE_COUNT: number;
     var LEVELS_PER_BADGE: number;
 }
-declare var memberbrowsermenu: {};
-declare class MemberBrowserMenu extends Feature {
-    searchTimeout: number | null;
-    panelWidth: number;
-    panelHeight: number;
-    resultsPanelX: number;
-    resultsPanelWidth: number;
-    resultsPanelY: number;
-    resultsPanelHeight: number;
-    resultsListY: number;
-    resultsListHeight: number;
-    background: PIXI.Graphics;
-    tablePanel: PIXI.Graphics;
-    headerLine: PIXI.Graphics;
-    ox: number;
-    oy: number;
-    searchValue: string;
-    titleText: PIXI.Text;
-    closeButton: ImgButton;
-    usernameTitle: PIXI.Text;
-    searchField: InputField;
-    loaderText: PIXI.Text;
-    nameText: PIXI.Text;
-    skillRankingText: PIXI.Text;
-    rankingText: PIXI.Text;
-    nameFieldTableContainerMask: PIXI.Graphics;
-    nameFieldTableContainer: PIXI.Container<PIXI.ContainerChild>;
-    nameFieldScrollbar: MemberBrowserScrollbar;
-    constructor();
-    resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    show(): void;
-    hide(): void;
-    onSearch(): Promise<void>;
-    search(): Promise<void>;
-}
-declare namespace MemberBrowserMenu {
-    var paintRowBackground: (a: any, b: any, c: any, d: any, e?: boolean) => void;
-    var drawRowBackground: (a: any, b?: any, c?: any, d?: any) => void;
-    var drawScrollbar: (a: any, b?: any, c?: any) => void;
-}
-declare class MemberTableRow extends PIXI.Container {
-    index: any;
-    interactive: boolean;
-    background: PIXI.Graphics;
-    icon: PIXI.Sprite;
-    nameText: PIXI.Text;
-    skillRankText: PIXI.Text;
-    rankText: PIXI.Text;
-    constructor(a: any, b?: any, c?: any, d?: any, e?: any, f?: any);
-}
-declare class MemberBrowserScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    wheelListener: (c: any) => void;
-    constructor(a: any, b?: number);
-    enableWheel(): void;
-    disableWheel(): void;
-    scroll(a: any): void;
-    reset(): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-}
-declare namespace MemberBrowserScrollbar {
-    var SCROLL: string;
-}
 declare var util: {};
 declare var Base62Charset: string[];
 declare const Clamp: (a: any, b?: any, c?: any) => number, ToPrecision: (a: any, b?: any) => number, ShortAngle: (a: any, b?: any) => any, fastSplice: (a: any, b?: any) => void, numberWithPeriods: (a: any) => any, polyAreaTri: (a: any, b?: any, c?: any) => number, polyArea: (a: any) => number, polyCenter: (a: any) => {
@@ -1560,88 +1489,377 @@ declare var xorshift128: (() => number) & {
 declare var Base62Encode: (a: any) => string;
 declare var Base62Decode: (a: any) => number;
 declare var setCookie: (a: any, b?: any, c?: any) => void;
-declare var clanbrowsermenu: {};
-declare class ClanBrowserMenu extends Feature {
-    searchTimeout: number | null;
-    lastRefresh: number;
-    clans: any[];
-    clanPropSort: string;
-    clanPropDir: {
-        name: number;
-        skill: number;
-        members: number;
-        experience: number;
-    };
-    panelWidth: number;
-    panelHeight: number;
-    resultsPanelX: number;
-    resultsPanelWidth: number;
-    resultsPanelY: number;
-    resultsPanelHeight: number;
-    resultsListY: number;
-    resultsListHeight: number;
-    background: PIXI.Graphics;
-    tablePanel: PIXI.Graphics;
-    headerLine: PIXI.Graphics;
-    ox: number;
-    oy: number;
-    searchValue: string;
-    titleText: PIXI.Text;
-    closeButton: ImgButton;
-    clanNameTitle: PIXI.Text;
-    searchField: InputField;
-    loaderText: PIXI.Text;
-    nameText: PIXI.Text;
-    membersText: PIXI.Text;
-    skillRankingText: PIXI.Text;
-    experienceRankingText: PIXI.Text;
-    nameFieldTableContainerMask: PIXI.Graphics;
-    nameFieldTableContainer: PIXI.Container<PIXI.ContainerChild>;
-    nameFieldScrollbar: ClanBrowserScrollbar;
-    constructor();
-    resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    show(): void;
-    hide(): void;
-    onSearch(a?: boolean): void;
-    search(): Promise<void>;
-    sortClans(a: any, b?: number): void;
-}
-declare namespace ClanBrowserMenu {
-    var paintRowBackground: (a: any, b: any, c?: boolean) => void;
-    var drawRowBackground: (a: any, b?: any) => void;
-    var drawScrollbar: (a: any, b?: any, c?: any) => void;
-}
-declare class ClanTableRow extends PIXI.Container {
-    index: any;
+declare var imgbutton: {};
+declare class ImgButton extends PIXI.Container {
+    type: string;
+    enabled: boolean;
     interactive: boolean;
+    cursor: string;
+    hitArea: PIXI.Rectangle;
     background: PIXI.Graphics;
-    icon: PIXI.Sprite;
-    nameText: PIXI.Text;
-    membersText: PIXI.Text;
-    skillText: PIXI.Text;
-    experienceText: PIXI.Text;
-    constructor(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any);
-    setIndex(a?: number): void;
-}
-declare class ClanBrowserScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    wheelListener: (c: any) => void;
-    constructor(a: any, b?: number);
-    enableWheel(): void;
-    disableWheel(): void;
-    scroll(a: any): void;
-    reset(): void;
+    icon: PIXI.Graphics;
+    constructor(a?: string, b?: boolean);
+    draw(a?: boolean): void;
+    mobileSetup(): void;
     onMouseOver(): void;
+    onMouseDown(): void;
     onMouseOut(): void;
+    setEnabled(a: any): void;
 }
-declare namespace ClanBrowserScrollbar {
-    var SCROLL: string;
+declare namespace ImgButton {
+    var TYPE_CLOSE: string;
+    var TYPE_MINIMIZE: string;
+    var CLICK: string;
+}
+declare var achievementbadge: {};
+declare class AchievementBadge extends PIXI.Container {
+    def: any;
+    size: any;
+    locked: boolean;
+    eventMode: string;
+    time: number;
+    rays: PIXI.Sprite | undefined;
+    base: PIXI.Sprite;
+    sparkles: any[] | undefined;
+    constructor(a: any, b: any, c?: boolean);
+    update(a?: number): void;
+    addWeapon(a: any): void;
+    addImage(a: any): void;
+    addMap(a: any): void;
+    static tierName(a: any): string;
+    static tierColor(a: any): number;
+    static mapTexture(a: any): any;
+    static texture(a: any, b?: boolean, c?: boolean): any;
+    static gradient /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): any;
+    static star(a: any, b: any, c: any, d: any, e: any, f: any, g?: number): void;
+    static polygon(a: any, b: any, c: any, d: any, e: any, f?: number): void;
+    static draw /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    static emblem(a: any, b: any, c: any, d: any, e: any, f: any, g?: string): void;
+    static raysTexture(a: any): any;
+    static sparkleTexture(): any;
+}
+declare namespace AchievementBadge {
+    var CANVAS: number;
+    var FACE_RADIUS: number;
+    var Textures: Map<any, any>;
+    var MapTextures: Map<any, any>;
+    var Palettes: ({
+        rim: string[];
+        face: string[];
+        accent: string;
+        glow: null;
+        ribbon: string[];
+        plate: string[];
+        labelText: string;
+    } | {
+        rim: string[];
+        face: string[];
+        accent: string;
+        glow: string;
+        ribbon: string[];
+        plate: string[];
+        labelText: string;
+    })[];
+    var LockedPalette: {
+        rim: string[];
+        face: string[];
+        accent: string;
+        glow: null;
+        ribbon: string[];
+        plate: string[];
+        labelText: string;
+    };
+}
+declare var achievementstab: {};
+declare class AchievementsTab extends PIXI.Container {
+    panelWidth: any;
+    panelHeight: any;
+    overlayBounds: PIXI.Rectangle;
+    category: string;
+    scroll: number;
+    entries: any[];
+    tiles: Map<any, any>;
+    fresh: Set<any>;
+    header: PIXI.Container<PIXI.ContainerChild>;
+    chips: PIXI.Container<PIXI.ContainerChild>;
+    grid: PIXI.Container<PIXI.ContainerChild>;
+    gridMask: PIXI.Graphics;
+    scrollTrack: PIXI.Graphics;
+    scrollThumb: PIXI.Graphics;
+    detail: PIXI.Container<PIXI.ContainerChild>;
+    message: any;
+    gridY: number;
+    gridHeight: number;
+    columns: number;
+    gridX: number;
+    eventMode: string;
+    hitArea: PIXI.Rectangle;
+    dragging: {
+        y: number;
+        scroll: number;
+    } | null;
+    account: any;
+    version: any;
+    summary: any;
+    catalog: any;
+    celebration: AchievementCelebration | null | undefined;
+    constructor(a: any, b: any, c?: any);
+    static text(a: any, b?: number, c?: number, d?: {}): any;
+    static date(a: any): any;
+    reset(a: any): void;
+    load(a: any, b?: boolean, c?: any): Promise<void>;
+    filtered(): any[];
+    renderHeader(): void;
+    contentHeight(): number;
+    maxScroll(): number;
+    thumbHeight(): number;
+    scrollTo(a: any): void;
+    clearTiles(): void;
+    layout(a?: string): void;
+    createTile(a: any): PIXI.Container<PIXI.ContainerChild>;
+    showDetail /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    hideDetail(): void;
+    celebrate(a: any): void;
+    update(a?: number): void;
+    endCelebration(): void;
+    hide(): void;
+}
+declare namespace AchievementsTab {
+    var reward: (a: any, b: any, c?: number) => PIXI.Container<PIXI.ContainerChild>;
+    var REWARD_COLOR: number;
+    var TILE_W: number;
+    var TILE_H: number;
+    var GAP: number;
+    var CATEGORIES: string[][];
+    var CATEGORY_NAMES: any;
+}
+declare class AchievementCelebration extends PIXI.Container {
+    onDone: any;
+    time: number;
+    eventMode: string;
+    hitArea: PIXI.Rectangle;
+    backdrop: PIXI.Graphics;
+    title: any;
+    items: any;
+    revealEnd: any;
+    hint: any;
+    closing: number | undefined;
+    constructor(a: any, b?: any, c?: any, d?: any);
+    update(a?: number): void;
+    finish(): void;
+    static elastic(a: any): number;
+}
+declare var visualizer: {};
+declare class Visualizer extends PIXI.Container {
+    widthPx: any;
+    heightPx: any;
+    renderBackground: boolean;
+    displayAura: boolean;
+    team: string;
+    facing: any;
+    staticPose: any;
+    defaultPose: any;
+    backgroundTheme: any;
+    previewWeaponAngle: number;
+    flightReturnAnimationId: string;
+    flightReturnFrames: number;
+    customization: {};
+    isHovered: boolean;
+    primaryWeapon: string;
+    secondaryWeapon: string;
+    equippedWeaponType: any;
+    profileWeaponsOnly: boolean;
+    zombie: boolean;
+    showBandana: boolean;
+    previewScale: number;
+    previewY: any;
+    viewport: PIXI.Container<PIXI.ContainerChild>;
+    viewportMask: PIXI.Graphics;
+    backgroundShape: PIXI.Graphics | SmoothGraphics;
+    hitArea: PIXI.Rectangle;
+    eventMode: string;
+    interactiveChildren: boolean;
+    interactive: boolean;
+    menuRingInner: PIXI.Graphics;
+    menuRingOuter: PIXI.Graphics;
+    world: any;
+    bodyFactory: any;
+    canvas: Canvas | undefined;
+    player: Player | Zombie | undefined;
+    physicsPlayer: {
+        body: any;
+        ref: any;
+    } | undefined;
+    constructor(a: any, b: any, c?: boolean, d?: boolean, e?: boolean, f?: string, g?: {});
+    resetScene(): void;
+    clearCanvas(): void;
+    generateCharacter(a?: {}): void;
+    randomizeWeapons(): void;
+    setWeapons(a: any, b: any, c?: any, d?: boolean): void;
+    setPreviewWeaponAngle(a?: number): void;
+    getWeaponCustomizationTexture /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static getWeaponCustomizationKey /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
+    static getWeaponCustomization /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    static isProfileCustomization(a: any): boolean;
+    static getProfileCustomization(a: any): any;
+    static getProfileWeaponId /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static normalizeCustomizedWeaponId(a: any): any;
+    static getCustomizedWeaponId /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static shouldDisplayWeapons(a: any): boolean;
+    static resolveDisplayWeapons /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        primary: any;
+        secondary: any;
+    };
+    pickRandom(a: any): any;
+    getIdleAnimation(): any;
+    getHoverAnimation(): any;
+    getEquippedWeapon(): string | null;
+    addWeaponHoldAnimation(a: any): any;
+    getWeaponHoldAnimation(): string;
+    getFlightAnimation(): string;
+    getStaticAnimation(): any;
+    setPose(a: any, b?: boolean): void;
+    getFacingDir(): number;
+    applyActiveAnimation(): void;
+    beginFlightReturn(): boolean;
+    createFlightReturnAnimation(): {
+        frames: string;
+        frequency: number;
+        offsets: {
+            x: number;
+            y: number;
+        }[];
+        frameRepeat: boolean;
+        motorSpeed: number;
+        timeline: any;
+    } | null;
+    cancelFlightReturn(): void;
+    removeFlightReturnAnimation(): void;
+    updateFlightReturn(): void;
+    createPhysicsPlayer(a: any): {
+        body: any;
+        ref: any;
+    };
+    syncBody /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    syncPlayerState(): void;
+    layoutPreview(): void;
+    getBodyPartPoint /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    destroy(a: any): void;
+    initialize(): void;
+    drawBackground(a?: boolean): void;
+    applyCustomization(a: any): void;
+    generateGradient(): void;
+    hide(): void;
+    show(): void;
+    update(a?: number): void;
+    settlePose(a?: number): void;
+}
+declare namespace Visualizer {
+    var NextAnimationId: number;
+    var CustomizationBodyParts: {
+        hair: string;
+        face: string;
+        torso: string;
+        belt: string;
+        extra: string;
+    };
+    var FlightReturnFrameCount: number;
+    var FlightReturnMotorSpeed: number;
+}
+declare var thumbnail: {};
+declare class Thumbnail extends PIXI.Sprite {
+    widthPx: any;
+    heightPx: any;
+    renderResolution: any;
+    displayAura: boolean;
+    customization: {};
+    weaponStats: any[];
+    thumbnailTexture: PIXI.RenderTexture;
+    secondaryWeapon: any;
+    primaryWeapon: any;
+    defaultPose: any;
+    facing: any;
+    weaponAngle: any;
+    settleFrames: number;
+    needsTextureRefresh: boolean;
+    interactive: boolean;
+    interactiveChildren: boolean;
+    eventMode: string;
+    hitArea: PIXI.Rectangle;
+    constructor(a: any, b: any, c?: boolean, d?: boolean, e?: {});
+    static getVisualizer /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
+    static update(a?: number): void;
+    randomizeWeapons(): void;
+    refreshTexture(a?: number, b?: number): void;
+    applyCustomization(a: any, b?: any[]): void;
+    setPose(a: any, b?: any): void;
+    destroy(a: any): void;
+
+    static visualizer: Visualizer;}
+declare namespace Thumbnail {
+    export var visualizerWidth: number;
+    export var visualizerHeight: number;
+    export var visualizerAura: boolean;
+    export var visualizerPose: string;
+    export var visualizerFacing: number;
+    export var instances: any[];
+}
+declare var menuhighlights: {};
+declare class MenuHighlights extends PIXI.Container {
+    columnWidths: any;
+    ownAt: number;
+    publicAt: number;
+    ownAccount: any;
+    publicKey: any;
+    loadingOwn: boolean;
+    loadingPublic: boolean;
+    badges: any[];
+    avatars: any[];
+    columns: PIXI.Container<PIXI.ContainerChild>[];
+    recentLink: string | null;
+    recentTimes: any[] | undefined;
+    constructor(a: any);
+    addHeader(a: any, b: any, c: any, d?: string, e?: any): string | null;
+    clearColumn(a: any): void;
+    showMessage /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    refresh(a?: boolean): void;
+    loadPublic(): Promise<void>;
+    loadOwn(): Promise<void>;
+    showTopPlayers(a: any): void;
+    showRecent(a: any): void;
+    updateRecentTimes(): void;
+    showNext(a: any): void;
+    createRow(a: any, b: any, c: any, d?: number): PIXI.Container<PIXI.ContainerChild>;
+    addRowDivider /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    addRowText(a: any, b: any, c: any, d: any, e: any, f?: number): void;
+    createAvatar /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): PIXI.Container<PIXI.ContainerChild>;
+    static renderHead /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        thumbnail: Thumbnail;
+        frame: PIXI.Rectangle;
+    };
+    releaseAvatars(): void;
+    releaseBadges(a: any): void;
+    step(a: any): void;
+    static text(a: any, b: any, c: any, d?: {}): any;
+    static makeLink /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    static fit(a: any, b: any, c: any, d?: boolean): any;
+    static measureStyle /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static ago(a: any): string;
+}
+declare namespace MenuHighlights {
+    var ROWS_Y: number;
+    var ROW_HEIGHT: number;
+    var AVATAR_SIZE: number;
+    var BODY_FONT: string[];
+    var RANK_COLORS: number[];
+    var PUBLIC_INTERVAL: number;
+    var OWN_INTERVAL: number;
+    var RETRY_INTERVAL: number;
+    var AVATAR_RENDER: number;
+    var AVATAR_CROP: number;
+    var AVATAR_RESOLUTION: number;
+    var AVATAR_HEAD_OFFSET: number;
+    var measureStyles: {};
 }
 declare var button: {};
 declare class Button extends PIXI.Graphics {
@@ -1679,6 +1897,963 @@ declare namespace Button {
     var TextCacheKey: string;
     var BUTTON_PRESSED: string;
     var BUTTON_RELEASED: string;
+}
+declare var profileactionbutton: {};
+declare class ProfileActionButton extends PIXI.Container {
+    id: any;
+    buttonWidth: number;
+    buttonHeight: number;
+    enabled: boolean;
+    selected: boolean;
+    hovered: boolean;
+    pressed: boolean;
+    tintColor: number;
+    interactive: boolean;
+    hitArea: PIXI.Rectangle;
+    background: PIXI.Graphics;
+    label: PIXI.Text;
+    primary: any;
+    cursor: PIXI.Cursor | (string & {}) | undefined;
+    pointerId: any;
+    constructor(a: any, b?: number, c?: number);
+    setText(a: any): void;
+    setTint(a: any): void;
+    setPrimary(a: any): void;
+    setSelected(a: any): void;
+    layoutContent(): void;
+    draw(): void;
+    onMouseDown(a: any): void;
+    onMouseUp(a: any): void;
+    onMouseOver(): void;
+    onMouseOut(): void;
+    disable(): void;
+    enable(): void;
+}
+declare var lobbyactionbutton: {};
+declare class LobbyActionButton extends ProfileActionButton {
+    variant: any;
+    slant: any;
+    radius: any;
+    cursor: string;
+    background: any;
+    menuIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    constructor(a: any, b: any, c: any, d: any, e: any, f: any, g?: {});
+    setSize(a: any): void;
+    layoutContent(): void;
+    draw(): void;
+}
+declare namespace LobbyActionButton {
+    var TEKO_GLYPH_DROP: number;
+}
+declare var rankingmenu: {};
+declare class RankingMenu extends Feature {
+    lastRefresh: number;
+    panelWidth: number;
+    panelHeight: number;
+    background: PIXI.Graphics;
+    tablePanel: PIXI.Graphics;
+    headerLine: PIXI.Graphics;
+    ox: number;
+    oy: number;
+    display: string;
+    avatarGeneration: number;
+    avatarData: Map<any, any>;
+    avatarPending: Set<any>;
+    avatarQueued: Set<any>;
+    avatarTextures: Map<any, any>;
+    renderQueue: any[];
+    renderFrame: number;
+    titleText: PIXI.Text;
+    closeButton: ImgButton;
+    globalRankingContainer: PIXI.Container<PIXI.ContainerChild>;
+    skillRankingContainer: PIXI.Container<PIXI.ContainerChild>;
+    weaponStatsContainer: PIXI.Container<PIXI.ContainerChild>;
+    weaponTypeContainer: PIXI.Container<PIXI.ContainerChild>;
+    nameText: PIXI.Text;
+    levelText: PIXI.Text;
+    experienceText: PIXI.Text;
+    socialGlText: PIXI.Text;
+    globalRankingTableContainerMask: PIXI.Graphics;
+    globalRankingTableContainer: PIXI.Container<PIXI.ContainerChild>;
+    globalRanking: GlobalRankingScrollbar;
+    nameSkillText: PIXI.Text;
+    skillTitleText: PIXI.Text;
+    skillText: PIXI.Text;
+    socialText: PIXI.Text;
+    skillRankingTableContainerMask: PIXI.Graphics;
+    skillRankingTableContainer: PIXI.Container<PIXI.ContainerChild>;
+    skillRanking: SkillRankingScrollbar;
+    weaponTypeText: any;
+    weaponShareText: any;
+    weaponKillsText: any;
+    weaponStatsEmptyText: any;
+    weaponKills: Map<any, any>;
+    weaponStatsTableContainerMask: PIXI.Graphics;
+    weaponStatsTableContainer: PIXI.Container<PIXI.ContainerChild>;
+    weaponStats: WeaponStatsScrollbar;
+    weaponTypeIcon: any;
+    weaponUsersRequest: number;
+    weaponTypeCard: PIXI.Graphics;
+    weaponTypeBackButton: LobbyActionButton;
+    weaponTypeLabel: PIXI.Text;
+    weaponTypeSubtitle: PIXI.Text;
+    weaponTypeTotalLabel: PIXI.Text;
+    weaponTypeTotal: PIXI.Text;
+    weaponTypeNameText: any;
+    weaponTypeShareText: any;
+    weaponTypeKillsText: any;
+    weaponTypeEmptyText: any;
+    weaponTypeTableContainerMask: PIXI.Graphics;
+    weaponTypeTableContainer: PIXI.Container<PIXI.ContainerChild>;
+    weaponType: WeaponTypeStatsScrollbar;
+    achievers: {
+        container: PIXI.Container<PIXI.ContainerChild>;
+        table: PIXI.Container<PIXI.ContainerChild>;
+    };
+    zombieSurvivors: {
+        container: PIXI.Container<PIXI.ContainerChild>;
+        table: PIXI.Container<PIXI.ContainerChild>;
+    };
+    dailyTop: {
+        container: PIXI.Container<PIXI.ContainerChild>;
+        table: PIXI.Container<PIXI.ContainerChild>;
+    };
+    constructor();
+    resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    onCloseButtonReleased(): void;
+    createTab /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any[];
+    addHeader /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): null;
+    addEmptyText /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
+    drawWeaponTypeCard(): void;
+    createTableView /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        container: PIXI.Container<PIXI.ContainerChild>;
+        table: PIXI.Container<PIXI.ContainerChild>;
+    };
+    fillTableView(a: any, b: any, c: any, d?: number): void;
+    views(): any[][];
+    showView(a: any): void;
+    show(): Promise<void>;
+    fillWeaponStats(a: any): void;
+    hide(): void;
+    displayDailyTop(): void;
+    displayGlobalRanking(): void;
+    displaySkillRanking(): void;
+    displayWeaponStats(): void;
+    displayAchievers(): void;
+    displayZombieSurvivors(): void;
+    updateTabStates(): void;
+    displayWeaponUsers(a: any): Promise<void>;
+    layoutWeaponTypeHeader(a: any): void;
+    fillDailyTop(a: any): void;
+    avatarTable(): (number | PIXI.Container<PIXI.ContainerChild>)[] | null;
+    updateAvatars(): void;
+    loadAvatars(a: any): Promise<void>;
+    queueRender(a: any): void;
+    resetAvatars(): void;
+}
+declare namespace RankingMenu {
+    var DAILY_TOP: string;
+    var GLOBAL_RANKING: string;
+    var SKILL_RANKING: string;
+    var WEAPON_STATS: string;
+    var WEAPON_USERS: string;
+    var ACHIEVERS: string;
+    var ZOMBIE_SURVIVORS: string;
+    var TAB_WIDTH: number;
+    var TAB_GAP: number;
+    var DAILY_ROW_HEIGHT: number;
+    var DAILY_ROW_SPACING: number;
+    var DAILY_THUMBNAIL_SIZE: number;
+    var DAILY_THUMBNAIL_RESOLUTION: number;
+    var AVATAR_SIZE: number;
+    var AVATAR_RESOLUTION: number;
+    var AVATAR_BATCH: number;
+    var ROW_EXTENT: number;
+    var RENDER_BUDGET_MS: number;
+    var WEAPON_ROW_HEIGHT: number;
+    var WEAPON_ROW_SPACING: number;
+    var WEAPON_USER_ROW_SPACING: number;
+    var WEAPON_USERS_TOP: number;
+    var WEAPON_CARD: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        backWidth: number;
+        plate: {
+            x: number;
+            width: number;
+            height: number;
+        };
+    };
+    var Columns: {
+        name: number;
+        level: number;
+        experience: number;
+        title: number;
+        skill: number;
+        youtube: number;
+        twitch: number;
+        kills: number;
+        weaponIcon: number;
+        weaponName: number;
+        weaponShare: number;
+        weaponShareWidth: number;
+        weaponChevron: number;
+        weaponUserShare: number;
+        weaponUserShareWidth: number;
+        tiers: number[];
+        unlocked: number;
+        score: number;
+        survived: number;
+        zombieKills: number;
+        dailyThumbnail: number;
+        dailyName: number;
+        dailyLevel: number;
+        dailyExperience: number;
+    };
+    var clearTable: (a: any) => void;
+    var weaponTitle: (a: any) => any;
+    var createWeaponIcon: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
+    var formatShare: (a: any) => string;
+    var addShareBar: (a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any) => {
+        bar: PIXI.Graphics;
+        label: any;
+    };
+    var addAvatar: (a: any, b?: any, c?: any, d?: any) => any;
+    var bakeAvatar: (a: any) => number;
+    var createPlaceBadge: (a: any, b?: any) => any;
+    var addCell: (a: any, b: any, c: any, d?: number) => any;
+    var paintRowBackground: (a: any, b: any, c: any, d: any, e?: boolean) => void;
+    var drawRowBackground: (a: any, b?: any, c?: any, d?: any) => void;
+    var drawScrollbar: (a: any, b?: any, c?: any) => void;
+}
+declare class DailyTopTableRow extends PIXI.Container {
+    interactive: boolean;
+    background: PIXI.Graphics;
+    frame: PIXI.Graphics;
+    constructor(a: any, b?: any);
+    addThumbnail(a: any): void;
+}
+declare class AchieverTableRow extends PIXI.Container {
+    interactive: boolean;
+    background: PIXI.Graphics;
+    constructor(a: any, b?: any);
+}
+declare class ZombieSurvivorTableRow extends PIXI.Container {
+    interactive: boolean;
+    background: PIXI.Graphics;
+    constructor(a: any, b?: any);
+}
+declare class GlobalRankingTableRow extends PIXI.Container {
+    index: any;
+    interactive: boolean;
+    background: PIXI.Graphics;
+    icon: PIXI.Sprite;
+    rankText: PIXI.Text;
+    nameText: PIXI.Text;
+    levelText: PIXI.Text;
+    experienceText: PIXI.Text;
+    ytIcon: PIXI.Sprite;
+    twIcon: PIXI.Sprite;
+    constructor(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any);
+}
+declare class GlobalRankingScrollbar extends PIXI.Container {
+    scrolling: boolean;
+    start: number;
+    h: any;
+    oy: number;
+    scrollBar: PIXI.Graphics;
+    scrollButton: PIXI.Graphics;
+    scrollPointerId: number | null;
+    wheelListener: (c: any) => void;
+    constructor(a: any, b?: number);
+    enableWheel(): void;
+    disableWheel(): void;
+    scroll(a: any): void;
+    reset(): void;
+    onMouseOver(): void;
+    onMouseOut(): void;
+}
+declare namespace GlobalRankingScrollbar {
+    var SCROLL: string;
+}
+declare class SkillRankingTableRow extends PIXI.Container {
+    index: any;
+    interactive: boolean;
+    background: PIXI.Graphics;
+    ratingIcon: PIXI.Sprite;
+    rankText: PIXI.Text;
+    nameText: PIXI.Text;
+    titleText: PIXI.Text;
+    skillText: PIXI.Text;
+    ytIcon: PIXI.Sprite;
+    twIcon: PIXI.Sprite;
+    constructor(a: any, b: any, c: any, d: any, e: any, f?: string, g?: string, h?: number);
+}
+declare class SkillRankingScrollbar extends PIXI.Container {
+    scrolling: boolean;
+    start: number;
+    h: any;
+    oy: number;
+    scrollBar: PIXI.Graphics;
+    scrollButton: PIXI.Graphics;
+    scrollPointerId: number | null;
+    wheelListener: (c: any) => void;
+    constructor(a: any, b?: number);
+    enableWheel(): void;
+    disableWheel(): void;
+    scroll(a: any): void;
+    reset(): void;
+    onMouseOver(): void;
+    onMouseOut(): void;
+}
+declare namespace SkillRankingScrollbar {
+    var SCROLL: string;
+}
+declare class WeaponStatsTableRow extends PIXI.Container {
+    id: string;
+    index: any;
+    interactive: boolean;
+    cursor: string;
+    background: PIXI.Graphics;
+    rankText: any;
+    icon: any;
+    nameText: any;
+    share: {
+        bar: PIXI.Graphics;
+        label: any;
+    };
+    killsText: any;
+    chevron: PIXI.Graphics | SmoothGraphics;
+    constructor(a: any, b: any, c: any, d?: number, e?: number);
+}
+declare class WeaponStatsScrollbar extends PIXI.Container {
+    scrolling: boolean;
+    start: number;
+    h: any;
+    oy: number;
+    scrollBar: PIXI.Graphics;
+    scrollButton: PIXI.Graphics;
+    scrollPointerId: number | null;
+    wheelListener: (c: any) => void;
+    constructor(a: any, b?: number);
+    enableWheel(): void;
+    disableWheel(): void;
+    scroll(a: any): void;
+    reset(): void;
+    onMouseOver(): void;
+    onMouseOut(): void;
+}
+declare namespace WeaponStatsScrollbar {
+    var SCROLL: string;
+}
+declare class WeaponTypeStatsTableRow extends PIXI.Container {
+    index: any;
+    interactive: boolean;
+    cursor: string;
+    background: PIXI.Graphics;
+    indexText: any;
+    nameText: any;
+    share: {
+        bar: PIXI.Graphics;
+        label: any;
+    } | undefined;
+    killsText: any;
+    constructor(a: any, b: any, c: any, d: any, e: any, f?: number, g?: number);
+}
+declare class WeaponTypeStatsScrollbar extends PIXI.Container {
+    scrolling: boolean;
+    start: number;
+    h: any;
+    oy: number;
+    scrollBar: PIXI.Graphics;
+    scrollButton: PIXI.Graphics;
+    scrollPointerId: number | null;
+    wheelListener: (c: any) => void;
+    constructor(a: any, b?: number);
+    enableWheel(): void;
+    disableWheel(): void;
+    scroll(a: any): void;
+    reset(): void;
+    onMouseOver(): void;
+    onMouseOut(): void;
+}
+declare namespace WeaponTypeStatsScrollbar {
+    var SCROLL: string;
+}
+declare var profilestatgrid: {};
+declare class ProfileStatGrid extends PIXI.Container {
+    eventMode: string;
+    gridWidth: any;
+    gridHeight: any;
+    level: {
+        icon: any;
+        iconSize: number;
+        value: null;
+        detail: any;
+        rank: any;
+        bar: PIXI.Graphics;
+        barWidth: number;
+        from: any;
+        to: {
+            panel: number;
+            panelAlt: number;
+            hudPanel: number;
+            surface: number;
+            surfaceAlt: number;
+            blue: number;
+            rowEven: number;
+            rowOdd: number;
+            rowHoverEven: number;
+            rowHoverOdd: number;
+            border: number;
+            accent: number;
+            brandRed: number;
+            text: number;
+            muted: number;
+            textMuted: number;
+            textSubtle: number;
+            accentStrong: number;
+            accentSoft: number;
+            panelDeep: number;
+            panelStroke: number;
+            hudCard: number;
+            success: number;
+            danger: number;
+            warning: number;
+        };
+        accent: null;
+    };
+    skill: {
+        icon: any;
+        iconSize: number;
+        value: null;
+        detail: any;
+        rank: any;
+        bar: PIXI.Graphics;
+        barWidth: number;
+        from: any;
+        to: {
+            panel: number;
+            panelAlt: number;
+            hudPanel: number;
+            surface: number;
+            surfaceAlt: number;
+            blue: number;
+            rowEven: number;
+            rowOdd: number;
+            rowHoverEven: number;
+            rowHoverOdd: number;
+            border: number;
+            accent: number;
+            brandRed: number;
+            text: number;
+            muted: number;
+            textMuted: number;
+            textSubtle: number;
+            accentStrong: number;
+            accentSoft: number;
+            panelDeep: number;
+            panelStroke: number;
+            hudCard: number;
+            success: number;
+            danger: number;
+            warning: number;
+        };
+        accent: null;
+    };
+    tiles: {};
+    constructor(a: any, b?: any);
+    static text(a: any, b: any, c: any, d?: {}): any;
+    static drawCard /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    createHero /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): {
+        icon: any;
+        iconSize: number;
+        value: null;
+        detail: any;
+        rank: any;
+        bar: PIXI.Graphics;
+        barWidth: number;
+        from: any;
+        to: {
+            panel: number;
+            panelAlt: number;
+            hudPanel: number;
+            surface: number;
+            surfaceAlt: number;
+            blue: number;
+            rowEven: number;
+            rowOdd: number;
+            rowHoverEven: number;
+            rowHoverOdd: number;
+            border: number;
+            accent: number;
+            brandRed: number;
+            text: number;
+            muted: number;
+            textMuted: number;
+            textSubtle: number;
+            accentStrong: number;
+            accentSoft: number;
+            panelDeep: number;
+            panelStroke: number;
+            hudCard: number;
+            success: number;
+            danger: number;
+            warning: number;
+        };
+        accent: null;
+    };
+    createTile /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): {
+        panel: number;
+        panelAlt: number;
+        hudPanel: number;
+        surface: number;
+        surfaceAlt: number;
+        blue: number;
+        rowEven: number;
+        rowOdd: number;
+        rowHoverEven: number;
+        rowHoverOdd: number;
+        border: number;
+        accent: number;
+        brandRed: number;
+        text: number;
+        muted: number;
+        textMuted: number;
+        textSubtle: number;
+        accentStrong: number;
+        accentSoft: number;
+        panelDeep: number;
+        panelStroke: number;
+        hudCard: number;
+        success: number;
+        danger: number;
+        warning: number;
+    };
+    static format(a: any): any;
+    setHero /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): void;
+    setLoading(): void;
+    setProfile(a: any): void;
+    static rank(a: any): string;
+}
+declare namespace ProfileStatGrid {
+    var GAP: number;
+    var TILES: string[][];
+    var SKILL_THRESHOLDS: number[];
+}
+declare var clanui: {};
+declare class ClanUI {
+    static text(a: any, b: any, c?: number, d?: {}): any;
+    static kicker(a: any, b?: number, c?: number): any;
+    static centerY /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static card(a: any, b: any, c: any, d: any, e?: any): PIXI.Graphics;
+    static fit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static number(a: any): any;
+    static rank(a: any): string;
+    static average /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    static formatDate(a: any): string;
+    static plural /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
+    static levelIcon /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Sprite;
+    static skillIcon /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Sprite;
+    static icon /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Sprite;
+    static skillTitle(a: any): string;
+    static roleBadge(a: any, b?: boolean): PIXI.Container<PIXI.ContainerChild>;
+    static pill(a: any, b: any, c: any, d?: any, e?: boolean): PIXI.Container<PIXI.ContainerChild>;
+    static iconButton /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Container<PIXI.ContainerChild>;
+    static parseCustomization(a: any): any;
+}
+declare namespace ClanUI {
+    var MONTHS: string[];
+    var LEVEL_ICON_ART: number;
+    var ROLE_ORDER: {
+        leader: number;
+        captain: number;
+        member: number;
+    };
+    var ROLES: {
+        leader: {
+            label: string;
+            icon: string;
+            color: number;
+            text: number;
+        };
+        captain: {
+            label: string;
+            icon: string;
+            color: number;
+            text: number;
+        };
+        member: {
+            label: string;
+            icon: string;
+            color: number;
+            text: number;
+        };
+    };
+    var NAME_MIN: number;
+    var NAME_MAX: number;
+    var NAME_CHARS: string;
+    var CREATION_COST: number;
+}
+declare class ClanCrest extends PIXI.Container {
+    eventMode: string;
+    crestSize: any;
+    crestWidth: number;
+    shape: PIXI.Graphics | SmoothGraphics;
+    monogram: any;
+    crestName: any;
+    constructor(a: any);
+    setName(a: any): void;
+    placeMonogram(): void;
+    static inkBounds /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        left: number;
+        right: any;
+        top: number;
+        bottom: any;
+    } | null;
+    static hash(a: any): number;
+    static initials(a: any): any;
+    static path /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static draw(a: any, b: any, c: any, d?: boolean): void;
+    static outline(): any;
+    static clip(a: any): any[];
+}
+declare namespace ClanCrest {
+    var MINOR_WORDS: Set<string>;
+    var outlinePoints: any;
+    var PATTERNS: number[][][];
+    var WIDTH: number;
+    var HEIGHT: number;
+    var BLANK: number;
+    var MONOGRAM_Y: number;
+    var measureContext: any;
+    var COLORS: number[];
+}
+declare class ClanScrollList extends PIXI.Container {
+    listWidth: any;
+    listHeight: any;
+    rowHeight: any;
+    spacing: any;
+    rowWidth: number;
+    offset: number;
+    rows: any[];
+    thumbHeight: number;
+    dragPointer: number | null;
+    trackHovered: boolean;
+    viewport: PIXI.Container<PIXI.ContainerChild>;
+    content: PIXI.Container<PIXI.ContainerChild>;
+    clip: PIXI.Graphics;
+    message: any;
+    track: PIXI.Graphics;
+    thumb: PIXI.Graphics;
+    dragOffset: number;
+    constructor(a: any, b?: any, c?: any, d?: any);
+    contentHeight(): any;
+    maxScroll(): number;
+    setRows(a: any): void;
+    setMessage(a: any): void;
+    reorder(a: any): void;
+    scrollTo(a: any): void;
+    drag(a: any): void;
+    layoutRows(): void;
+    drawTrack(): void;
+    static paintRow(a: any, b: any, c: any, d: any, e: any, f?: boolean): void;
+}
+declare namespace ClanScrollList {
+    var SCROLL: string;
+    var TRACK_WIDTH: number;
+    var TRACK_GAP: number;
+    var WHEEL_SCALE: number;
+}
+declare class ClanMemberList extends ClanScrollList {
+    withActions: boolean;
+    columns: {
+        avatar: number;
+        name: number;
+        level: number;
+        skill: number;
+        actions: number;
+    };
+    avatarKey: any;
+    avatars: Map<any, any>;
+    avatarPending: Set<any>;
+    avatarFailed: Set<any>;
+    avatarQueue: any[];
+    avatarFrame: number;
+    constructor(a: any, b: any, c?: boolean);
+    createHeader(): PIXI.Container<PIXI.ContainerChild>;
+    static sort(a: any): any[];
+    setMembers(a: any, b?: {}): void;
+    requestAvatars(): void;
+    releaseAvatars(): void;
+}
+declare namespace ClanMemberList {
+    var ACCESS: string;
+    var ACTIONS: string;
+    var ROW_HEIGHT: number;
+    var ROW_GAP: number;
+    var RENDER_BUDGET_MS: number;
+}
+declare class ClanMemberRow extends PIXI.Container {
+    member: any;
+    index: any;
+    self: any;
+    avatarReady: boolean;
+    eventMode: string;
+    cursor: string;
+    hitArea: PIXI.Rectangle;
+    background: PIXI.Graphics;
+    avatarView: PIXI.Sprite;
+    nameText: any;
+    levelText: any;
+    skillText: any;
+    skillTitle: any;
+    actionsButton: PIXI.Container<PIXI.ContainerChild> | undefined;
+    constructor(a: any, b?: any, c?: any, d?: any, e?: any);
+    setAvatar(a: any): void;
+}
+declare namespace ClanMemberRow {
+    var ACCESS: string;
+    var ACTIONS: string;
+}
+declare var memberbrowsermenu: {};
+declare class MemberBrowserMenu extends Feature {
+    mode: string;
+    shown: boolean;
+    searchValue: string;
+    searchTimeout: number | null;
+    searchRequest: number;
+    searchState: string;
+    users: any[];
+    limitReached: boolean;
+    friendsLoaded: number;
+    friendsRequest: number;
+    friendsData: any;
+    friendIds: Set<any>;
+    friendsAccount: string | null;
+    avatarGeneration: number;
+    avatarData: Map<any, any>;
+    avatarTextures: Map<any, any>;
+    avatarPending: Set<any>;
+    avatarQueued: Set<any>;
+    avatarQueue: any[];
+    avatarFrame: number;
+    panelWidth: number;
+    panelHeight: number;
+    background: PIXI.Graphics;
+    titleText: PIXI.Text;
+    summaryText: any;
+    closeButton: ImgButton;
+    headerLine: PIXI.Graphics;
+    searchField: InputField | undefined;
+    searchIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    searchPlaceholder: any;
+    clearButton: PIXI.Container<PIXI.ContainerChild> | undefined;
+    clearIcon: PIXI.Graphics | SmoothGraphics | undefined;
+    overview: PIXI.Container<PIXI.ContainerChild> | undefined;
+    recentHeading: PIXI.Container<PIXI.ContainerChild> | undefined;
+    recentClear: PIXI.Container<PIXI.ContainerChild> | undefined;
+    recentList: ClanScrollList | undefined;
+    friendsHeading: PIXI.Container<PIXI.ContainerChild> | undefined;
+    friendsStatus: any;
+    friendsList: ClanScrollList | undefined;
+    columnDivider: PIXI.Graphics | undefined;
+    results: PIXI.Container<PIXI.ContainerChild> | undefined;
+    resultHeaders: PIXI.Container<PIXI.ContainerChild> | undefined;
+    resultsList: ClanScrollList | undefined;
+    constructor();
+    createSearchField(): void;
+    createOverview(): void;
+    createResults(): void;
+    resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    show(): void;
+    hide(): void;
+    setMode(a: any): void;
+    updateSummary(): void;
+    updateSearchChrome(): void;
+    clearSearch(): void;
+    onSearchInput(a: any, b?: boolean): void;
+    search(): Promise<void>;
+    renderResults(): void;
+    createResultRow /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
+    showOverview(): void;
+    renderRecent(): void;
+    clearRecent(): void;
+    invalidateFriends(): void;
+    refreshFriends(): void;
+    loadFriends(): Promise<void>;
+    renderFriends(): void;
+    createRow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
+    updateAvatars(): void;
+    loadAvatars(a: any): Promise<void>;
+    scheduleAvatarBake(): void;
+    resetAvatars(): void;
+    static isGuest(): boolean;
+    static createHeading /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Container<PIXI.ContainerChild>;
+    static createTextButton /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Container<PIXI.ContainerChild>;
+    static parseSeen(a: any): Date | null;
+    static timeAgo(a: any, b?: number): string;
+    static readRecent(): any;
+    static writeRecent(a: any): void;
+    static recentOwner(): string;
+    static rememberPlayer(a: any): void;
+}
+declare namespace MemberBrowserMenu {
+    var OVERVIEW: string;
+    var RESULTS: string;
+    var SEARCHING: string;
+    var SEARCH_DONE: string;
+    var SEARCH_FAILED: string;
+    var LAYOUT: {
+        searchX: number;
+        searchY: number;
+        searchWidth: number;
+        searchHeight: number;
+        headerY: number;
+        listX: number;
+        listY: number;
+        listWidth: number;
+        listHeight: number;
+        columnGap: number;
+    };
+    var COLUMNS: {
+        clan: number;
+        level: number;
+        skill: number;
+        chevron: number;
+    };
+    var COMPACT_LEVEL_X: number;
+    var RESULT_ROW_HEIGHT: number;
+    var COMPACT_ROW_HEIGHT: number;
+    var ROW_GAP: number;
+    var CREST_SIZE: number;
+    var NAME_MIN: number;
+    var NAME_MAX: number;
+    var NAME_CHARS: string;
+    var RESULT_LIMIT: number;
+    var SEARCH_DELAY_MS: number;
+    var FRIENDS_REFRESH_MS: number;
+    var RECENT_KEY: string;
+    var RECENT_MAX: number;
+    var AVATAR_BATCH: number;
+    var RENDER_BUDGET_MS: number;
+}
+declare class PlayerRow extends PIXI.Container {
+    rowWidth: any;
+    rowHeight: any;
+    middle: number;
+    index: any;
+    highlight: boolean;
+    accountId: number;
+    hovered: boolean;
+    avatarReady: boolean;
+    eventMode: string;
+    cursor: string;
+    hitArea: PIXI.Rectangle;
+    background: PIXI.Graphics;
+    avatar: PIXI.Container<PIXI.ContainerChild>;
+    avatarView: PIXI.Sprite;
+    nameText: any;
+    chevron: PIXI.Graphics | SmoothGraphics | undefined;
+    constructor(a: any, b: any, c: any, d: any, e?: boolean);
+    fitName(a: any, b?: any[]): void;
+    addStat /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    addDetail(a: any, b: any, c?: number): any;
+    addChevron(a: any): void;
+    setOnline(): void;
+    paint(): void;
+    setAvatar(a: any): void;
+}
+declare namespace PlayerRow {
+    var ACCESS: string;
+    var AVATAR_X: number;
+    var NAME_X: number;
+}
+declare var clanbrowsermenu: {};
+declare class ClanBrowserMenu extends Feature {
+    searchTimeout: number | null;
+    lastRefresh: number;
+    searchRequest: number;
+    clans: any[];
+    clanPropSort: string;
+    clanPropDir: number;
+    searchValue: string;
+    panelWidth: number;
+    panelHeight: number;
+    background: PIXI.Graphics;
+    titleText: PIXI.Text;
+    summaryText: any;
+    closeButton: ImgButton;
+    searchField: InputField;
+    searchIcon: PIXI.Graphics | SmoothGraphics;
+    searchPlaceholder: any;
+    headerLine: PIXI.Graphics;
+    placeText: any;
+    nameText: PIXI.Container<PIXI.ContainerChild>;
+    membersText: PIXI.Container<PIXI.ContainerChild>;
+    experienceRankingText: PIXI.Container<PIXI.ContainerChild>;
+    skillRankingText: PIXI.Container<PIXI.ContainerChild>;
+    list: ClanScrollList;
+    constructor();
+    createSortHeader /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): PIXI.Container<PIXI.ContainerChild>;
+    updateSortHeaders(): void;
+    updatePlaceholder(): void;
+    updateSummary(a?: any): void;
+    resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    show(): void;
+    hide(): void;
+    onSearch(a?: boolean): void;
+    search(): Promise<void>;
+    sortClans(a?: string, b?: number): void;
+}
+declare namespace ClanBrowserMenu {
+    var LAYOUT: {
+        searchX: number;
+        searchY: number;
+        searchWidth: number;
+        searchHeight: number;
+        headerY: number;
+        listX: number;
+        listY: number;
+        listWidth: number;
+        listHeight: number;
+    };
+    var COLUMNS: {
+        place: number;
+        crest: number;
+        name: number;
+        members: number;
+        level: number;
+        skill: number;
+        chevron: number;
+    };
+    var ROW_HEIGHT: number;
+    var ROW_GAP: number;
+    var CREST_SIZE: number;
+}
+declare class ClanTableRow extends PIXI.Container {
+    index: any;
+    own: boolean;
+    rowWidth: number;
+    interactive: boolean;
+    cursor: string;
+    hitArea: PIXI.Rectangle;
+    background: PIXI.Graphics;
+    hovered: boolean;
+    placeText: any;
+    crest: ClanCrest;
+    nameText: any;
+    ownTag: PIXI.Container<PIXI.ContainerChild> | undefined;
+    membersText: any;
+    experienceText: any;
+    skillText: any;
+    skillTitle: any;
+    chevron: PIXI.Graphics | SmoothGraphics;
+    constructor(a: any, b: any, c?: boolean);
+    setIndex(a?: number): void;
+    paint(): void;
 }
 declare var fontstyle: {};
 declare var UITheme: {
@@ -2164,154 +3339,6 @@ declare namespace UPResetMenu {
     var CHECK_NAME: string;
     var CHECK_PASSWORD: string;
 }
-declare var visualizer: {};
-declare class Visualizer extends PIXI.Container {
-    widthPx: any;
-    heightPx: any;
-    renderBackground: boolean;
-    displayAura: boolean;
-    team: string;
-    facing: any;
-    staticPose: any;
-    defaultPose: any;
-    backgroundTheme: any;
-    previewWeaponAngle: number;
-    flightReturnAnimationId: string;
-    flightReturnFrames: number;
-    customization: {};
-    isHovered: boolean;
-    primaryWeapon: string;
-    secondaryWeapon: string;
-    equippedWeaponType: any;
-    profileWeaponsOnly: boolean;
-    zombie: boolean;
-    showBandana: boolean;
-    previewScale: number;
-    previewY: any;
-    viewport: PIXI.Container<PIXI.ContainerChild>;
-    viewportMask: PIXI.Graphics;
-    backgroundShape: PIXI.Graphics | SmoothGraphics;
-    hitArea: PIXI.Rectangle;
-    eventMode: string;
-    interactiveChildren: boolean;
-    interactive: boolean;
-    menuRingInner: PIXI.Graphics;
-    menuRingOuter: PIXI.Graphics;
-    world: any;
-    bodyFactory: any;
-    canvas: Canvas | undefined;
-    player: Player | Zombie | undefined;
-    physicsPlayer: {
-        body: any;
-        ref: any;
-    } | undefined;
-    constructor(a: any, b: any, c?: boolean, d?: boolean, e?: boolean, f?: string, g?: {});
-    resetScene(): void;
-    clearCanvas(): void;
-    generateCharacter(a?: {}): void;
-    randomizeWeapons(): void;
-    setWeapons(a: any, b: any, c?: any, d?: boolean): void;
-    setPreviewWeaponAngle(a?: number): void;
-    getWeaponCustomizationTexture /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    static getWeaponCustomizationKey /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
-    static getWeaponCustomization /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
-    static isProfileCustomization(a: any): boolean;
-    static getProfileCustomization(a: any): any;
-    static getProfileWeaponId /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    static normalizeCustomizedWeaponId(a: any): any;
-    static getCustomizedWeaponId /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    static shouldDisplayWeapons(a: any): boolean;
-    static resolveDisplayWeapons /** @param {any} a @param {any} [b] */(a: any, b?: any): {
-        primary: any;
-        secondary: any;
-    };
-    pickRandom(a: any): any;
-    getIdleAnimation(): any;
-    getHoverAnimation(): any;
-    getEquippedWeapon(): string | null;
-    addWeaponHoldAnimation(a: any): any;
-    getWeaponHoldAnimation(): string;
-    getFlightAnimation(): string;
-    getStaticAnimation(): any;
-    setPose(a: any, b?: boolean): void;
-    getFacingDir(): number;
-    applyActiveAnimation(): void;
-    beginFlightReturn(): boolean;
-    createFlightReturnAnimation(): {
-        frames: string;
-        frequency: number;
-        offsets: {
-            x: number;
-            y: number;
-        }[];
-        frameRepeat: boolean;
-        motorSpeed: number;
-        timeline: any;
-    } | null;
-    cancelFlightReturn(): void;
-    removeFlightReturnAnimation(): void;
-    updateFlightReturn(): void;
-    createPhysicsPlayer(a: any): {
-        body: any;
-        ref: any;
-    };
-    syncBody /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    syncPlayerState(): void;
-    layoutPreview(): void;
-    getBodyPartPoint /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    destroy(a: any): void;
-    initialize(): void;
-    drawBackground(a?: boolean): void;
-    applyCustomization(a: any): void;
-    generateGradient(): void;
-    hide(): void;
-    show(): void;
-    update(a?: number): void;
-    settlePose(a?: number): void;
-}
-declare namespace Visualizer {
-    var NextAnimationId: number;
-    var CustomizationBodyParts: {
-        hair: string;
-        face: string;
-        torso: string;
-        belt: string;
-        extra: string;
-    };
-    var FlightReturnFrameCount: number;
-    var FlightReturnMotorSpeed: number;
-}
-declare var profileactionbutton: {};
-declare class ProfileActionButton extends PIXI.Container {
-    id: any;
-    buttonWidth: number;
-    buttonHeight: number;
-    enabled: boolean;
-    selected: boolean;
-    hovered: boolean;
-    pressed: boolean;
-    tintColor: number;
-    interactive: boolean;
-    hitArea: PIXI.Rectangle;
-    background: PIXI.Graphics;
-    label: PIXI.Text;
-    primary: any;
-    cursor: PIXI.Cursor | (string & {}) | undefined;
-    pointerId: any;
-    constructor(a: any, b?: number, c?: number);
-    setText(a: any): void;
-    setTint(a: any): void;
-    setPrimary(a: any): void;
-    setSelected(a: any): void;
-    layoutContent(): void;
-    draw(): void;
-    onMouseDown(a: any): void;
-    onMouseUp(a: any): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-    disable(): void;
-    enable(): void;
-}
 declare var accounttab: {};
 declare class AccountTab extends Feature {
     w: any;
@@ -2404,166 +3431,153 @@ declare class IncompleteAccountTab extends Feature {
     renameButton: ProfileActionButton;
     constructor(a: any, b?: any);
 }
-declare var profilestatgrid: {};
-declare class ProfileStatGrid extends PIXI.Container {
+declare var profilescrolllist: {};
+declare class ProfileScrollList extends PIXI.Container {
+    listWidth: any;
+    listHeight: any;
+    rowHeight: any;
+    pitch: any;
+    rowWidth: number;
+    items: any[];
+    rows: any[];
+    create: any;
+    scroll: number;
+    dragging: {
+        y: number;
+        scroll: number;
+    } | null;
+    rowLayer: PIXI.Container<PIXI.ContainerChild>;
+    rowMask: PIXI.Graphics;
+    track: PIXI.Graphics;
+    thumb: PIXI.Graphics;
+    message: any;
     eventMode: string;
-    gridWidth: any;
-    gridHeight: any;
-    level: {
-        icon: any;
-        iconSize: number;
-        value: null;
-        detail: any;
-        rank: any;
-        bar: PIXI.Graphics;
-        barWidth: number;
-        from: any;
-        to: {
-            panel: number;
-            panelAlt: number;
-            hudPanel: number;
-            surface: number;
-            surfaceAlt: number;
-            blue: number;
-            rowEven: number;
-            rowOdd: number;
-            rowHoverEven: number;
-            rowHoverOdd: number;
-            border: number;
-            accent: number;
-            brandRed: number;
-            text: number;
-            muted: number;
-            textMuted: number;
-            textSubtle: number;
-            accentStrong: number;
-            accentSoft: number;
-            panelDeep: number;
-            panelStroke: number;
-            hudCard: number;
-            success: number;
-            danger: number;
-            warning: number;
-        };
-        accent: null;
-    };
-    skill: {
-        icon: any;
-        iconSize: number;
-        value: null;
-        detail: any;
-        rank: any;
-        bar: PIXI.Graphics;
-        barWidth: number;
-        from: any;
-        to: {
-            panel: number;
-            panelAlt: number;
-            hudPanel: number;
-            surface: number;
-            surfaceAlt: number;
-            blue: number;
-            rowEven: number;
-            rowOdd: number;
-            rowHoverEven: number;
-            rowHoverOdd: number;
-            border: number;
-            accent: number;
-            brandRed: number;
-            text: number;
-            muted: number;
-            textMuted: number;
-            textSubtle: number;
-            accentStrong: number;
-            accentSoft: number;
-            panelDeep: number;
-            panelStroke: number;
-            hudCard: number;
-            success: number;
-            danger: number;
-            warning: number;
-        };
-        accent: null;
-    };
-    tiles: {};
-    constructor(a: any, b?: any);
-    static text(a: any, b: any, c: any, d?: {}): any;
-    static drawCard /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    createHero /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): {
-        icon: any;
-        iconSize: number;
-        value: null;
-        detail: any;
-        rank: any;
-        bar: PIXI.Graphics;
-        barWidth: number;
-        from: any;
-        to: {
-            panel: number;
-            panelAlt: number;
-            hudPanel: number;
-            surface: number;
-            surfaceAlt: number;
-            blue: number;
-            rowEven: number;
-            rowOdd: number;
-            rowHoverEven: number;
-            rowHoverOdd: number;
-            border: number;
-            accent: number;
-            brandRed: number;
-            text: number;
-            muted: number;
-            textMuted: number;
-            textSubtle: number;
-            accentStrong: number;
-            accentSoft: number;
-            panelDeep: number;
-            panelStroke: number;
-            hudCard: number;
-            success: number;
-            danger: number;
-            warning: number;
-        };
-        accent: null;
-    };
-    createTile /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): {
-        panel: number;
-        panelAlt: number;
-        hudPanel: number;
-        surface: number;
-        surfaceAlt: number;
-        blue: number;
-        rowEven: number;
-        rowOdd: number;
-        rowHoverEven: number;
-        rowHoverOdd: number;
-        border: number;
-        accent: number;
-        brandRed: number;
-        text: number;
-        muted: number;
-        textMuted: number;
-        textSubtle: number;
-        accentStrong: number;
-        accentSoft: number;
-        panelDeep: number;
-        panelStroke: number;
-        hudCard: number;
-        success: number;
-        danger: number;
-        warning: number;
-    };
-    static format(a: any): any;
-    setHero /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): void;
-    setLoading(): void;
-    setProfile(a: any): void;
-    static rank(a: any): string;
+    hitArea: PIXI.Rectangle;
+    constructor(a: any, b?: any, c?: any, d?: any);
+    setItems(a: any, b: any, c?: string): void;
+    setMessage(a: any): void;
+    clearRows(): void;
+    contentHeight(): any;
+    maxScroll(): number;
+    thumbHeight(): any;
+    thumbY(): number;
+    scrollTo(a: any): void;
+    layout(): void;
+    hide(): void;
+    static fit(a: any, b: any, c?: number): void;
 }
-declare namespace ProfileStatGrid {
-    var GAP: number;
-    var TILES: string[][];
-    var SKILL_THRESHOLDS: number[];
+declare namespace ProfileScrollList {
+    var GUTTER: number;
+    var WHEEL_STEP: number;
+}
+declare var profileweapons: {};
+declare class ProfileWeapons extends PIXI.Container {
+    panelWidth: any;
+    panelHeight: any;
+    card: PIXI.Container<PIXI.ContainerChild>;
+    plate: {
+        y: number;
+        height: number;
+    };
+    iconLayer: PIXI.Container<PIXI.ContainerChild>;
+    weaponName: any;
+    kills: any;
+    killsLabel: any;
+    share: any;
+    totals: any[];
+    list: ProfileScrollList;
+    constructor(a: any, b?: any);
+    static drawPlate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    static columns(a: any): {
+        place: number;
+        plate: number;
+        name: number;
+        bar: any;
+        barWidth: number;
+        kills: number;
+    };
+    setLoading(): void;
+    setError(): void;
+    setWeapons(a: any): void;
+    showSignature(a: any, b: any, c?: number): void;
+    static createRow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): PIXI.Container<PIXI.ContainerChild>;
+    hide(): void;
+}
+declare namespace ProfileWeapons {
+    var CARD_WIDTH: number;
+    var PAD: number;
+    var PLATE_Y: number;
+    var PLATE_HEIGHT: number;
+    var HEADER: number;
+    var ROW_HEIGHT: number;
+    var PITCH: number;
+    var PLACE_COLORS: number[];
+}
+declare var profilechannels: {};
+declare class ProfileChannels extends PIXI.Container {
+    panelWidth: any;
+    panelHeight: any;
+    background: PIXI.Graphics;
+    contentX: any;
+    contentY: number;
+    contentWidth: number;
+    cardHeight: number;
+    cardLayer: PIXI.Container<PIXI.ContainerChild>;
+    cards: {};
+    constructor(a: any, b: any, c: any, d: any, e?: boolean);
+    setChannels(a: any): void;
+    static normalizeUrl /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static describe /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        url: any;
+        handle: any;
+        address: any;
+    } | null;
+}
+declare namespace ProfileChannels {
+    var TYPES: string[];
+    var PLATFORMS: {
+        youtube: {
+            title: string;
+            color: number;
+            logo: string;
+            logoSize: number[];
+        };
+        twitch: {
+            title: string;
+            color: number;
+            logo: string;
+            logoSize: number[];
+        };
+    };
+    var PAD: number;
+    var TEXT_X: number;
+}
+declare class ProfileChannelCard extends PIXI.Container {
+    type: any;
+    platform: any;
+    cardWidth: any;
+    cardHeight: any;
+    linkable: boolean;
+    openUrl: any;
+    url: any;
+    hovered: boolean;
+    reservedRight: number;
+    background: PIXI.Graphics;
+    logo: PIXI.Sprite;
+    kicker: any;
+    value: any;
+    detail: any;
+    visit: PIXI.Container<PIXI.ContainerChild>;
+    hitArea: PIXI.Rectangle;
+    eventMode: PIXI.EventMode | undefined;
+    cursor: PIXI.Cursor | (string & {}) | undefined;
+    constructor(a: any, b: any, c: any, d?: boolean);
+    static createLogo /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Sprite;
+    canOpen(): boolean;
+    setChannel(a: any, b?: string): void;
+    setDetail(a: any, b?: number): void;
+    textWidth(): number;
+    draw(): void;
 }
 declare var tournamentmedals: {};
 declare class TournamentMedals extends PIXI.Container {
@@ -2604,144 +3618,6 @@ declare class MedalsTab extends PIXI.Container {
     render(a?: string): void;
     load(a: any): Promise<void>;
 }
-declare var achievementbadge: {};
-declare class AchievementBadge extends PIXI.Container {
-    def: any;
-    size: any;
-    locked: boolean;
-    eventMode: string;
-    time: number;
-    rays: PIXI.Sprite | undefined;
-    base: PIXI.Sprite;
-    sparkles: any[] | undefined;
-    constructor(a: any, b: any, c?: boolean);
-    update(a?: number): void;
-    addWeapon(a: any): void;
-    addImage(a: any): void;
-    addMap(a: any): void;
-    static tierName(a: any): string;
-    static tierColor(a: any): number;
-    static mapTexture(a: any): any;
-    static texture(a: any, b?: boolean, c?: boolean): any;
-    static gradient /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): any;
-    static star(a: any, b: any, c: any, d: any, e: any, f: any, g?: number): void;
-    static polygon(a: any, b: any, c: any, d: any, e: any, f?: number): void;
-    static draw /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
-    static emblem(a: any, b: any, c: any, d: any, e: any, f: any, g?: string): void;
-    static raysTexture(a: any): any;
-    static sparkleTexture(): any;
-}
-declare namespace AchievementBadge {
-    var CANVAS: number;
-    var FACE_RADIUS: number;
-    var Textures: Map<any, any>;
-    var MapTextures: Map<any, any>;
-    var Palettes: ({
-        rim: string[];
-        face: string[];
-        accent: string;
-        glow: null;
-        ribbon: string[];
-        plate: string[];
-        labelText: string;
-    } | {
-        rim: string[];
-        face: string[];
-        accent: string;
-        glow: string;
-        ribbon: string[];
-        plate: string[];
-        labelText: string;
-    })[];
-    var LockedPalette: {
-        rim: string[];
-        face: string[];
-        accent: string;
-        glow: null;
-        ribbon: string[];
-        plate: string[];
-        labelText: string;
-    };
-}
-declare var achievementstab: {};
-declare class AchievementsTab extends PIXI.Container {
-    panelWidth: any;
-    panelHeight: any;
-    overlayBounds: PIXI.Rectangle;
-    category: string;
-    scroll: number;
-    entries: any[];
-    tiles: Map<any, any>;
-    fresh: Set<any>;
-    header: PIXI.Container<PIXI.ContainerChild>;
-    chips: PIXI.Container<PIXI.ContainerChild>;
-    grid: PIXI.Container<PIXI.ContainerChild>;
-    gridMask: PIXI.Graphics;
-    scrollTrack: PIXI.Graphics;
-    scrollThumb: PIXI.Graphics;
-    detail: PIXI.Container<PIXI.ContainerChild>;
-    message: any;
-    gridY: number;
-    gridHeight: number;
-    columns: number;
-    gridX: number;
-    eventMode: string;
-    hitArea: PIXI.Rectangle;
-    dragging: {
-        y: number;
-        scroll: number;
-    } | null;
-    account: any;
-    version: any;
-    summary: any;
-    catalog: any;
-    celebration: AchievementCelebration | null | undefined;
-    constructor(a: any, b: any, c?: any);
-    static text(a: any, b?: number, c?: number, d?: {}): any;
-    static date(a: any): any;
-    reset(a: any): void;
-    load(a: any, b?: boolean, c?: any): Promise<void>;
-    filtered(): any[];
-    renderHeader(): void;
-    contentHeight(): number;
-    maxScroll(): number;
-    thumbHeight(): number;
-    scrollTo(a: any): void;
-    clearTiles(): void;
-    layout(a?: string): void;
-    createTile(a: any): PIXI.Container<PIXI.ContainerChild>;
-    showDetail /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    hideDetail(): void;
-    celebrate(a: any): void;
-    update(a?: number): void;
-    endCelebration(): void;
-    hide(): void;
-}
-declare namespace AchievementsTab {
-    var reward: (a: any, b: any, c?: number) => PIXI.Container<PIXI.ContainerChild>;
-    var REWARD_COLOR: number;
-    var TILE_W: number;
-    var TILE_H: number;
-    var GAP: number;
-    var CATEGORIES: string[][];
-    var CATEGORY_NAMES: any;
-}
-declare class AchievementCelebration extends PIXI.Container {
-    onDone: any;
-    time: number;
-    eventMode: string;
-    hitArea: PIXI.Rectangle;
-    backdrop: PIXI.Graphics;
-    title: any;
-    items: any;
-    revealEnd: any;
-    hint: any;
-    closing: number | undefined;
-    constructor(a: any, b?: any, c?: any, d?: any);
-    update(a?: number): void;
-    finish(): void;
-    static elastic(a: any): number;
-}
 declare var profilestanding: {};
 declare class ProfileStanding extends PIXI.Container {
     eventMode: string;
@@ -2781,6 +3657,115 @@ declare namespace ProfileStanding {
         missing: string;
     };
 }
+declare var profileduels: {};
+declare class ProfileDuels extends PIXI.Container {
+    panelWidth: any;
+    panelHeight: any;
+    onOpenPlayer: any;
+    card: PIXI.Container<PIXI.ContainerChild>;
+    period: any;
+    winRate: any;
+    games: any;
+    record: PIXI.Graphics;
+    legend: PIXI.Container<PIXI.ContainerChild>;
+    streaks: any[];
+    rating: any;
+    ratingChange: any;
+    trend: PIXI.Graphics | SmoothGraphics;
+    trendNote: any;
+    list: ProfileScrollList;
+    constructor(a: any, b: any, c?: any);
+    static columns(a: any): {
+        result: number;
+        resultWidth: number;
+        name: number;
+        date: any;
+        rating: number;
+        change: number;
+    };
+    static entry /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        id: any;
+        result: number;
+        rated: boolean;
+        delta: number | null;
+        ratingBefore: string | null;
+        ratingAfter: number | null;
+        opponentId: string | null;
+        opponentName: any;
+        opponentRating: number | null;
+        date: any;
+    };
+    static summarize(a: any): {
+        wins: number;
+        losses: number;
+        draws: number;
+        streak: number;
+        streakResult: null;
+        bestWinStreak: number;
+        ratings: never[];
+    };
+    static parseDate(a: any): any;
+    static formatDate(a: any, b?: Date): any;
+    static formatDelta(a: any): string;
+    static streakText /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
+    setLoading(): void;
+    setError(a?: string): void;
+    setGames /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    showSummary /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    drawTrend /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    createRow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): PIXI.Container<PIXI.ContainerChild>;
+    hide(): void;
+}
+declare namespace ProfileDuels {
+    var CARD_WIDTH: number;
+    var PAD: number;
+    var HEADER: number;
+    var ROW_HEIGHT: number;
+    var PITCH: number;
+    var TREND_Y: number;
+    var HISTORY_LIMIT: number;
+    var RATED: Set<string>;
+    var OUTCOMES: {
+        win: string;
+        loss: string;
+        forfeit: string;
+        draw: string;
+    };
+    var RESULTS: {
+        win: {
+            label: string;
+            color: string;
+        };
+        loss: {
+            label: string;
+            color: string;
+        };
+        draw: {
+            label: string;
+            color: string;
+        };
+        forfeit: {
+            label: string;
+            color: string;
+        };
+        opponentLeft: {
+            label: string;
+            color: string;
+        };
+        cancelled: {
+            label: string;
+            color: string;
+        };
+        live: {
+            label: string;
+            color: string;
+        };
+        error: {
+            label: string;
+            color: string;
+        };
+    };
+}
 declare var species: {};
 declare const Species: {
     HUMAN: string;
@@ -2806,19 +3791,14 @@ declare class UserMenu extends Feature {
     oy: number;
     playerName: string;
     clanId: number;
-    weapons: any[];
     weaponData: any[];
-    history: any[];
-    historyData: any[];
-    twitchUrl: string;
-    youtubeUrl: string;
     allowHistoryLoad: boolean;
     display: number;
     background: PIXI.Graphics;
     headerLine: PIXI.Graphics;
     profilePanel: PIXI.Graphics;
     clanPanel: PIXI.Graphics;
-    socialPanel: PIXI.Graphics;
+    channels: ProfileChannels;
     w: number;
     h: number;
     closeButton: ImgButton;
@@ -2854,34 +3834,10 @@ declare class UserMenu extends Feature {
     clanText: PIXI.Text;
     generalContainer: PIXI.Container<PIXI.ContainerChild>;
     statGrid: ProfileStatGrid;
-    socialTitle: PIXI.Text;
-    youtubeButton: PIXI.Graphics;
-    youtubeLogo: PIXI.Sprite;
-    youtubeTitle: PIXI.Text;
-    twitchButton: PIXI.Graphics;
-    twitchLogo: PIXI.Sprite;
-    twitchTitle: PIXI.Text;
     weaponContainer: PIXI.Container<PIXI.ContainerChild>;
-    statsTableWidth: number;
-    weaponTableFrame: PIXI.Graphics;
-    weaponTitle: PIXI.Text;
-    weaponNameLabel: PIXI.Text;
-    weaponKillsLabel: PIXI.Text;
-    listContainer: PIXI.Container<PIXI.ContainerChild>;
-    weaponListContainer: PIXI.Container<PIXI.ContainerChild>;
-    weaponListMask: PIXI.Graphics;
-    scrollbar: WeaponListScrollbar;
+    weaponsPanel: ProfileWeapons;
     historyContainer: PIXI.Container<PIXI.ContainerChild>;
-    historyTableFrame: PIXI.Graphics;
-    historyTitle: PIXI.Text;
-    resultLabel: PIXI.Text;
-    opponentNameLabel: PIXI.Text;
-    pointsLabel: PIXI.Text;
-    dateLabel: PIXI.Text;
-    historyListContainer: PIXI.Container<PIXI.ContainerChild>;
-    matchHistoryListContainer: PIXI.Container<PIXI.ContainerChild>;
-    historyListMask: PIXI.Graphics;
-    historyScrollbar: WeaponListScrollbar;
+    duelsPanel: ProfileDuels;
     contactContainer: PIXI.Container<PIXI.ContainerChild>;
     friendInvitationText: PIXI.Text;
     friendInvitationButton: LoginActionButton;
@@ -2890,9 +3846,7 @@ declare class UserMenu extends Feature {
     constructor();
     load(a: any, b?: string, c?: any): Promise<void>;
     hide(): void;
-    maskWeaponList(a: any): void;
-    maskHistoryList(a: any): void;
-    createStatsTableFrame /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Graphics;
+    openOpponent(a: any): void;
     drawTab(a: any, b?: boolean): void;
     highlightTab /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     updateTabStates(): void;
@@ -2915,85 +3869,7 @@ declare namespace UserMenu {
     var HISTORY: number;
     var MEDALS: number;
     var ACHIEVEMENTS: number;
-}
-declare class WeaponItem extends PIXI.Container {
-    rowWidth: number;
-    id: string;
-    name: any;
-    kills: any;
-    background: PIXI.Graphics;
-    iconPlate: PIXI.Graphics;
-    icon: true | null;
-    nameLabel: PIXI.Text;
-    killsLabel: PIXI.Text;
-    constructor(a: any, b: any, c?: number);
-    drawBackground(a: any): void;
-}
-declare class WeaponListScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    bh: number;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    wheelListener: (c: any) => void;
-    constructor(a: any, b?: number);
-    enableWheel(): void;
-    disableWheel(): void;
-    scroll(a: any): void;
-    reset(): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-}
-declare namespace WeaponListScrollbar {
-    var SCROLL: string;
-    var ListHeight: number;
-    var ItemHeight: number;
-}
-declare class MatchItem extends PIXI.Container {
-    rowWidth: number;
-    id: any;
-    name: any;
-    result: any;
-    points: number;
-    date: any;
-    background: PIXI.Graphics;
-    resultStripe: PIXI.Graphics;
-    resultLabel: PIXI.Text;
-    nameLabel: PIXI.Text;
-    pointsLabel: PIXI.Text;
-    dateLabel: PIXI.Text;
-    constructor(a: any, b: any, c: any, d: number | undefined, e: any, f?: number);
-    drawBackground(a: any): void;
-}
-declare namespace MatchItem {
-    var HEIGHT: number;
-    var ResultTintMap: {
-        win: number;
-        init: number;
-        tbd: number;
-        error: number;
-        error2: number;
-        cancelled: number;
-        noshow: number;
-        noshow_self: number;
-        draw: number;
-        loss: number;
-    };
-    var ResultLabelMap: {
-        win: string;
-        init: string;
-        tbd: string;
-        error: string;
-        error2: string;
-        cancelled: string;
-        noshow: string;
-        noshow_self: string;
-        draw: string;
-        loss: string;
-    };
+    var PROFILE_LOADED: string;
 }
 declare var overviewtab: {};
 declare class OverviewTab extends Feature {
@@ -3005,10 +3881,9 @@ declare class OverviewTab extends Feature {
     tabWidth: number;
     tabHeight: number;
     display: number;
-    weapons: any[];
     weaponData: any[];
     background: PIXI.Graphics;
-    socialPanel: PIXI.Graphics;
+    channels: ProfileChannels;
     socialLinks: {};
     socialLoadVersion: number;
     generalStatsButton: PIXI.Graphics;
@@ -3034,25 +3909,16 @@ declare class OverviewTab extends Feature {
     greenGemIcon: PIXI.Sprite;
     greenGemText: PIXI.Text;
     weaponContainer: PIXI.Container<PIXI.ContainerChild>;
-    statsTableWidth: number;
-    weaponTableFrame: PIXI.Graphics;
-    weaponTitle: PIXI.Text;
-    weaponNameLabel: PIXI.Text;
-    weaponKillsLabel: PIXI.Text;
-    listContainer: PIXI.Container<PIXI.ContainerChild>;
-    weaponListContainer: PIXI.Container<PIXI.ContainerChild>;
-    weaponListMask: PIXI.Graphics;
-    scrollbar: WeaponListScrollbar;
+    weaponsPanel: ProfileWeapons;
     constructor(a: any, b?: any);
-    createSocialLink /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    static normalizeSocialUrl /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    createSocialLink(a: any): void;
+    openSocialEditor(a: any): void;
+    closeSocialEditor(a: any): void;
     updateSocialLink(a: any, b?: string, c?: boolean): void;
     pasteSocialLink(a: any): Promise<void>;
     submitSocial(a: any, b?: any): Promise<boolean>;
     load(): Promise<void>;
     hide(): void;
-    maskWeaponList(a: any): void;
-    createStatsTableFrame /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Graphics;
     drawTab(a: any, b?: boolean): void;
     highlightTab /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     updateTabStates(): void;
@@ -3063,44 +3929,6 @@ declare class OverviewTab extends Feature {
 declare namespace OverviewTab {
     var GENERAL: number;
     var WEAPONS: number;
-}
-declare var thumbnail: {};
-declare class Thumbnail extends PIXI.Sprite {
-    widthPx: any;
-    heightPx: any;
-    renderResolution: any;
-    displayAura: boolean;
-    customization: {};
-    weaponStats: any[];
-    thumbnailTexture: PIXI.RenderTexture;
-    secondaryWeapon: any;
-    primaryWeapon: any;
-    defaultPose: any;
-    facing: any;
-    weaponAngle: any;
-    settleFrames: number;
-    needsTextureRefresh: boolean;
-    interactive: boolean;
-    interactiveChildren: boolean;
-    eventMode: string;
-    hitArea: PIXI.Rectangle;
-    constructor(a: any, b: any, c?: boolean, d?: boolean, e?: {});
-    static getVisualizer /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
-    static update(a?: number): void;
-    randomizeWeapons(): void;
-    refreshTexture(a?: number, b?: number): void;
-    applyCustomization(a: any, b?: any[]): void;
-    setPose(a: any, b?: any): void;
-    destroy(a: any): void;
-
-    static visualizer: Visualizer;}
-declare namespace Thumbnail {
-    export var visualizerWidth: number;
-    export var visualizerHeight: number;
-    export var visualizerAura: boolean;
-    export var visualizerPose: string;
-    export var visualizerFacing: number;
-    export var instances: any[];
 }
 declare var clanphotopanel: {};
 declare class ClanPhotoPanel extends PIXI.Container {
@@ -3213,136 +4041,171 @@ declare var clantab: {};
 declare class ClanTab extends Feature {
     w: any;
     h: any;
-    memberRowWidth: number;
-    ox: number;
-    oy: number;
-    members: any[];
-    clanPhotoMembers: any[];
-    clanSettingsTitle: PIXI.Text;
-    creationContainer: PIXI.Container<PIXI.ContainerChild>;
-    clanCreationBackground: PIXI.Graphics;
-    clanCreationInfoPanel: PIXI.Graphics;
-    clanCreationFormPanel: PIXI.Graphics;
-    clanCreationMenuTitle: PIXI.Text;
-    clanCreationTitle: PIXI.Text;
-    clanNameField: InputField;
-    createClanButton: ProfileActionButton;
-    goldIcon: PIXI.Sprite;
-    goldInfo: PIXI.Text;
-    createClanErrorMessage: PIXI.Text;
-    displayContainer: PIXI.Container<PIXI.ContainerChild>;
-    clanOverviewBackground: PIXI.Graphics;
-    clanHeaderPanel: PIXI.Graphics;
-    clanInfoPanel: PIXI.Graphics;
-    memberPanel: PIXI.Graphics;
-    bannerFrame: PIXI.Graphics;
-    uploadText: PIXI.Text;
-    nameText: PIXI.Text;
-    memberText: PIXI.Text;
-    roleLabelText: PIXI.Text;
-    hintText: PIXI.Text;
-    roleText: PIXI.Text;
-    createdText: PIXI.Text;
-    membersTitle: PIXI.Text;
-    membersHint: PIXI.Text;
-    listContainer: PIXI.Container<PIXI.ContainerChild>;
-    memberListContainer: PIXI.Container<PIXI.ContainerChild>;
-    scrollbar: MemberListScrollbar;
-    memberDropdown: MemberDropdown;
-    leaveClanButton: ProfileActionButton;
-    clanPhotoButton: ProfileActionButton;
+    loadRequest: number;
+    clan: any;
+    role: string;
     leaderTransfer: any;
-    leaderTransferContainer: PIXI.Container<PIXI.ContainerChild>;
-    leaderTransferText: PIXI.Text;
-    leaderTransferAcceptButton: ProfileActionButton;
-    leaderTransferDeclineButton: ProfileActionButton;
-    leaderTransferCancelButton: ProfileActionButton;
-    leaderTransferErrorText: PIXI.Text;
+    clanPhotoMembers: any[];
+    creationContainer: PIXI.Container<PIXI.ContainerChild>;
+    displayContainer: PIXI.Container<PIXI.ContainerChild>;
     clanPhotoPanel: ClanPhotoPanel;
-    leaveClanContainer: PIXI.Container<PIXI.ContainerChild>;
-    leaveClanBackground: PIXI.Graphics;
-    leaveClanVerificationText: PIXI.Text;
-    leaveClanAcceptButton: ProfileActionButton;
-    leaveClanDeclineButton: ProfileActionButton;
-    leaveClanErrorText: PIXI.BitmapText;
+    previewCrest: ClanCrest | undefined;
+    previewName: any;
+    previewMeta: any;
+    previewNameWidth: number | undefined;
+    clanNameCounter: any;
+    clanNameField: InputField | undefined;
+    createClanButton: LobbyActionButton | undefined;
+    goldIcon: PIXI.Sprite | undefined;
+    goldInfo: any;
+    createClanErrorMessage: any;
+    crest: ClanCrest | undefined;
+    nameText: any;
+    createdText: any;
+    nameRight: number | undefined;
+    heroStats: {} | undefined;
+    roleIconPlate: PIXI.Graphics | undefined;
+    roleIcon: PIXI.Graphics | SmoothGraphics | null | undefined;
+    roleText: any;
+    permissions: PIXI.Container<PIXI.ContainerChild> | undefined;
+    roleDivider: PIXI.Graphics | undefined;
+    inviteHeading: any;
+    inviteText: any;
+    leaderTransferContainer: PIXI.Container<PIXI.ContainerChild> | undefined;
+    leaderTransferBackground: PIXI.Graphics | undefined;
+    leaderTransferHeading: any;
+    leaderTransferText: any;
+    leaderTransferAcceptButton: LobbyActionButton | undefined;
+    leaderTransferDeclineButton: LobbyActionButton | undefined;
+    leaderTransferCancelButton: LobbyActionButton | undefined;
+    leaderTransferErrorText: any;
+    leaveClanButton: LobbyActionButton | undefined;
+    memberPanel: PIXI.Graphics | undefined;
+    membersTitle: any;
+    memberText: any;
+    membersHint: any;
+    clanPhotoButton: LobbyActionButton | undefined;
+    memberList: ClanMemberList | undefined;
+    leaveClanContainer: PIXI.Container<PIXI.ContainerChild> | undefined;
+    leaveClanTitle: any;
+    leaveClanVerificationText: any;
+    leaveClanErrorText: any;
+    leaveClanDeclineButton: LobbyActionButton | undefined;
+    leaveClanAcceptButton: LobbyActionButton | undefined;
+    dropdownShade: PIXI.Graphics | undefined;
+    memberDropdown: MemberDropdown | undefined;
+    permissionsBottom: any;
     constructor(a: any, b?: any);
+    createCreationSection(): void;
+    addGuideItem /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): number;
+    updateCreationPreview(): void;
+    createOverviewSection(): void;
+    createLeaveDialog(): void;
+    createMemberDropdown(): void;
     resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     resizeClanPhotoPanel /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     load(): Promise<void>;
     displayCreate(): void;
     displayOverview(a: any): Promise<void>;
+    displayStats /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    setHeroStat(a: any, b: any, c?: any, d?: number): void;
+    displayRole(a: any): void;
+    layoutRoleSections(): void;
+    setTransferError(a: any): void;
+    memberActions(a: any): {} | null;
     showDropdown /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    hideDropdown(): void;
     validateClanCreationForm(): {
         valid: boolean;
         error: string;
     };
     onCreateClanButtonReleased(): Promise<void>;
-    onLeaveClanButtonReleased(): Promise<void>;
+    onLeaveClanButtonReleased(): void;
+    closeLeaveDialog(): void;
     onClanPhotoButtonReleased(): void;
     onLeaveClanAcceptButtonReleased(): Promise<void>;
-    onleaveClanCancelButtonReleased(): Promise<void>;
-    maskMemberList(a: any): void;
-    promoteMember(a: any): Promise<void>;
-    demoteMember(a: any): Promise<void>;
+    onleaveClanCancelButtonReleased(): void;
     displayLeaderTransfer(): void;
     refreshOverview(): Promise<void>;
+    runMemberAction(a: any): Promise<any>;
+    showMemberError(a: any): void;
+    promoteMember(a: any): Promise<any>;
+    demoteMember(a: any): Promise<any>;
+    removeMember(a: any): Promise<any>;
     requestLeaderTransfer(a: any): Promise<void>;
     onLeaderTransferAcceptButtonReleased(): Promise<void>;
     onLeaderTransferDeclineButtonReleased(): Promise<void>;
     onLeaderTransferCancelButtonReleased(): Promise<void>;
-    removeMember(a: any): Promise<void>;
 }
 declare namespace ClanTab {
     var SHOW_DROPDOWN: string;
     var ACCESS_PROFILE: string;
     var CLAN_PHOTO_SHOW: string;
     var CLAN_PHOTO_HIDE: string;
-    var drawScrollbar: (a: any, b?: any, c?: any) => void;
-    var drawMemberRowBackground: (a: any, b: any, c?: boolean, d?: number) => void;
-}
-declare class MemberListScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    bh: number;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    constructor(a: any, b?: number);
-    scroll(a: any): void;
-    reset(): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-}
-declare namespace MemberListScrollbar {
-    var SCROLL: string;
-    var ListHeight: number;
-    var ItemHeight: number;
-}
-declare class MemberItem extends PIXI.Container {
-    index: any;
-    id: any;
-    name: any;
-    role: any;
-    options: any;
-    rowWidth: number;
-    background: PIXI.Graphics;
-    nameLabel: PIXI.Text;
-    roleLabel: PIXI.Text | undefined;
-    constructor(a: any, b: any, c: any, d: any, e: any, f?: number);
-}
-declare namespace MemberItem {
-    var RowWidth: number;
-    var RowHeight: number;
+    var LAYOUT: {
+        bottom: number;
+        form: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        guide: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        hero: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        role: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        members: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+    };
+    var CREST_SIZE: number;
+    var PREVIEW_CREST_SIZE: number;
+    var NAME_FIELD_WIDTH: number;
+    var STAT_WIDTH: number;
+    var PHOTO_BUTTON_WIDTH: number;
+    var DIALOG_WIDTH: number;
+    var DIALOG_HEIGHT: number;
+    var STATS: {
+        level: string;
+        skill: string;
+        levelRank: string;
+        skillRank: string;
+    };
+    var PERMISSIONS: {
+        leader: string[];
+        captain: string[];
+        member: string[];
+    };
+    var GUIDE: string[][];
 }
 declare class MemberDropdown extends PIXI.Container {
+    eventMode: string;
+    dropdownWidth: number;
+    dropdownHeight: number;
     background: PIXI.Graphics;
-    itemContainer: PIXI.Graphics;
+    itemContainer: PIXI.Container<PIXI.ContainerChild>;
     constructor();
     display /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
 }
 declare namespace MemberDropdown {
+    var WIDTH: number;
     var ACTION_PROMOTE: string;
     var ACTION_DEMOTE: string;
     var ACTION_TRANSFER_LEADER: string;
@@ -3350,15 +4213,38 @@ declare namespace MemberDropdown {
 }
 declare class MemberDropdownActionRow extends PIXI.Container {
     text: any;
-    tintValue: any;
-    actionText: PIXI.Text;
+    tintValue: number;
     confirmation: boolean;
     confirming: boolean;
-    interactive: boolean;
+    eventMode: string;
+    cursor: string;
     hitArea: PIXI.Rectangle;
-    constructor(a: any, b: any, c: any, d?: boolean);
+    highlight: PIXI.Graphics;
+    icon: PIXI.Graphics | SmoothGraphics;
+    actionText: any;
+    constructor(a: any, b: any, c?: any, d?: boolean);
 }
 declare namespace MemberDropdownActionRow {
+    var HEIGHT: number;
+    var STYLES: {
+        [MemberDropdown.ACTION_PROMOTE]: {
+            icon: string;
+            rotation: number;
+            color: number;
+        };
+        [MemberDropdown.ACTION_DEMOTE]: {
+            icon: string;
+            color: number;
+        };
+        [MemberDropdown.ACTION_TRANSFER_LEADER]: {
+            icon: string;
+            color: number;
+        };
+        [MemberDropdown.ACTION_REMOVE]: {
+            icon: string;
+            color: number;
+        };
+    };
     var CONFIRM: string;
     var SELECT: string;
 }
@@ -3440,28 +4326,6 @@ declare namespace ProfileMenu {
     var TAB_SETTINGS: string;
     var TAB_MEDALS: string;
     var TAB_ACHIEVEMENTS: string;
-}
-declare var imgbutton: {};
-declare class ImgButton extends PIXI.Container {
-    type: string;
-    enabled: boolean;
-    interactive: boolean;
-    cursor: string;
-    hitArea: PIXI.Rectangle;
-    background: PIXI.Graphics;
-    icon: PIXI.Graphics;
-    constructor(a?: string, b?: boolean);
-    draw(a?: boolean): void;
-    mobileSetup(): void;
-    onMouseOver(): void;
-    onMouseDown(): void;
-    onMouseOut(): void;
-    setEnabled(a: any): void;
-}
-declare namespace ImgButton {
-    var TYPE_CLOSE: string;
-    var TYPE_MINIMIZE: string;
-    var CLICK: string;
 }
 declare var achievementnotice: {};
 declare class AchievementNotice extends PIXI.Container {
@@ -4021,22 +4885,6 @@ declare class SapphirePanel extends PIXI.Container {
     poll(a: any, b: any, c?: string): Promise<void>;
     close(): void;
     destroy(a: any): void;
-}
-declare var lobbyactionbutton: {};
-declare class LobbyActionButton extends ProfileActionButton {
-    variant: any;
-    slant: any;
-    radius: any;
-    cursor: string;
-    background: any;
-    menuIcon: PIXI.Graphics | SmoothGraphics | undefined;
-    constructor(a: any, b: any, c: any, d: any, e: any, f: any, g?: {});
-    setSize(a: any): void;
-    layoutContent(): void;
-    draw(): void;
-}
-declare namespace LobbyActionButton {
-    var TEKO_GLYPH_DROP: number;
 }
 declare var customizationmenu: {};
 declare class CustomizationMenu extends Feature {
@@ -4963,400 +5811,6 @@ declare namespace ChatWindow {
     var Conversation: (a: any) => any;
     var PutMessage: (a: any, b?: any) => void;
     var SetHistory: (a: any, b?: any) => void;
-}
-declare var menuhighlights: {};
-declare class MenuHighlights extends PIXI.Container {
-    columnWidths: any;
-    ownAt: number;
-    publicAt: number;
-    ownAccount: any;
-    publicKey: any;
-    loadingOwn: boolean;
-    loadingPublic: boolean;
-    badges: any[];
-    avatars: any[];
-    columns: PIXI.Container<PIXI.ContainerChild>[];
-    recentLink: string | null;
-    recentTimes: any[] | undefined;
-    constructor(a: any);
-    addHeader(a: any, b: any, c: any, d?: string, e?: any): string | null;
-    clearColumn(a: any): void;
-    showMessage /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    refresh(a?: boolean): void;
-    loadPublic(): Promise<void>;
-    loadOwn(): Promise<void>;
-    showTopPlayers(a: any): void;
-    showRecent(a: any): void;
-    updateRecentTimes(): void;
-    showNext(a: any): void;
-    createRow(a: any, b: any, c: any, d?: number): PIXI.Container<PIXI.ContainerChild>;
-    addRowDivider /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    addRowText(a: any, b: any, c: any, d: any, e: any, f?: number): void;
-    createAvatar /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): PIXI.Container<PIXI.ContainerChild>;
-    static renderHead /** @param {any} a @param {any} [b] */(a: any, b?: any): {
-        thumbnail: Thumbnail;
-        frame: PIXI.Rectangle;
-    };
-    releaseAvatars(): void;
-    releaseBadges(a: any): void;
-    step(a: any): void;
-    static text(a: any, b: any, c: any, d?: {}): any;
-    static makeLink /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    static fit(a: any, b: any, c: any, d?: boolean): any;
-    static measureStyle /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    static ago(a: any): string;
-}
-declare namespace MenuHighlights {
-    var ROWS_Y: number;
-    var ROW_HEIGHT: number;
-    var AVATAR_SIZE: number;
-    var BODY_FONT: string[];
-    var RANK_COLORS: number[];
-    var PUBLIC_INTERVAL: number;
-    var OWN_INTERVAL: number;
-    var RETRY_INTERVAL: number;
-    var AVATAR_RENDER: number;
-    var AVATAR_CROP: number;
-    var AVATAR_RESOLUTION: number;
-    var AVATAR_HEAD_OFFSET: number;
-    var measureStyles: {};
-}
-declare var rankingmenu: {};
-declare class RankingMenu extends Feature {
-    lastRefresh: number;
-    panelWidth: number;
-    panelHeight: number;
-    background: PIXI.Graphics;
-    tablePanel: PIXI.Graphics;
-    headerLine: PIXI.Graphics;
-    ox: number;
-    oy: number;
-    display: string;
-    avatarGeneration: number;
-    avatarData: Map<any, any>;
-    avatarPending: Set<any>;
-    avatarQueued: Set<any>;
-    avatarTextures: Map<any, any>;
-    renderQueue: any[];
-    renderFrame: number;
-    titleText: PIXI.Text;
-    closeButton: ImgButton;
-    globalRankingContainer: PIXI.Container<PIXI.ContainerChild>;
-    skillRankingContainer: PIXI.Container<PIXI.ContainerChild>;
-    weaponStatsContainer: PIXI.Container<PIXI.ContainerChild>;
-    weaponTypeContainer: PIXI.Container<PIXI.ContainerChild>;
-    nameText: PIXI.Text;
-    levelText: PIXI.Text;
-    experienceText: PIXI.Text;
-    socialGlText: PIXI.Text;
-    globalRankingTableContainerMask: PIXI.Graphics;
-    globalRankingTableContainer: PIXI.Container<PIXI.ContainerChild>;
-    globalRanking: GlobalRankingScrollbar;
-    nameSkillText: PIXI.Text;
-    skillTitleText: PIXI.Text;
-    skillText: PIXI.Text;
-    socialText: PIXI.Text;
-    skillRankingTableContainerMask: PIXI.Graphics;
-    skillRankingTableContainer: PIXI.Container<PIXI.ContainerChild>;
-    skillRanking: SkillRankingScrollbar;
-    weaponTypeText: any;
-    weaponShareText: any;
-    weaponKillsText: any;
-    weaponStatsEmptyText: any;
-    weaponKills: Map<any, any>;
-    weaponStatsTableContainerMask: PIXI.Graphics;
-    weaponStatsTableContainer: PIXI.Container<PIXI.ContainerChild>;
-    weaponStats: WeaponStatsScrollbar;
-    weaponTypeIcon: any;
-    weaponUsersRequest: number;
-    weaponTypeCard: PIXI.Graphics;
-    weaponTypeBackButton: LobbyActionButton;
-    weaponTypeLabel: PIXI.Text;
-    weaponTypeSubtitle: PIXI.Text;
-    weaponTypeTotalLabel: PIXI.Text;
-    weaponTypeTotal: PIXI.Text;
-    weaponTypeNameText: any;
-    weaponTypeShareText: any;
-    weaponTypeKillsText: any;
-    weaponTypeEmptyText: any;
-    weaponTypeTableContainerMask: PIXI.Graphics;
-    weaponTypeTableContainer: PIXI.Container<PIXI.ContainerChild>;
-    weaponType: WeaponTypeStatsScrollbar;
-    achievers: {
-        container: PIXI.Container<PIXI.ContainerChild>;
-        table: PIXI.Container<PIXI.ContainerChild>;
-    };
-    zombieSurvivors: {
-        container: PIXI.Container<PIXI.ContainerChild>;
-        table: PIXI.Container<PIXI.ContainerChild>;
-    };
-    dailyTop: {
-        container: PIXI.Container<PIXI.ContainerChild>;
-        table: PIXI.Container<PIXI.ContainerChild>;
-    };
-    constructor();
-    resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    onCloseButtonReleased(): void;
-    createTab /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any[];
-    addHeader /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): null;
-    addEmptyText /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
-    drawWeaponTypeCard(): void;
-    createTableView /** @param {any} a @param {any} [b] */(a: any, b?: any): {
-        container: PIXI.Container<PIXI.ContainerChild>;
-        table: PIXI.Container<PIXI.ContainerChild>;
-    };
-    fillTableView(a: any, b: any, c: any, d?: number): void;
-    views(): any[][];
-    showView(a: any): void;
-    show(): Promise<void>;
-    fillWeaponStats(a: any): void;
-    hide(): void;
-    displayDailyTop(): void;
-    displayGlobalRanking(): void;
-    displaySkillRanking(): void;
-    displayWeaponStats(): void;
-    displayAchievers(): void;
-    displayZombieSurvivors(): void;
-    updateTabStates(): void;
-    displayWeaponUsers(a: any): Promise<void>;
-    layoutWeaponTypeHeader(a: any): void;
-    fillDailyTop(a: any): void;
-    avatarTable(): (number | PIXI.Container<PIXI.ContainerChild>)[] | null;
-    updateAvatars(): void;
-    loadAvatars(a: any): Promise<void>;
-    queueRender(a: any): void;
-    resetAvatars(): void;
-}
-declare namespace RankingMenu {
-    var DAILY_TOP: string;
-    var GLOBAL_RANKING: string;
-    var SKILL_RANKING: string;
-    var WEAPON_STATS: string;
-    var WEAPON_USERS: string;
-    var ACHIEVERS: string;
-    var ZOMBIE_SURVIVORS: string;
-    var TAB_WIDTH: number;
-    var TAB_GAP: number;
-    var DAILY_ROW_HEIGHT: number;
-    var DAILY_ROW_SPACING: number;
-    var DAILY_THUMBNAIL_SIZE: number;
-    var DAILY_THUMBNAIL_RESOLUTION: number;
-    var AVATAR_SIZE: number;
-    var AVATAR_RESOLUTION: number;
-    var AVATAR_BATCH: number;
-    var ROW_EXTENT: number;
-    var RENDER_BUDGET_MS: number;
-    var WEAPON_ROW_HEIGHT: number;
-    var WEAPON_ROW_SPACING: number;
-    var WEAPON_USER_ROW_SPACING: number;
-    var WEAPON_USERS_TOP: number;
-    var WEAPON_CARD: {
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-        backWidth: number;
-        plate: {
-            x: number;
-            width: number;
-            height: number;
-        };
-    };
-    var Columns: {
-        name: number;
-        level: number;
-        experience: number;
-        title: number;
-        skill: number;
-        youtube: number;
-        twitch: number;
-        kills: number;
-        weaponIcon: number;
-        weaponName: number;
-        weaponShare: number;
-        weaponShareWidth: number;
-        weaponChevron: number;
-        weaponUserShare: number;
-        weaponUserShareWidth: number;
-        tiers: number[];
-        unlocked: number;
-        score: number;
-        survived: number;
-        zombieKills: number;
-        dailyThumbnail: number;
-        dailyName: number;
-        dailyLevel: number;
-        dailyExperience: number;
-    };
-    var clearTable: (a: any) => void;
-    var weaponTitle: (a: any) => any;
-    var createWeaponIcon: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
-    var formatShare: (a: any) => string;
-    var addShareBar: (a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any) => {
-        bar: PIXI.Graphics;
-        label: any;
-    };
-    var addAvatar: (a: any, b?: any, c?: any, d?: any) => any;
-    var bakeAvatar: (a: any) => number;
-    var createPlaceBadge: (a: any, b?: any) => any;
-    var addCell: (a: any, b: any, c: any, d?: number) => any;
-    var paintRowBackground: (a: any, b: any, c: any, d: any, e?: boolean) => void;
-    var drawRowBackground: (a: any, b?: any, c?: any, d?: any) => void;
-    var drawScrollbar: (a: any, b?: any, c?: any) => void;
-}
-declare class DailyTopTableRow extends PIXI.Container {
-    interactive: boolean;
-    background: PIXI.Graphics;
-    frame: PIXI.Graphics;
-    constructor(a: any, b?: any);
-    addThumbnail(a: any): void;
-}
-declare class AchieverTableRow extends PIXI.Container {
-    interactive: boolean;
-    background: PIXI.Graphics;
-    constructor(a: any, b?: any);
-}
-declare class ZombieSurvivorTableRow extends PIXI.Container {
-    interactive: boolean;
-    background: PIXI.Graphics;
-    constructor(a: any, b?: any);
-}
-declare class GlobalRankingTableRow extends PIXI.Container {
-    index: any;
-    interactive: boolean;
-    background: PIXI.Graphics;
-    icon: PIXI.Sprite;
-    rankText: PIXI.Text;
-    nameText: PIXI.Text;
-    levelText: PIXI.Text;
-    experienceText: PIXI.Text;
-    ytIcon: PIXI.Sprite;
-    twIcon: PIXI.Sprite;
-    constructor(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any);
-}
-declare class GlobalRankingScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    wheelListener: (c: any) => void;
-    constructor(a: any, b?: number);
-    enableWheel(): void;
-    disableWheel(): void;
-    scroll(a: any): void;
-    reset(): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-}
-declare namespace GlobalRankingScrollbar {
-    var SCROLL: string;
-}
-declare class SkillRankingTableRow extends PIXI.Container {
-    index: any;
-    interactive: boolean;
-    background: PIXI.Graphics;
-    ratingIcon: PIXI.Sprite;
-    rankText: PIXI.Text;
-    nameText: PIXI.Text;
-    titleText: PIXI.Text;
-    skillText: PIXI.Text;
-    ytIcon: PIXI.Sprite;
-    twIcon: PIXI.Sprite;
-    constructor(a: any, b: any, c: any, d: any, e: any, f?: string, g?: string, h?: number);
-}
-declare class SkillRankingScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    wheelListener: (c: any) => void;
-    constructor(a: any, b?: number);
-    enableWheel(): void;
-    disableWheel(): void;
-    scroll(a: any): void;
-    reset(): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-}
-declare namespace SkillRankingScrollbar {
-    var SCROLL: string;
-}
-declare class WeaponStatsTableRow extends PIXI.Container {
-    id: string;
-    index: any;
-    interactive: boolean;
-    cursor: string;
-    background: PIXI.Graphics;
-    rankText: any;
-    icon: any;
-    nameText: any;
-    share: {
-        bar: PIXI.Graphics;
-        label: any;
-    };
-    killsText: any;
-    chevron: PIXI.Graphics | SmoothGraphics;
-    constructor(a: any, b: any, c: any, d?: number, e?: number);
-}
-declare class WeaponStatsScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    wheelListener: (c: any) => void;
-    constructor(a: any, b?: number);
-    enableWheel(): void;
-    disableWheel(): void;
-    scroll(a: any): void;
-    reset(): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-}
-declare namespace WeaponStatsScrollbar {
-    var SCROLL: string;
-}
-declare class WeaponTypeStatsTableRow extends PIXI.Container {
-    index: any;
-    interactive: boolean;
-    cursor: string;
-    background: PIXI.Graphics;
-    indexText: any;
-    nameText: any;
-    share: {
-        bar: PIXI.Graphics;
-        label: any;
-    } | undefined;
-    killsText: any;
-    constructor(a: any, b: any, c: any, d: any, e: any, f?: number, g?: number);
-}
-declare class WeaponTypeStatsScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    wheelListener: (c: any) => void;
-    constructor(a: any, b?: number);
-    enableWheel(): void;
-    disableWheel(): void;
-    scroll(a: any): void;
-    reset(): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-}
-declare namespace WeaponTypeStatsScrollbar {
-    var SCROLL: string;
 }
 declare var newsmenu: {};
 declare class NewsMenu extends Feature {
@@ -6338,104 +6792,278 @@ declare namespace ClanChatMenu {
 }
 declare var clanmenu: {};
 declare class ClanMenu extends Feature {
-    searchTimeout: any;
-    members: any[];
+    clanRequest: number;
     clanPhotoMembers: any[];
     panelWidth: number;
     panelHeight: number;
-    memberPanelX: number;
-    memberPanelY: number;
-    memberPanelWidth: number;
-    memberPanelHeight: number;
-    statsPanelX: number;
-    statsPanelY: number;
-    statsPanelWidth: number;
-    statsPanelHeight: number;
-    memberListY: number;
-    memberListHeight: number;
     background: PIXI.Graphics;
-    memberPanel: PIXI.Graphics;
-    statsPanel: PIXI.Graphics;
-    headerLine: PIXI.Graphics;
-    ox: number;
-    oy: number;
-    searchValue: string;
     titleText: PIXI.Text;
+    headerLine: PIXI.Graphics;
     closeButton: ImgButton;
-    uploadText: PIXI.Text;
-    nameText: PIXI.Text;
-    memberText: PIXI.Text;
-    statsText: PIXI.Text;
-    levelIcon: PIXI.Sprite;
-    levelLabel: PIXI.Text;
-    levelText: PIXI.Text;
-    levelRankLabel: PIXI.Text;
-    levelRankText: PIXI.Text;
-    skillRankLabel: PIXI.Text;
-    skillRankText: PIXI.Text;
-    killsLabel: PIXI.Text;
-    killsText: PIXI.Text;
-    deathsLabel: PIXI.Text;
-    deathsText: PIXI.Text;
-    ctfLabel: PIXI.Text;
-    ctfText: PIXI.Text;
-    clanPhotoButton: ProfileActionButton;
-    createdText: PIXI.Text;
-    listContainer: PIXI.Container<PIXI.ContainerChild>;
-    memberListContainer: PIXI.Container<PIXI.ContainerChild>;
-    scrollbar: ClanMemberListScrollbar;
+    crest: ClanCrest;
+    nameText: any;
+    metaText: any;
+    skillRankText: {
+        panel: number;
+        panelAlt: number;
+        hudPanel: number;
+        surface: number;
+        surfaceAlt: number;
+        blue: number;
+        rowEven: number;
+        rowOdd: number;
+        rowHoverEven: number;
+        rowHoverOdd: number;
+        border: number;
+        accent: number;
+        brandRed: number;
+        text: number;
+        muted: number;
+        textMuted: number;
+        textSubtle: number;
+        accentStrong: number;
+        accentSoft: number;
+        panelDeep: number;
+        panelStroke: number;
+        hudCard: number;
+        success: number;
+        danger: number;
+        warning: number;
+    };
+    levelRankText: {
+        panel: number;
+        panelAlt: number;
+        hudPanel: number;
+        surface: number;
+        surfaceAlt: number;
+        blue: number;
+        rowEven: number;
+        rowOdd: number;
+        rowHoverEven: number;
+        rowHoverOdd: number;
+        border: number;
+        accent: number;
+        brandRed: number;
+        text: number;
+        muted: number;
+        textMuted: number;
+        textSubtle: number;
+        accentStrong: number;
+        accentSoft: number;
+        panelDeep: number;
+        panelStroke: number;
+        hudCard: number;
+        success: number;
+        danger: number;
+        warning: number;
+    };
+    nameRight: number;
+    levelCard: {
+        iconX: any;
+        iconY: any;
+        icon: null;
+        value: any;
+        detail: null;
+        note: {
+            panel: number;
+            panelAlt: number;
+            hudPanel: number;
+            surface: number;
+            surfaceAlt: number;
+            blue: number;
+            rowEven: number;
+            rowOdd: number;
+            rowHoverEven: number;
+            rowHoverOdd: number;
+            border: number;
+            accent: number;
+            brandRed: number;
+            text: number;
+            muted: number;
+            textMuted: number;
+            textSubtle: number;
+            accentStrong: number;
+            accentSoft: number;
+            panelDeep: number;
+            panelStroke: number;
+            hudCard: number;
+            success: number;
+            danger: number;
+            warning: number;
+        };
+    };
+    skillCard: {
+        iconX: any;
+        iconY: any;
+        icon: null;
+        value: any;
+        detail: null;
+        note: {
+            panel: number;
+            panelAlt: number;
+            hudPanel: number;
+            surface: number;
+            surfaceAlt: number;
+            blue: number;
+            rowEven: number;
+            rowOdd: number;
+            rowHoverEven: number;
+            rowHoverOdd: number;
+            border: number;
+            accent: number;
+            brandRed: number;
+            text: number;
+            muted: number;
+            textMuted: number;
+            textSubtle: number;
+            accentStrong: number;
+            accentSoft: number;
+            panelDeep: number;
+            panelStroke: number;
+            hudCard: number;
+            success: number;
+            danger: number;
+            warning: number;
+        };
+    };
+    tiles: {};
+    membersTitle: any;
+    memberCountText: any;
+    clanPhotoButton: LobbyActionButton;
+    memberList: ClanMemberList;
     clanPhotoPanel: ClanPhotoPanel;
+    clanName: string | undefined;
+    metaParts: any[] | string[] | undefined;
     constructor();
+    createHeroRank /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        panel: number;
+        panelAlt: number;
+        hudPanel: number;
+        surface: number;
+        surfaceAlt: number;
+        blue: number;
+        rowEven: number;
+        rowOdd: number;
+        rowHoverEven: number;
+        rowHoverOdd: number;
+        border: number;
+        accent: number;
+        brandRed: number;
+        text: number;
+        muted: number;
+        textMuted: number;
+        textSubtle: number;
+        accentStrong: number;
+        accentSoft: number;
+        panelDeep: number;
+        panelStroke: number;
+        hudCard: number;
+        success: number;
+        danger: number;
+        warning: number;
+    };
+    createAverageCard /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
+        iconX: any;
+        iconY: any;
+        icon: null;
+        value: any;
+        detail: null;
+        note: {
+            panel: number;
+            panelAlt: number;
+            hudPanel: number;
+            surface: number;
+            surfaceAlt: number;
+            blue: number;
+            rowEven: number;
+            rowOdd: number;
+            rowHoverEven: number;
+            rowHoverOdd: number;
+            border: number;
+            accent: number;
+            brandRed: number;
+            text: number;
+            muted: number;
+            textMuted: number;
+            textSubtle: number;
+            accentStrong: number;
+            accentSoft: number;
+            panelDeep: number;
+            panelStroke: number;
+            hudCard: number;
+            success: number;
+            danger: number;
+            warning: number;
+        };
+    };
+    setAverage /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    createTile /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): {
+        panel: number;
+        panelAlt: number;
+        hudPanel: number;
+        surface: number;
+        surfaceAlt: number;
+        blue: number;
+        rowEven: number;
+        rowOdd: number;
+        rowHoverEven: number;
+        rowHoverOdd: number;
+        border: number;
+        accent: number;
+        brandRed: number;
+        text: number;
+        muted: number;
+        textMuted: number;
+        textSubtle: number;
+        accentStrong: number;
+        accentSoft: number;
+        panelDeep: number;
+        panelStroke: number;
+        hudCard: number;
+        success: number;
+        danger: number;
+        warning: number;
+    };
     resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     resizeClanPhotoPanel /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     raisePhotoPanelLayer(): void;
     restorePhotoPanelLayer(): void;
     show(a: any): void;
     hide(): void;
+    setLoading(): void;
     loadClan(a: any): Promise<void>;
+    displayClan /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    displayMembers /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    updateMeta(): void;
     onClanPhotoButtonReleased(): void;
-    maskMemberList(a: any): void;
+    static formatRatio /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
 }
 declare namespace ClanMenu {
-    var ACCESS_PROFILE: string;
-    var drawScrollbar: (a: any, b?: any, c?: any) => void;
-    var drawMemberRowBackground: (a: any, b: any, c?: boolean) => void;
-}
-declare class ClanMemberListScrollbar extends PIXI.Container {
-    scrolling: boolean;
-    start: number;
-    h: any;
-    bh: number;
-    oy: number;
-    scrollBar: PIXI.Graphics;
-    scrollButton: PIXI.Graphics;
-    scrollPointerId: number | null;
-    wheelListener: (c: any) => void;
-    constructor(a: any, b?: number);
-    enableWheel(): void;
-    disableWheel(): void;
-    scroll(a: any): void;
-    reset(): void;
-    onMouseOver(): void;
-    onMouseOut(): void;
-}
-declare namespace ClanMemberListScrollbar {
-    var SCROLL: string;
-    var ItemHeight: number;
-}
-declare class ClanMemberMenuItem extends PIXI.Container {
-    index: any;
-    id: any;
-    name: any;
-    role: any;
-    options: any;
-    background: PIXI.Graphics;
-    nameLabel: PIXI.Text;
-    roleLabel: PIXI.BitmapText | undefined;
-    constructor(a: any, b?: any, c?: any, d?: any, e?: any);
-}
-declare namespace ClanMemberMenuItem {
-    var RowHeight: number;
+    var LAYOUT: {
+        hero: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        stats: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+        members: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+    };
+    var CREST_SIZE: number;
+    var RANK_WIDTH: number;
+    var AVERAGE_HEIGHT: number;
+    var PHOTO_BUTTON_WIDTH: number;
+    var TILES: string[][];
 }
 declare var loadingmenu: {};
 declare class LoadingMenu extends Feature {
@@ -7643,7 +8271,6 @@ declare class Layer extends PIXI.Container {
     onRecoverCancel(): void;
     onRecoverSubmit(a: any): Promise<void>;
     onProfileShow(): void;
-    onGuestProfileAccess(): void;
     onGuestCustomizationAccess(): void;
     onGuestProfileHide(): void;
     onSettingsAccess(): void;
@@ -7804,7 +8431,6 @@ declare namespace Layer {
         SERVER_DETAIL_CANCEL: string;
         MENU_ACCESS: string;
         MENU_PANEL_ACCESS: string;
-        GUEST_PROFILE_ACCESS: string;
         GUEST_PROFILE_HIDE: string;
         SETTINGS_ACCESS: string;
         SETTINGS_HIDE: string;
@@ -12889,8 +13515,12 @@ declare class PhysicsWorker {
     activeDamageRayCallback: any;
     remotePresentationSweep: {
         sweep: null;
+    } | {
+        sweep: null;
     } | undefined;
     networkProjectionManifold: any;
+    localInteractionQueue: any[] | undefined;
+    localInteractions: Map<any, any> | undefined;
     hasAccelerators: boolean | undefined;
     containsFluid: boolean | undefined;
     kinematicSupportManifold: any;
@@ -13020,6 +13650,9 @@ declare class PhysicsWorker {
     };
     clipRemotePresentation(a: any, b: any, c: any, d: any, e: any, f: any, g?: any): number;
     projectNetworkObjectUpdate(a: any, b: any, c: any, d?: number): boolean;
+    isLocalInteractionBody(a: any, b?: any): boolean;
+    recordLocalInteractions /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    reconcileLocalInteraction /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     applyLocalRayImpulse(a: any, b: any, c: any, d: any, e?: boolean): boolean;
     detachRagdollJoint /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
     severCorpseLimb(a: any, b?: boolean): boolean;
@@ -13121,6 +13754,14 @@ declare namespace PhysicsWorker {
     var KinematicSteerMaxTicks: number;
     var NetworkMotionFields: string[];
     var MaxNetworkProjectionTicks: number;
+    var LocalInteractionHistoryTicks: number;
+    var LocalInteractionMaxBodies: number;
+    var LocalInteractionMaxPendingTicks: number;
+    var LocalInteractionPositionTolerance: number;
+    var LocalInteractionAngleTolerance: number;
+    var LocalInteractionVelocityTolerance: number;
+    var LocalInteractionSweepDistance: number;
+    var LocalInteractionVelocityPhase: number;
     var ExplosionQueryIgnore: number;
     var ExplosionRayCallbackInst: ExplosionRayCallback;
     var RaycastCallbackInst: RaycastCallback;
@@ -13642,6 +14283,7 @@ declare class Manager extends PIXI.EventEmitter {
     pendingOwnerUpdates: any[] | undefined;
     bufferedRemoteView: boolean | undefined;
     contactHitTimeline: boolean | undefined;
+    ownerInputTickOffset: number | undefined;
     remoteSnapshotTime: any;
     remoteViewBase: any;
     remoteViewTime: number | undefined;
@@ -19946,10 +20588,11 @@ declare class PredictionController {
     jetStoppedPlayer: any;
     jumpDelay: number;
     jumpAnimation: number;
+    allowNextJump: number;
+    objectiveThrowHeld: boolean;
     groundContactTicks: number;
     groundContactTickAccumulatorMs: number;
     previousHorizontalForce: number;
-    allowNextJump: number;
     proneFlightLowFriction: boolean;
     proneFlightFrictionFadeElapsedMs: number;
     stats: {
@@ -20929,6 +21572,6 @@ declare var uidpool: {};
 declare namespace UIDpool {
     var CHARSET: string[];
 }
-export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AcceptClanInvitationItem, AcceptInvitationItem, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, AchieverTableRow, ActionTable, ActorHitboxes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatEndAnimation, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanBrowserScrollbar, ClanChatMenu, ClanMemberItem, ClanMemberListScrollbar, ClanMemberMenuItem, ClanMenu, ClanPhotoPanel, ClanService, ClanTab, ClanTableRow, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlsTab, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DailyTopTableRow, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FistSprite, FitBalaclava, Flag, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendDropdown, FriendDropdownActionRow, FriendItem, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, GlobalRankingScrollbar, GlobalRankingTableRow, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyDropdown, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchItem, MedalsTab, MemberBrowserMenu, MemberBrowserScrollbar, MemberDropdown, MemberDropdownActionRow, MemberItem, MemberListScrollbar, MemberMenu, MemberMenuButton, MemberTableRow, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsMessage, PhysicsWorker, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileMenu, ProfileStanding, ProfileStatGrid, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListMenu, ServerListScrollbar, ServerListTableRow, ServerService, ServiceBase, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, SkillRankingScrollbar, SkillRankingTableRow, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialChat, SocialChatConnection, SocialMemberDropdown, SocialMemberDropdownActionRow, SocialMenu, SocialMenuListRow, SocialMenuScrollbar, SocialMenuTabButton, SocialMenuToggleButton, SoundTab, Species, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamTrail, TerrainSeams, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponItem, WeaponListItem, WeaponListScrollbar, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponStatsScrollbar, WeaponStatsTableRow, WeaponTypeStatsScrollbar, WeaponTypeStatsTableRow, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieSurvivorTableRow, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actorhitboxes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Body, b2BodyDef, b2BodyType, b2CircleShape, b2ContactListener, b2DestructionListener, b2Filter, b2FilterData, b2Fixture, b2FixtureDef, b2Joint, b2PolygonShape, b2RevoluteJointDef, b2Vec2, b2WeldJointDef, b2World, b2WorldManifold, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, checkbox, clanbrowsermenu, clanchatmenu, clanmenu, clanphotopanel, clanservice, clantab, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, flag, flameeffects, fontstyle, fxtextures, game, gameattribute, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicsmessage, physicsworker, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilemenu, profilestanding, profilestatgrid, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, setCookie, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapezombie, shockrifletailrope, shockwavefilter, shurikenicon, slider, sludgeflow, smoothgraphics, snowballicon, socialmenu, soundtab, species, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamtrail, terrainseams, textcache, throwcharge, thumbnail, timer, touchcontrols, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
+export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AcceptClanInvitationItem, AcceptInvitationItem, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, AchieverTableRow, ActionTable, ActorHitboxes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatEndAnimation, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanChatMenu, ClanCrest, ClanMemberItem, ClanMemberList, ClanMemberRow, ClanMenu, ClanPhotoPanel, ClanScrollList, ClanService, ClanTab, ClanTableRow, ClanUI, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlsTab, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DailyTopTableRow, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FistSprite, FitBalaclava, Flag, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendDropdown, FriendDropdownActionRow, FriendItem, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, GlobalRankingScrollbar, GlobalRankingTableRow, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyDropdown, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MedalsTab, MemberBrowserMenu, MemberDropdown, MemberDropdownActionRow, MemberMenu, MemberMenuButton, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsMessage, PhysicsWorker, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PlayerRow, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileChannelCard, ProfileChannels, ProfileDuels, ProfileMenu, ProfileScrollList, ProfileStanding, ProfileStatGrid, ProfileWeapons, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListMenu, ServerListScrollbar, ServerListTableRow, ServerService, ServiceBase, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, SkillRankingScrollbar, SkillRankingTableRow, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialChat, SocialChatConnection, SocialMemberDropdown, SocialMemberDropdownActionRow, SocialMenu, SocialMenuListRow, SocialMenuScrollbar, SocialMenuTabButton, SocialMenuToggleButton, SoundTab, Species, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamTrail, TerrainSeams, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponListItem, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponStatsScrollbar, WeaponStatsTableRow, WeaponTypeStatsScrollbar, WeaponTypeStatsTableRow, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieSurvivorTableRow, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actorhitboxes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Body, b2BodyDef, b2BodyType, b2CircleShape, b2ContactListener, b2DestructionListener, b2Filter, b2FilterData, b2Fixture, b2FixtureDef, b2Joint, b2PolygonShape, b2RevoluteJointDef, b2Vec2, b2WeldJointDef, b2World, b2WorldManifold, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, checkbox, clanbrowsermenu, clanchatmenu, clanmenu, clanphotopanel, clanservice, clantab, clanui, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, flag, flameeffects, fontstyle, fxtextures, game, gameattribute, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicsmessage, physicsworker, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilechannels, profileduels, profilemenu, profilescrolllist, profilestanding, profilestatgrid, profileweapons, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, setCookie, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapezombie, shockrifletailrope, shockwavefilter, shurikenicon, slider, sludgeflow, smoothgraphics, snowballicon, socialmenu, soundtab, species, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamtrail, terrainseams, textcache, throwcharge, thumbnail, timer, touchcontrols, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
 export * as PIXI from "pixi.js";
 //# sourceMappingURL=lib.d.ts.map
