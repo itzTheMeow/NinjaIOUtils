@@ -9655,6 +9655,7 @@ declare class AudioManager {
     onAddedListener: (a: any) => void;
     onContactListener: (a: any) => void;
     onRemovedListener: (a: any) => void;
+    onProjectileBurstListener: (a: any) => void;
     onCreateEffectListener: (a: any) => void;
     onUpdateEnvironmentListener: (a: any) => void;
     onZombieWaveListener: (a: any) => void;
@@ -9683,6 +9684,8 @@ declare class AudioManager {
     onStopUseFX /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     onUseFX(a: any, b: any, c?: any): void;
     onRemoved(a: any): void;
+    onProjectileBurst(a: any): void;
+    playRemovalAudio /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     updateFlightSounds(): void;
     stopFlightSounds(): void;
     stopFlightSound(a: any): void;
@@ -13885,7 +13888,8 @@ declare class PhysicsWorker {
     markOwnerCollisionBounce(a: any): void;
     static isFiniteNumber(a: any): boolean;
     static isFiniteVec2(a: any): boolean;
-    static holdsFuse(a: any): boolean;
+    static holdsFuse(a: any): any;
+    static isStaticProjectileTerrain(a: any): boolean;
     static getRayFraction /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number | null;
     static clampNumber(a: any, b: any, c?: number): number;
     static sanitizeVec2 /** @param {any} a @param {any} [b] */(a: any, b?: any): {
@@ -14302,8 +14306,9 @@ declare class WeaponPredictionController {
     reconcile(a: any, b?: boolean): {
         finished: boolean;
     } | null;
+    stopExplosive /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     completeHandoff /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
-    presentStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    presentStrike(a: any, b: any, c: any, d: any, e?: boolean): void;
     removeVisual(a: any, b?: boolean, c?: any): void;
     finish(a: any): any;
     resetSwitchFire(): void;
@@ -14719,6 +14724,8 @@ declare class Manager extends PIXI.EventEmitter {
     _processRemove(a: any): void;
     presentAuthoritativeTerrainStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     static isSameStrike /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    predictProjectileBurst(a: any, b: any, c?: boolean): void;
+    static matchesProjectileBurst /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     _scAgentHostile /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     queueBodyExplosion(a: any, b?: any): boolean;
     _processExplosions(a?: number): void;
@@ -14962,6 +14969,8 @@ declare class Canvas extends PIXI.EventEmitter {
         onStaticObjectAdded: (a: any) => void;
         onGameObjectAdded: (a: any, b?: boolean) => void;
         onGameObjectRemoved: (a: any) => void;
+        onProjectileBurst: (a: any) => void;
+        onProjectileResumed: (a: any) => void;
         onProjectileConfirmed: (a: any, b?: any) => void;
         onGameObjectContact: (a: any) => void;
         onPaintLine: (a: any) => void;
@@ -15300,6 +15309,9 @@ declare class Canvas extends PIXI.EventEmitter {
     onContactFX /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     onAddFX(a: any): void;
     onRemoveFX(a: any): void;
+    presentRemovalEffects /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    onProjectileBurst(a: any): void;
+    onProjectileResumed(a: any): void;
     onRemoveContactFX(a: any): void;
     onTriggerFX(a: any): void;
     onUseFX(a: any, b: any, c?: any): void;
@@ -20401,6 +20413,7 @@ declare namespace DesertEagleBullet {
 }
 declare function FlakShell(a: any): void;
 declare namespace FlakShell {
+    export var predictsImpact: (a: any, b?: any) => boolean;
     export var Explosive: {
         damage: number;
         radius: number;
@@ -20729,6 +20742,8 @@ declare namespace ModelEvent {
     var GAMEOBJECT_ADDED: string;
     var GAMEOBJECT_UPDATED: string;
     var GAMEOBJECT_DELETED: string;
+    var PROJECTILE_BURST: string;
+    var PROJECTILE_RESUMED: string;
     var PROJECTILE_CONFIRMED: string;
     var GAMEOBJECT_CONTACT: string;
     var PAINT_LINE: string;
