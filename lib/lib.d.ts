@@ -5049,6 +5049,7 @@ declare class ParticleContainer extends PIXI.Container {
     updateVelocityStretch(a: any): void;
     updateCollidingParticle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     checkCollision(a: any, b: any, c: any, d: any, e: any, f?: number): void;
+    absorbBloodParticle /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
     clear(): void;
     destroy(a: any): void;
 }
@@ -11578,6 +11579,7 @@ declare var particleeffects: {}, PP: {
     ANCHOR: string;
     ANCHOR_RELATIVE: string;
     COLLIDE: string;
+    TERRAIN_SPLASH: string;
     NORMAL: string;
     VELOCITY_MULTIPLIER: string;
     HORIZONTAL_DRAG: string;
@@ -14453,6 +14455,7 @@ declare class NetworkUpdateBuffer {
     replaceable: Map<any, any>;
     networkIds: Map<any, any>;
     carryingBacklog: boolean;
+    arrival: number;
     scratch: {};
     poseSample: {};
     values: string | undefined;
@@ -14468,6 +14471,7 @@ declare class NetworkUpdateBuffer {
     hasEssentialObjectData(a: any): boolean;
     coalesce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     oldestServerTick(): number;
+    headAge(a: any): any;
     shift(): any;
     clear(): void;
 }
@@ -14624,11 +14628,21 @@ declare class Manager extends PIXI.EventEmitter {
     networkPacketBytes: number | undefined;
     lastResyncRequestAt: number | undefined;
     networkArrivalTime: any;
+    networkPacketTime: any;
     waypoints: {} | undefined;
+    frameWorkStartedAt: number | undefined;
+    frameNetworkMs: number | undefined;
+    frameCostMs: any;
+    frameSpareMs: number | undefined;
+    frameCatchUpStepMs: number | undefined;
     networkProcessedOps: number | undefined;
     networkProcessSpentMs: number | undefined;
     networkIngestSpentMs: number | undefined;
+    frameCatchUpBudgetMs: number | undefined;
+    simulationClockAt: number | undefined;
     simulationInProgress: boolean | undefined;
+    frameIntervalMs: any;
+    simulationLagging: boolean | undefined;
     lastScoringPlayer: any;
     presentationAlpha: number | undefined;
     weaponPresentationOwners: any[] | undefined;
@@ -14765,7 +14779,13 @@ declare class Manager extends PIXI.EventEmitter {
     clearTrackedPlayer(a: any): void;
     getTrackObject(): any;
     beginBackgroundUpdates(): void;
+    getFrameCatchUpBudget(a: any): number;
+    getFrameCatchUpRemaining(): number;
+    endFrame(): void;
+    recordFrameCost(a: any): void;
     processNetworkUpdates(a?: boolean): void;
+    skipSimulationTicks(a: any, b?: boolean): void;
+    absorbSimulationStall(a: any): number;
     update(a: any): void;
     static clampSimulationDelta(a: any): number;
     static getFixedSimulationStepMs(): number;
@@ -14836,6 +14856,10 @@ declare namespace Manager {
     var NETWORK_MOTION_MASK: number;
     var NETWORK_PROCESS_BUDGET_MS: number;
     var NETWORK_PROCESS_MAX_OPS: number;
+    var NETWORK_STALE_BUDGET_MS: number;
+    var NETWORK_STALE_AGE_MS: number;
+    var FRAME_COST_SMOOTHING: number;
+    var FRAME_RESERVE_MS: number;
     var NETWORK_MAX_QUEUED_OPS: number;
     var NETWORK_MAX_PENDING_OWNER_UPDATES: number;
     var NETWORK_MAX_PENDING_BODY_TRANSFORMS: number;
@@ -14875,6 +14899,7 @@ declare namespace Manager {
     var NETWORK_BINARY_KEYS: (string | null)[];
     var NETWORK_BINARY_TEXT_DECODER: TextDecoder;
     var BASE_SIMULATION_STEP_MS: number;
+    var FRAME_TARGET_MS: number;
     var REMOTE_CORRECTION_MAX_PIXELS: number;
     var REMOTE_CORRECTION_HALF_LIFE_MS: number;
     var REMOTE_CORRECTION_SNAP_PIXELS: number;
@@ -14894,6 +14919,7 @@ declare namespace Manager {
     var LOCAL_CORRECTION_SNAP_PIXELS: number;
     var MAX_CATCH_UP_STEPS: number;
     var MAX_SIMULATION_DEBT_MS: number;
+    var MAX_SIMULATION_STALL_MS: number;
     var STEP_EPSILON_MS: number;
     var PACKED_UPDATE_CONTACTS: number;
     var NETWORK_BINARY_UPDATE_FIELDS: ({
@@ -20989,6 +21015,7 @@ declare class PredictionController {
     commandStateIndex(a: any): number;
     reconcileMovement(a: any, b?: number): any;
     recordCommandState(a: any): void;
+    bridgeCommandStates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     recordReferencePlatform(a: any): void;
     static isNearPlatform /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     reconcileCommandState /** @param {any} a @param {any} [c] */(a: any, b?: number, c?: any): any;
@@ -21065,6 +21092,7 @@ declare class LocalMovementPrediction {
         facing: number;
         facingLeft: boolean;
         xHeld: boolean;
+        pendingProne: boolean;
         pose: string;
         crawl: boolean;
         jet: boolean;
@@ -21585,7 +21613,7 @@ declare class Menu extends PIXI.Container {
     guestNameSave: Promise<any> | null | undefined;
     constructor();
     createTopBar(): void;
-    createTopIcon /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Container<PIXI.ContainerChild>;
+    createTopIcon(a: any, b: any, c?: string): PIXI.Container<PIXI.ContainerChild>;
     createTopAuthButton /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): ProfileActionButton;
     createAccountChip(): PIXI.Container<PIXI.ContainerChild>;
     layoutAccountChip(): void;
