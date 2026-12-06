@@ -10870,6 +10870,7 @@ declare class Player extends Agent {
     input: InputState;
     gearContainer: PIXI.Container<PIXI.ContainerChild>;
     secondaryGearContainer: PIXI.Container<PIXI.ContainerChild>;
+    presentedAimWeapon: any;
     primaryItem: any;
     facingDir: number;
     facing: any;
@@ -11115,7 +11116,8 @@ declare class Player extends Agent {
     stopBallChargeVisual(): void;
     updateBallChargeVisual(a: any): void;
     updateBowChargeVisual(): void;
-    advanceSimulation(a: any): void;
+    advanceJetFuel(a: any): void;
+    advanceSimulation(a: any, b?: boolean): void;
     isRunSwingAllowed(): boolean;
     advanceRunSwing(a: any): void;
     restoreRunSwing(): void;
@@ -13722,7 +13724,7 @@ declare class DamageVolumeIndex {
     forEachAABBCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     queryAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     queryAABBEntry(a: any): void;
-    querySweptCircle(a: any, b: any, c: any, d: any, e?: number, f?: any, g?: any): any[];
+    querySweptCircle(a: any, b: any, c: any, d: any, e?: number, f?: any, g?: any, h?: number): any[];
     querySweptCircleEntry(a: any): void;
     addSweepHit /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     static compareSweepHits /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
@@ -13842,6 +13844,7 @@ declare class PhysicsWorker {
         rayMaskBits: number;
         ReportFixture(d: any): -1 | 0;
     } | undefined;
+    particleSweepStart: any;
     particlesAdded: {} | undefined;
     particleWaterProbe: any;
     dynamicIndex: {
@@ -13933,6 +13936,7 @@ declare class PhysicsWorker {
     scrubBodyContacts(a: any): void;
     destroyBody(a: any): void;
     queryActorDamage /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    clearExitedParticlePassage /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     raycastBullet /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): false | {
         body: any;
         p: any;
@@ -14234,7 +14238,10 @@ declare class WeaponPredictionController {
         ReportFixture(b: any, c?: any, d?: any, e?: any): -1 | null;
     };
     fluidQuery: (b: any) => boolean;
+    pendingFirePredictionSeq: any;
     lastHitAt: number | undefined;
+    switchFireSupported: boolean | undefined;
+    serverFire: boolean | undefined;
     triggerAt: number | undefined;
     throwCharge: any;
     localContactRay: {
@@ -14254,7 +14261,7 @@ declare class WeaponPredictionController {
     queryFluids: any;
     constructor(a: any);
     acceptState(a: any): void;
-    prepare(a: any, b?: number): any;
+    prepare /** @param {any} a @param {any} [c] */(a: any, b?: number, c?: any): any;
     acceptThrowState(a: any): void;
     updateThrow(a: any, b: any, c: any, d: any, e?: number, f?: boolean): void;
     fireThrow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
@@ -14299,6 +14306,7 @@ declare class WeaponPredictionController {
     presentStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     removeVisual(a: any, b?: boolean, c?: any): void;
     finish(a: any): any;
+    resetSwitchFire(): void;
     clear(a?: boolean): void;
 
     static gestureIds: any;}
@@ -15031,6 +15039,7 @@ declare class Canvas extends PIXI.EventEmitter {
     bulletTrails: BulletTrails | undefined;
     explosionEffects: ExplosionEffects | undefined;
     cameraMotionReset: boolean | undefined;
+    pendingWeaponUses: any[] | undefined;
     thermalCorpses: any;
     electricCorpses: any;
     corpseFlames: any;
@@ -15294,6 +15303,8 @@ declare class Canvas extends PIXI.EventEmitter {
     onRemoveContactFX(a: any): void;
     onTriggerFX(a: any): void;
     onUseFX(a: any, b: any, c?: any): void;
+    presentWeaponUse /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    presentPendingWeaponUses(): void;
     removeStaticObject(a: any): void;
     removeDynamicObject(a: any): void;
     removeRopesForTarget(a: any): number;
@@ -20905,7 +20916,8 @@ declare class PredictionController {
     walkHistoryCount: number;
     walkStepBody: any;
     receivedInputAck: boolean;
-    jetStoppedPlayer: any;
+    jetInputSeq: number;
+    jetInputHeld: boolean;
     jumpDelay: number;
     jumpAnimation: number;
     allowNextJump: number;
@@ -20977,7 +20989,9 @@ declare class PredictionController {
     isHoldingObjectiveThrow /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     getPredictedGroundRollForce /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
     isPredictedStandingJetActive /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    acceptAuthoritativeJetState /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    prepareJetPrediction /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    acceptAuthoritativeJetState /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    reconcileJetFuel /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     applyPredictedProneForce /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     isPredictedProneJetActive /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     getPredictedProneSlideBrakeAmount /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
@@ -21019,6 +21033,7 @@ declare class PredictionController {
 }
 declare namespace PredictionController {
     var MAX_MOTION_STATES: number;
+    var JET_FUEL_PER_TICK: number;
     var PLATFORM_FRAME_MARGIN: number;
     var PLATFORM_FRAME_HEIGHT: number;
 }
@@ -21074,6 +21089,7 @@ declare var statechange: {}, StateChange: {
         GORE: number;
         STOP_USE: number;
         SHOT_RESULT: number;
+        FIRE_PREDICTION_READY: number;
     };
     Agent: {
         RANGE: number;
