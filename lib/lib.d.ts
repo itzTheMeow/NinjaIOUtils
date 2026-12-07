@@ -13691,6 +13691,9 @@ declare class DamageVolumeIndex {
         vx: number;
         vy: number;
     };
+    viewTolerance: number;
+    viewShiftY: number;
+    viewShiftX: number;
     boundMotionSegmentReport: (b: any, c?: any, d?: any, e?: any) => any;
     latestHistoryTick: any;
     motionReport: any;
@@ -13731,6 +13734,8 @@ declare class DamageVolumeIndex {
     findPublishedTick(a: any, b: any, c?: any): any;
     sampleBufferedPose(a: any, b: any, c: any, d: any, e?: any): boolean;
     sampleBufferedPoseAt(a: any, b: any, c: any, d: any, e?: boolean, f?: any): boolean;
+    setViewShift /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    missesBoundedView /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any): boolean;
     raycastBufferedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g?: number, h?: any): boolean;
     raycastBufferedBoundary /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any): void;
     sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
@@ -13741,10 +13746,14 @@ declare class DamageVolumeIndex {
     static sweepBodyFraction(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any, m?: {
         sweep: null;
     }): number;
+    static sweepBodySlide(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k?: {
+        sweep: null;
+    }): any;
     sampleHistoricalPose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     raycastMotion(a: any, b: any, c: any, d: any, e: any, f?: number): any;
     raycastMotionSegment(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
     raycastMotionEntry(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k?: number): void;
+    static setHistoricalRoot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     static sampleVolume /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     static motionIntersection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number | null;
     raycastPresented(a: any, b: any, c: any, d?: number): number;
@@ -13793,14 +13802,21 @@ declare namespace DamageVolumeIndex {
     var POSE_VOLUME_STRIDE: number;
     var INITIAL_HISTORY_CAPACITY: number;
     var MAX_PROJECTION_TICKS: number;
+    var VIEW_TOLERANCE: number;
+    var BUFFERED_REMOTE_VIEW: number;
     var SweepCache: {
         sweep: null;
     };
+    var MAX_SLIDE_SURFACES: number;
     var HistoricalPoint: {
         x: number;
         y: number;
     };
     var HistoricalNormal: {
+        x: number;
+        y: number;
+    };
+    var HistoricalRoot: {
         x: number;
         y: number;
     };
@@ -13849,6 +13865,8 @@ declare class PhysicsWorker {
     contactValidationDirty: boolean | undefined;
     activeDamageRayCallback: any;
     remotePresentationSweep: {
+        sweep: null;
+    } | {
         sweep: null;
     } | {
         sweep: null;
@@ -13987,6 +14005,7 @@ declare class PhysicsWorker {
         id: any;
     };
     clipRemotePresentation(a: any, b: any, c: any, d: any, e: any, f: any, g?: any): number;
+    slideRemotePresentation /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
     projectNetworkObjectUpdate(a: any, b: any, c: any, d?: number): boolean;
     isLocalInteractionBody(a: any, b?: any): boolean;
     recordLocalInteractions /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -14502,6 +14521,7 @@ declare class NetworkUpdateBuffer {
     scratch: {};
     poseSample: {};
     values: string | undefined;
+    shiftedArrival: any;
     constructor();
     grow(): void;
     allocate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
@@ -14515,6 +14535,7 @@ declare class NetworkUpdateBuffer {
     coalesce /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     oldestServerTick(): number;
     headAge(a: any): any;
+    hasPendingStruckBlast(a: any): boolean;
     shift(): any;
     clear(): void;
 }
@@ -14660,6 +14681,10 @@ declare class Manager extends PIXI.EventEmitter {
         start: number;
     } | undefined;
     networkUpdateScratch: {} | undefined;
+    drawnRoot: {
+        x: number;
+        y: number;
+    } | undefined;
     camera: any;
     mode: any;
     transformIds: Uint32Array<any> | undefined;
@@ -14781,8 +14806,14 @@ declare class Manager extends PIXI.EventEmitter {
     _processRemove(a: any): void;
     presentAuthoritativeTerrainStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     static isSameStrike /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    flyOnInputClock /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     predictProjectileBurst(a: any, b: any, c?: boolean): void;
     static matchesProjectileBurst /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    attachStruckBlast(a: any): void;
+    getDrawnRoot(a: any): {
+        x: number;
+        y: number;
+    };
     _scAgentHostile /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     queueBodyExplosion(a: any, b?: any): boolean;
     _processExplosions(a?: number): void;
@@ -14979,6 +15010,7 @@ declare namespace Manager {
     var NETWORK_BINARY_ADD_FIELDS: any[];
     var NETWORK_BINARY_ADD_PARAM_FIELDS: any[];
     var STRIKE_MATCH_DISTANCE: number;
+    var STRUCK_BLAST_LOOKAHEAD: number;
     var MAX_SPENT_PROJECTILES: number;
 }
 declare var canvas: {};
