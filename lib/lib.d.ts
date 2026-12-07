@@ -21608,8 +21608,8 @@ declare class Menu extends PIXI.Container {
     savedGuestName: any;
     nameEditable: boolean | undefined;
     mode: any;
-    playersCountX: any;
-    playersCountY: any;
+    playersCountX: number | undefined;
+    playersCountY: number | undefined;
     guestNameSave: Promise<any> | null | undefined;
     constructor();
     createTopBar(): void;
