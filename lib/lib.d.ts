@@ -14367,6 +14367,7 @@ declare class WeaponPredictionController {
     static gestureIds: any;}
 declare namespace WeaponPredictionController {
     var MaxFlightProjectionTicks: number;
+    var STOP_AT_ACTORS: number;
     var ParticleMotionFields: string[];
     var BASH_RETRY_DELAY: number;
 }
@@ -14681,6 +14682,14 @@ declare class Manager extends PIXI.EventEmitter {
         start: number;
     } | undefined;
     networkUpdateScratch: {} | undefined;
+    ownSweepFrom: {
+        x: number;
+        y: number;
+    } | undefined;
+    ownSweepTo: {
+        x: number;
+        y: number;
+    } | undefined;
     drawnRoot: {
         x: number;
         y: number;
@@ -14807,6 +14816,8 @@ declare class Manager extends PIXI.EventEmitter {
     presentAuthoritativeTerrainStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     static isSameStrike /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     flyOnInputClock /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    flyBulletOnInputClock /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    sweepOwnPastBody /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
     predictProjectileBurst(a: any, b: any, c?: boolean): void;
     static matchesProjectileBurst /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     attachStruckBlast(a: any): void;
@@ -15010,6 +15021,9 @@ declare namespace Manager {
     var NETWORK_BINARY_ADD_FIELDS: any[];
     var NETWORK_BINARY_ADD_PARAM_FIELDS: any[];
     var STRIKE_MATCH_DISTANCE: number;
+    var OWN_BODY_REACH: number;
+    var OWN_BODY_PASSED: number;
+    var OWN_BODY_STRUCK: number;
     var STRUCK_BLAST_LOOKAHEAD: number;
     var MAX_SPENT_PROJECTILES: number;
 }
