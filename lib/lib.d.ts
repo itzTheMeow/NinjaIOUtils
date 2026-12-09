@@ -1796,6 +1796,7 @@ declare class Thumbnail extends PIXI.Sprite {
     interactiveChildren: boolean;
     eventMode: string;
     hitArea: PIXI.Rectangle;
+    appearanceRequest: any;
     constructor(a: any, b: any, c?: boolean, d?: boolean, e?: {});
     static getVisualizer /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
     static update(a?: number): void;
@@ -4643,7 +4644,7 @@ declare class IOItem extends PIXI.Container {
     titleLabel: any;
     setLabel: any;
     loadSetButton: PIXI.Container<PIXI.ContainerChild> | undefined;
-    speciesLabel: any;
+    speciesLabel: number | undefined;
     weaponDefaultLabel: any;
     weaponProfileLabel: any;
     constructor(a: any, b?: any);
@@ -9542,6 +9543,11 @@ declare namespace App {
     var RemovePreloader: () => void;
     var RegisterRepeatingTextures: (a: any) => void;
     var LoadSupplementalTextures: () => Promise<void>;
+    var RegisterPlayerSheet: (a: any, b?: any) => void;
+    var PlayerTextureFile: (a: any) => any;
+    var RequestPlayerTexture: (a: any) => any;
+    var PlayerTextureId: (a: any, b?: any) => string | undefined;
+    var LoadPlayerAppearance: (a: any) => Promise<boolean> | undefined;
     var LoadEditorTextures: () => Promise<void>;
     var LoadFonts: () => Promise<void>;
     var PokiSDK: any;
@@ -9660,6 +9666,11 @@ declare namespace App {
             file: string;
         }[];
     };
+    export var DeferredPlayerSheets: Map<string, string>;
+    export var PendingPlayerTextureFiles: Map<any, any>;
+    export var LoadedPlayerTextureFiles: Set<any>;
+    export var PlayerTexturePrefixes: Map<any, any>;
+    export var LoosePlayerTextures: Map<any, any>;
     export var DefaultCredential: Credential;
     export var DefaultServers: any;
 }
@@ -10972,6 +10983,7 @@ declare class Player extends Agent {
         legleftupper: GameObject;
     };
     bodyparts: GameObject[];
+    appearanceReady: Promise<boolean> | undefined;
     simulationWeaponX: any;
     secondaryItem: any;
     beltItemType: any;
@@ -11073,6 +11085,7 @@ declare class Player extends Agent {
         y: number;
     } | undefined;
     constructor(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: string, m?: boolean);
+    applyLoadedAppearance(a: any): void;
     setHostile(a: any): void;
     updateHostileHeadGlowVisibility(): void;
     applyMapVisualStyle(): void;
