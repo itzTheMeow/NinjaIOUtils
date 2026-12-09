@@ -13729,6 +13729,7 @@ declare class DamageVolumeIndex {
     ensureHistorySnapshotCapacity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     captureHistory(a: any): void;
     updateHistoryVelocity /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    markBlastProjection /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     markPublished(a: any, b: any, c?: any, d?: number): void;
     getPublishedSource /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     hasPublishedPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
@@ -13742,6 +13743,7 @@ declare class DamageVolumeIndex {
     sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
     sampleProjectedPoseAt(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
     readPublishedPosition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    static projectedTicks /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number;
     raycastProjectedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: number): boolean;
     static querySweepCandidates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static sweepBodyFraction(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any, m?: {
@@ -13808,6 +13810,8 @@ declare namespace DamageVolumeIndex {
     var POSE_VOLUME_STRIDE: number;
     var INITIAL_HISTORY_CAPACITY: number;
     var MAX_PROJECTION_TICKS: number;
+    var BLAST_PROJECTION_TICKS: number;
+    var BLAST_PROJECTION_WINDOW: number;
     var VIEW_TOLERANCE: number;
     var BUFFERED_REMOTE_VIEW: number;
     var SweepCache: {
@@ -13876,6 +13880,10 @@ declare class PhysicsWorker {
         sweep: null;
     } | {
         sweep: null;
+    } | {
+        sweep: null;
+    } | {
+        sweep: null;
     } | undefined;
     networkProjectionManifold: any;
     localInteractionQueue: any[] | undefined;
@@ -13895,6 +13903,8 @@ declare class PhysicsWorker {
         y: number;
     } | undefined;
     slideDustManifold: any;
+    blastSupportPlayerPose: any;
+    blastSupportTerrainPose: any;
     proneExitQuery: {
         p1: any;
         p2: any;
@@ -14043,7 +14053,9 @@ declare class PhysicsWorker {
     static translateRiderBody /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     getPlayerProneSlope(a: any): any;
     hasPlayerFeetTerrainContact(a: any, b?: boolean): boolean;
-    getPlayerTerrainContactPoints /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    getPlayerTerrainContactPoints(a: any, b: any, c?: boolean): number;
+    hasBlastReplaySupport /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+    replayPlayerBlastStep /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     hasPlayerMovementContact(a: any): boolean;
     isPlayerProneExitBlocked /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     predictAcceleratorContact /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -14087,6 +14099,7 @@ declare class PhysicsWorker {
     passesThroughActor(a: any): boolean;
     preSolve(a: any): void;
     updatePlayerLinearDamping(a: any): void;
+    getPlayerDryLinearDamping /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     preparePlayerTerrainContacts(): void;
     finishLocalRagdollFollow(a: any): void;
     filterTerrainSeamContact(a: any): boolean;
@@ -14096,6 +14109,7 @@ declare class PhysicsWorker {
 
     static _riderTranslationVec: any;}
 declare namespace PhysicsWorker {
+    var BlastSupportSlop: number;
     var PlayerDampingStartSpeed: number;
     var PlayerDampingSpeedScale: number;
     var _vec2Pool: any[];
@@ -14408,7 +14422,7 @@ declare class RemoteHitTimeline {
     correctionTime: number | null | undefined;
     extrapolated: any;
     constructor();
-    record(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: boolean): {} | null | undefined;
+    record(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: boolean, k?: boolean): {} | null | undefined;
     newest(a?: number): {} | null;
     sample(a: any, b?: number, c?: {}, d?: boolean, e?: boolean): {} | null;
     samplePredicted(a: any, b?: number, c?: number, d?: {}, e?: number): {} | null;
@@ -21181,6 +21195,7 @@ declare class PredictionController {
     recordReferencePlatform(a: any): void;
     static isNearPlatform /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     reconcileCommandState /** @param {any} a @param {any} [c] */(a: any, b?: number, c?: any): any;
+    reconcileBlast /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     trimInputHistory(a: any): void;
     applyLocalPrediction(a: any): void;
     recordLocalMotion /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
