@@ -39,420 +39,6 @@ export interface ContentMenuTab extends PIXI.Graphics {
     };
 }
 
-export type CombinedTextureName =
-    "10xp" |
-    "1v1_icon" |
-    "1v1_icon_notxt" |
-    "ak47" |
-    "ammo_bar_element" |
-    "ammo_icon" |
-    "armleftlower" |
-    "armleftlower_flip" |
-    "armleftlower_gore" |
-    "armleftupper" |
-    "armleftupper_gore" |
-    "armrightlower" |
-    "armrightlower_flip" |
-    "armrightlower_gore" |
-    "armrightupper" |
-    "armrightupper_gore" |
-    "arrow" |
-    "ball" |
-    "bandana_team_alpha" |
-    "bandana_team_bravo" |
-    "bandana_team_charlie" |
-    "bandana_team_delta" |
-    "bandana_team_echo" |
-    "bandana_team_foxtrot" |
-    "bandana_team_gamma" |
-    "bandana_team_hotel" |
-    "bandana_team_india" |
-    "bandana_team_juliett" |
-    "bandana_team_kilo" |
-    "bandana_team_lima" |
-    "bandana_team_zulu" |
-    "barrett" |
-    "barrett_no_clip" |
-    "basic_ak47_sandstorm" |
-    "basic_ball_heritage" |
-    "basic_ball_heritage_icon" |
-    "basic_barrett_whiteout" |
-    "basic_boomerang_item_scrapjack" |
-    "basic_boomerang_item_scrapjack_boomerang_1" |
-    "basic_boomerang_item_scrapjack_boomerang_item" |
-    "basic_bow1_viridian" |
-    "basic_bow1_viridian_bow1" |
-    "basic_bow1_viridian_bow2" |
-    "basic_bow1_viridian_bow3" |
-    "basic_bow1_viridian_bow4" |
-    "basic_bow1_viridian_bow5" |
-    "basic_bow1_viridian_icon" |
-    "basic_chainsaw_riveter" |
-    "basic_deagle_single_steel" |
-    "basic_deagle_steel" |
-    "basic_deagle_steel_single" |
-    "basic_flamethrower_scrapjack" |
-    "basic_lasergun_ceramic" |
-    "basic_link_gun_patrol" |
-    "basic_m1carbine_heritage" |
-    "basic_m60_jungle" |
-    "basic_m79_riveter" |
-    "basic_mac10_cobalt" |
-    "basic_minigun_field" |
-    "basic_mp5_urban" |
-    "basic_pulsegun_olive" |
-    "basic_rifle_m16_viridian" |
-    "basic_rocketlauncher_vanguard" |
-    "basic_rpg_sandstone" |
-    "basic_shockrifle_cobalt" |
-    "basic_shotgun_m2_walnut" |
-    "basic_uzi_patrol" |
-    "basic_x75_deadbolt" |
-    "bluelaser" |
-    "boomerang" |
-    "boomerang_1" |
-    "boomerang_item" |
-    "bot" |
-    "bounce" |
-    "bow1" |
-    "bow2" |
-    "bow3" |
-    "bow4" |
-    "bow_item" |
-    "bubble" |
-    "bullettrail" |
-    "bullettrail2" |
-    "buymeacoffee-logo" |
-    "camocape" |
-    "camocape_desert" |
-    "camocape_jungle" |
-    "camocape_snow" |
-    "cape_black" |
-    "chainsaw" |
-    "chainsaw_gore" |
-    "chat" |
-    "chat-hide" |
-    "chat-ingame" |
-    "checkbox" |
-    "checkbox_checked" |
-    "circle" |
-    "clustergrenade" |
-    "clusternadebox" |
-    "clusternadefragment" |
-    "clusternadeparticle" |
-    "content" |
-    "ctf_icon" |
-    "ctf_icon_notxt" |
-    "cursor_def" |
-    "db_alpha" |
-    "db_bravo" |
-    "db_icon" |
-    "db_icon_notxt" |
-    "deagle" |
-    "deagle_clip" |
-    "deagle_single" |
-    "debris" |
-    "debris1" |
-    "discord" |
-    "dm_icon" |
-    "dm_icon_notxt" |
-    "dronepiece1" |
-    "dronepiece2" |
-    "dronepiece3" |
-    "dropdown_arrow" |
-    "dust1" |
-    "dust2" |
-    "electricity1" |
-    "energy_icon" |
-    "energy_shell" |
-    "energy_shell_arc" |
-    "energy_shell_bubble" |
-    "energy_shell_chaos" |
-    "energy_shell_corona" |
-    "energy_shell_dragon" |
-    "energy_shell_fractal" |
-    "energy_shell_jetfeet" |
-    "energy_shell_jetfeet2" |
-    "energy_shell_jetfeet_stars" |
-    "energy_shell_storm" |
-    "energy_shell_tint" |
-    "energy_shell_vacuum" |
-    "energy_trail_bubble" |
-    "energy_trail_electric" |
-    "energy_trail_fractal" |
-    "energy_trail_storm" |
-    "exit" |
-    "explosion" |
-    "explosion2" |
-    "explosion3" |
-    "face_shades" |
-    "fandom" |
-    "favicon.ico" |
-    "fists" |
-    "flag1" |
-    "flag_alpha" |
-    "flag_blue" |
-    "flag_bravo" |
-    "flag_red" |
-    "flagpole" |
-    "flame1" |
-    "flame2" |
-    "flame3" |
-    "flame4" |
-    "flame5" |
-    "flame6" |
-    "flame7" |
-    "flame9" |
-    "flamethrower" |
-    "flare1" |
-    "flash" |
-    "fragline-logo-menu" |
-    "gears_icon" |
-    "gem" |
-    "glitter" |
-    "glitterglow" |
-    "globe" |
-    "globe_as" |
-    "globe_eu" |
-    "globe_na" |
-    "glowsquare" |
-    "gold" |
-    "gold1" |
-    "gore1" |
-    "gore2" |
-    "gore3" |
-    "gore4" |
-    "gore5" |
-    "gore6" |
-    "green-exp" |
-    "greenlaserimpact" |
-    "grf" |
-    "handgrenade" |
-    "hb_0" |
-    "hb_1" |
-    "hb_2" |
-    "hb_3" |
-    "hb_4" |
-    "hb_5" |
-    "hb_full" |
-    "head" |
-    "head_gore" |
-    "head_hair_short" |
-    "healparticle" |
-    "health_bar_element" |
-    "health_icon" |
-    "healthbox" |
-    "injury1" |
-    "injury2" |
-    "jet_bar_element" |
-    "jetboot2fx" |
-    "jetflame" |
-    "key_input" |
-    "laser_green" |
-    "lasergun" |
-    "lasergun_clip" |
-    "lasergun_no_clip" |
-    "lasermuzzleflash1" |
-    "launcher_nade" |
-    "leaderboard_row" |
-    "legleftlower" |
-    "legleftlower_gore" |
-    "legleftupper" |
-    "legleftupper_gore" |
-    "legrightlower" |
-    "legrightlower_gore" |
-    "legrightupper" |
-    "legrightupper_gore" |
-    "link_gun" |
-    "link_gun_muzzle_flash" |
-    "link_ray_impact" |
-    "lock_icon" |
-    "login" |
-    "logout" |
-    "m1carbine" |
-    "m1carbine_clip" |
-    "m1carbine_no_clip" |
-    "m60" |
-    "m79" |
-    "m79_reload_barrel" |
-    "m79_reload_stock" |
-    "m79cartridge" |
-    "mac10" |
-    "marker" |
-    "max_screen" |
-    "menu-close" |
-    "min_screen" |
-    "minigun" |
-    "mode_icon" |
-    "mouse_pointer" |
-    "mp5" |
-    "mp5_clip" |
-    "mp5_no_clip" |
-    "mute_icon" |
-    "muzzleflash1" |
-    "muzzleflash2" |
-    "muzzleflash3" |
-    "mystery_ninja" |
-    "nadebox" |
-    "nadeparticle" |
-    "oil_drum" |
-    "oil_drum2" |
-    "orbtrail" |
-    "pati" |
-    "ping_0" |
-    "ping_1" |
-    "ping_2" |
-    "ping_3" |
-    "ping_4" |
-    "plank1" |
-    "plasma1" |
-    "plasma_electric" |
-    "plasma_exp" |
-    "platform_metal" |
-    "playercapture" |
-    "playerspawn" |
-    "precip_dust" |
-    "precip_rain" |
-    "precip_snow" |
-    "precip_star" |
-    "pulsegun" |
-    "pulsegun_orb" |
-    "pulsegun_orb_blue" |
-    "pulsegun_orb_trail" |
-    "pulsegunmuzzleflash" |
-    "questionmark" |
-    "rank_icon_1" |
-    "rank_icon_10" |
-    "rank_icon_11" |
-    "rank_icon_12" |
-    "rank_icon_13" |
-    "rank_icon_14" |
-    "rank_icon_15" |
-    "rank_icon_16" |
-    "rank_icon_2" |
-    "rank_icon_3" |
-    "rank_icon_4" |
-    "rank_icon_5" |
-    "rank_icon_6" |
-    "rank_icon_7" |
-    "rank_icon_8" |
-    "rank_icon_9" |
-    "ranked_icon" |
-    "rating_star" |
-    "reddit_logo" |
-    "region_icon" |
-    "register" |
-    "reticle_line" |
-    "rifle_m16" |
-    "rifle_m16_camo_jungle" |
-    "rifle_m16_camo_jungle_clip" |
-    "rifle_m16_camo_jungle_no_clip" |
-    "rifle_m16_clip" |
-    "rifle_m16_no_clip" |
-    "rl_rocket" |
-    "rocketlauncher" |
-    "rpg" |
-    "rpg_backblast" |
-    "rpg_rocket" |
-    "sandbag1" |
-    "sandbag2" |
-    "sandbag3" |
-    "sandbag4" |
-    "sawedoff_barrel" |
-    "sawedoff_stock" |
-    "shock_rifle_tail" |
-    "shockrifle" |
-    "shockrifle_orb" |
-    "shockrifle_orb2" |
-    "shockrifle_orb_impact" |
-    "shockriflecartridge" |
-    "shockriflemuzzleflash" |
-    "shotgun_m2" |
-    "shotgun_pellet" |
-    "shotgunmuzzleflash" |
-    "shuriken" |
-    "shurikenbox" |
-    "skill_icon_1" |
-    "skill_icon_10" |
-    "skill_icon_11" |
-    "skill_icon_12" |
-    "skill_icon_13" |
-    "skill_icon_14" |
-    "skill_icon_15" |
-    "skill_icon_16" |
-    "skill_icon_17" |
-    "skill_icon_18" |
-    "skill_icon_19" |
-    "skill_icon_2" |
-    "skill_icon_20" |
-    "skill_icon_21" |
-    "skill_icon_22" |
-    "skill_icon_23" |
-    "skill_icon_24" |
-    "skill_icon_25" |
-    "skill_icon_26" |
-    "skill_icon_27" |
-    "skill_icon_28" |
-    "skill_icon_29" |
-    "skill_icon_3" |
-    "skill_icon_30" |
-    "skill_icon_31" |
-    "skill_icon_32" |
-    "skill_icon_4" |
-    "skill_icon_5" |
-    "skill_icon_6" |
-    "skill_icon_7" |
-    "skill_icon_8" |
-    "skill_icon_9" |
-    "smallcartridge" |
-    "smoke1" |
-    "smoke2" |
-    "smoke3" |
-    "smoke4" |
-    "snowball" |
-    "snowballbox" |
-    "snowpuff" |
-    "spark" |
-    "spark1" |
-    "spark2" |
-    "sparks2" |
-    "spectate" |
-    "spectate_hover" |
-    "star" |
-    "streak" |
-    "tdm_alpha" |
-    "tdm_bravo" |
-    "tdm_icon" |
-    "tdm_icon_notxt" |
-    "teleport1" |
-    "testcross" |
-    "tinycartridge" |
-    "tinydebris" |
-    "tinyrock" |
-    "tinyspark" |
-    "torsolower" |
-    "torsolower_gore" |
-    "torsoupper" |
-    "torsoupper_gore" |
-    "tr_icon" |
-    "tr_icon_notxt" |
-    "trail" |
-    "treasure" |
-    "twirl" |
-    "twirl_sc" |
-    "twitch_logo" |
-    "twitter_logo" |
-    "unmute_icon" |
-    "uzi" |
-    "uzi_no_clip" |
-    "waterbubble" |
-    "watersplash" |
-    "x75" |
-    "youtube_logo" |
-    "zs_icon" |
-    "zs_icon_notxt";
-export type CombinedTexturesMap = { [K in CombinedTextureName]: PIXI.Texture };
-
 declare var analyticsconfig: {};
 declare const FraglineAnalyticsConfig: {
     measurementId: string;
@@ -1695,6 +1281,7 @@ declare class Visualizer extends PIXI.Container {
     world: any;
     bodyFactory: any;
     canvas: Canvas | undefined;
+    weaponAppearanceReady: Promise<boolean> | null | undefined;
     player: Player | Zombie | undefined;
     physicsPlayer: {
         body: any;
@@ -1703,7 +1290,7 @@ declare class Visualizer extends PIXI.Container {
     constructor(a: any, b: any, c?: boolean, d?: boolean, e?: boolean, f?: string, g?: {});
     resetScene(): void;
     clearCanvas(): void;
-    generateCharacter(a?: {}): void;
+    generateCharacter(a?: {}, b?: boolean): void;
     randomizeWeapons(): void;
     setWeapons(a: any, b: any, c?: any, d?: boolean): void;
     setPreviewWeaponAngle(a?: number): void;
@@ -1723,6 +1310,7 @@ declare class Visualizer extends PIXI.Container {
     pickRandom(a: any): any;
     getIdleAnimation(): any;
     getHoverAnimation(): any;
+    hasWeaponPreview(a: any): any;
     getEquippedWeapon(): string | null;
     addWeaponHoldAnimation(a: any): any;
     getWeaponHoldAnimation(): string;
@@ -1796,7 +1384,7 @@ declare class Thumbnail extends PIXI.Sprite {
     interactiveChildren: boolean;
     eventMode: string;
     hitArea: PIXI.Rectangle;
-    appearanceRequest: any;
+    appearanceRequest: Promise<unknown[] | []> | null | undefined;
     constructor(a: any, b: any, c?: boolean, d?: boolean, e?: {});
     static getVisualizer /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
     static update(a?: number): void;
@@ -5238,6 +4826,7 @@ declare class CustomizationMenu extends Feature {
     guideY: number | undefined;
     guideStartX: number | undefined;
     guideStartY: number | undefined;
+    showRequest: {} | null | undefined;
     activeCustomization: any;
     keepColorPicker: boolean | undefined;
     customizationSaving: boolean | undefined;
@@ -5252,6 +4841,7 @@ declare class CustomizationMenu extends Feature {
     getOrbTint(): any;
     syncColorPickerToOrb(): void;
     show(): Promise<void>;
+    showWeaponTab(): Promise<void>;
     updateSummary(): void;
     hide(): void;
     updateVisualizerWeapons(a?: any): void;
@@ -6672,10 +6262,12 @@ declare class ServerCustomizationMenu extends Feature {
     mapPreviewTitle: any;
     hoveredMapRow: MapSelectionListTableRow | null | undefined;
     mapPreviewPointer: PIXI.Point | undefined;
+    equipmentArtReady: boolean | undefined;
     constructor();
     hide(): void;
     hideMapPreview(): void;
     positionMapPreview(a?: any): void;
+    show(): void;
     onSetShuriken(a: any): void;
     onWeaponSelectionChange /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     onMapSelectionChange /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -6704,9 +6296,11 @@ declare class WeaponSelectionListTableRow extends PIXI.Container {
     interactive: boolean;
     hovered: boolean;
     background: PIXI.Graphics;
-    icon: any;
+    icon: PIXI.Sprite;
     nameText: PIXI.Text;
+    iconLoaded: boolean | undefined;
     constructor(a: any, b?: any, c?: any);
+    loadIcon(): void;
     change(): void;
 }
 declare namespace WeaponSelectionListTableRow {
@@ -6731,14 +6325,16 @@ declare namespace MapSelectionListTableRow {
 }
 declare class DropSelectionListTableRow extends PIXI.Container {
     id: any;
+    prefabId: any;
     index: any;
     selected: boolean;
     interactive: boolean;
     hovered: boolean;
     background: PIXI.Graphics;
-    icon: any;
     nameText: PIXI.Text;
+    icon: any;
     constructor(a: any, b?: any, c?: any, d?: any);
+    loadIcon(): void;
     change(): void;
 }
 declare namespace DropSelectionListTableRow {
@@ -8023,6 +7619,7 @@ declare class ServerDetailMenu extends Feature {
     joinButton: ProfileActionButton;
     spectateButton: ProfileActionButton;
     spectateIcon: PIXI.Sprite;
+    detailsRequest: {} | undefined;
     mapImage: PIXI.Sprite | undefined;
     mapPreviewExpanded: boolean | undefined;
     constructor();
@@ -8841,9 +8438,12 @@ declare class MenuBackground extends PIXI.Container {
         glow: boolean;
         initialized: boolean;
     }[];
+    imageLoading: Promise<void> | null | undefined;
     imagePanX: number | undefined;
     imagePanY: number | undefined;
     constructor();
+    loadImage(): void;
+    setImage(a: any): void;
     static getParticleTextures(): any;
     random(): number;
     resetParticle(a: any, b?: boolean): void;
@@ -8851,6 +8451,7 @@ declare class MenuBackground extends PIXI.Container {
     updateImagePosition(): void;
     update(a: any): void;
     resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    layoutImage /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
 
     static ParticleTextures: any;}
 declare namespace MenuBackground {
@@ -9433,6 +9034,7 @@ declare class App extends PIXI.Container {
     view: any;
     backgroundFramePending: boolean | undefined;
     interpreter: Interpreter | undefined;
+    matchAssetRequest: {} | null | undefined;
     cursor: PIXI.Cursor | (string & {}) | undefined;
     continueButton: PIXI.Graphics | undefined;
     continueButtonText: PIXI.Text | undefined;
@@ -9463,6 +9065,7 @@ declare class App extends PIXI.Container {
     onRegisterFailed(): void;
     onClientDisconnectForImmediateReconnect(): void;
     onRequestJoinGameMode(a: any): Promise<void>;
+    prepareMatchAssets(a?: {}): Promise<boolean>;
     requestServerList(): Promise<void>;
     requestJoinGame(a: any): void;
     requestJoinGameMode(a: any): void;
@@ -9523,26 +9126,74 @@ declare class App extends PIXI.Container {
     onRightUp(a: any): void;
 
     static Credential: Credential;
-    static CombinedTextures: CombinedTexturesMap;
+    static CombinedTextures: Record<string, any>;
     static Analytics: any;
     static AnalyticsPanels: AnalyticsPanels;
     static Console: CommandConsole;
     static Cursor: any;
+    static EquipmentTextures: any;
+    static FieldWeaponTextures: any;
+    static FieldWeaponTexturesLoaded: boolean;
     static Layer: Layer;
+    static MatchTextures: any;
     static PlayerClothTextures: any;
     static PlayerTextures: any;
     static PreloaderProgress: any;
     static Stats: Stats;
-    static SupplementalTextures: any;
     static TournamentActive: boolean;
-    static TournamentMigrating: boolean;}
+    static TournamentMigrating: boolean;
+    static WeaponPreviewFiles: Map<any, any>;}
 declare namespace App {
     var UpdatePreloader: (a: any) => void;
     var GuardAudioContextResume: () => void;
     var ShowPreloaderError: (a: any) => void;
     var RemovePreloader: () => void;
     var RegisterRepeatingTextures: (a: any) => void;
-    var LoadSupplementalTextures: () => Promise<void>;
+    var SupplementalTextureFiles: {
+        reward_chest: string;
+        green_sapphire: string;
+        fists: string;
+        handgrenade_thrown: string;
+        deagle_single: string;
+        bow5: string;
+        ak47_no_clip: string;
+        ak47_clip: string;
+        barrett_clip: string;
+        dragunov: string;
+        dragunov_no_clip: string;
+        dragunov_clip: string;
+        m79cartridge: string;
+        sawedoff: string;
+        sawedoff_shell: string;
+        uzi_clip: string;
+        mac10_clip: string;
+        flakstorm: string;
+        flakstorm_no_clip: string;
+        flakstorm_clip: string;
+        annihilator_launcher: string;
+        annihilator_missile: string;
+        flakshell: string;
+        sludger: string;
+        sludger_glow: string;
+        sludgeglob: string;
+        sludgepuddle: string;
+        flakcartridge: string;
+        paint_splashes: string;
+        pb_alpha: string;
+        pb_bravo: string;
+        energy_shell_jetpack: string;
+    };
+    var SupplementalTextures: {};
+    var PendingSupplementalTextures: Map<any, any>;
+    var RequestSupplementalTexture: (a: any) => any;
+    var LoadSupplementalTextures: (a?: string[]) => Promise<void>;
+    var LoadSpriteTexture: (a: any, b?: any) => void;
+    var LoadFieldWeaponTextures: () => any;
+    var LoadEquipmentTextures: () => any;
+    var LoadMatchTextures: () => any;
+    var GetWeaponPreviewFiles: (a: any) => any;
+    var HasWeaponPreviewArt: (a: any) => any;
+    var RequestWeaponPreview: (a: any, b?: any) => Promise<any> | undefined;
     var RegisterPlayerSheet: (a: any, b?: any) => void;
     var PlayerTextureFile: (a: any) => any;
     var RequestPlayerTexture: (a: any) => any;
@@ -9648,20 +9299,13 @@ declare namespace App {
     export var CONTINUE_PROMPT_MAX_WIDTH: number;
     export var CONTINUE_PROMPT_HEIGHT: number;
     export var RESOURCE_FOLDER: string;
+    export var RuntimeAtlasFile: (a: any) => string;
     export var RESOURCES: {
         combined: {
             id: string;
             file: string;
         }[];
-        seamless: {
-            id: string;
-            file: string;
-        }[];
         player: {
-            id: string;
-            file: string;
-        }[];
-        ui: {
             id: string;
             file: string;
         }[];
