@@ -13899,9 +13899,9 @@ declare class WeaponPredictionController {
     pendingFirePredictionSeq: any;
     lastHitAt: any;
     switchFireSupported: boolean | undefined;
-    serverFire: boolean | undefined;
     triggerAt: number | undefined;
     triggerTick: any;
+    serverFire: boolean | undefined;
     throwCharge: any;
     flightState: {} | undefined;
     steeringInput: {
@@ -13949,6 +13949,7 @@ declare class WeaponPredictionController {
     finishReload /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     presentReload /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     prepare(a: any, b: number | undefined, c: any, d?: any): any;
+    burstGuidedMissile(a: any): void;
     acceptThrowState(a: any): void;
     updateThrow(a: any, b: any, c: any, d: any, e?: number, f?: boolean): void;
     fireThrow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
@@ -14444,6 +14445,7 @@ declare class Manager extends PIXI.EventEmitter {
     _processSyncOp(a: any): boolean;
     _processStateOp(a: any, b?: boolean): boolean;
     _processUpdateOp(a: any, b?: boolean): boolean;
+    presentSimulatedPose(a: any): void;
     recordRemoteHitSnapshot /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     applyExternalForceUpdate /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     recordRemoteHitClock(a: any): void;
@@ -14488,10 +14490,10 @@ declare class Manager extends PIXI.EventEmitter {
     _processRemove(a: any): void;
     presentAuthoritativeTerrainStrike /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     static isSameStrike /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    flyOnInputClock /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    flyOnInputClock(a: any, b: any, c?: number): void;
     flyBulletOnInputClock /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     sweepOwnPastBody /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
-    predictProjectileBurst(a: any, b: any, c?: boolean): void;
+    predictProjectileBurst(a: any, b: any, c?: boolean, d?: number): void;
     static matchesProjectileBurst /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     attachStruckBlast(a: any): void;
     getDrawnRoot(a: any): {
