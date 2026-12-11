@@ -15026,6 +15026,7 @@ declare class Canvas extends PIXI.EventEmitter {
     updateVisibleTerrainOutlines /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     clearTerrainOutlines(): void;
     addPlayer(a: any): void;
+    addSpider(a: any): void;
     addDynamicObject(a: any): void;
     addStaticObject(a: any): void;
     areLineSegmentsOverlapping(a: any, b: any, c?: number): boolean;
@@ -15246,6 +15247,7 @@ declare class Canvas extends PIXI.EventEmitter {
 declare namespace Canvas {
     var ZOMBIE_BACKGROUND_TRANSITION_MS: number;
     var OUTLINE_CHUNK_SIZE: number;
+    var PLAYER_DRAW_DEPTH: number;
     var MAX_SIDE_SETTLE_MS: number;
     var BOLT_REPLAY_MS: number;
     var CAMERA_MOTION_TRAIL_SECONDS: number;
