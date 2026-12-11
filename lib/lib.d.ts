@@ -2594,98 +2594,7 @@ declare var UITheme: {
     patchTextRendering(): void;
     applyFontStyles(a: any): void;
 };
-declare var FontStyle: PIXI.TextStyle & {
-    LargeDefault: PIXI.TextStyle;
-    MediumBlack: PIXI.TextStyle;
-    LeaderboardColumn: PIXI.TextStyle;
-    LeaderboardData: PIXI.TextStyle;
-    LeaderboardFieldTitle: PIXI.TextStyle;
-    SmallMenuTextOrange: PIXI.TextStyle;
-    SmallMenuTextWhite: PIXI.TextStyle;
-    SmallMenuTextOrange2: PIXI.TextStyle;
-    LeaderboardPointText: PIXI.TextStyle;
-    MediumOrangeTextRegular: PIXI.TextStyle;
-    MediumOrangeText: PIXI.TextStyle;
-    MediumWhiteText: PIXI.TextStyle;
-    SmallRankingTextOrange: PIXI.TextStyle;
-    SmallErrorTextRed: PIXI.TextStyle;
-    SmallWarningTextRed: PIXI.TextStyle;
-    SmallSuccessTextRed: PIXI.TextStyle;
-    SmallClanBrowserText: PIXI.TextStyle;
-    SmallMenuTextOrange3: PIXI.TextStyle;
-    SmallMenuTextOrange4: PIXI.TextStyle;
-    SmallMenuTextWhite2: PIXI.TextStyle;
-    MediumMenuTextOrange: PIXI.TextStyle;
-    ServerListTitle: PIXI.TextStyle;
-    MenuTitle: PIXI.TextStyle;
-    SmallMenuTextYellow: PIXI.TextStyle;
-    MediumMenuTextYellow: PIXI.TextStyle;
-    CenteredInfoText: PIXI.TextStyle;
-    SmallLabelText: PIXI.TextStyle;
-    MediumMenuTextOrange2: PIXI.TextStyle;
-    SmallLabelText2: PIXI.TextStyle;
-    SmallMenuTextOrange5: PIXI.TextStyle;
-    LeaderboardOptionsText: PIXI.TextStyle;
-    DropdownItemText: PIXI.TextStyle;
-    ButtonTitle: PIXI.TextStyle;
-    ChatMessage: PIXI.TextStyle;
-    MenuData1: PIXI.TextStyle;
-    InputFieldTitle1: PIXI.TextStyle;
-    ActivityText: PIXI.TextStyle;
-    CreatedText: PIXI.TextStyle;
-    OverviewTitle: PIXI.TextStyle;
-    LeaderboardTitle: PIXI.TextStyle;
-    WeaponMenuTitle: PIXI.TextStyle;
-    InputText: PIXI.TextStyle;
-    CustomizationItemTextSmall: PIXI.TextStyle;
-    SmallLabelText3: PIXI.TextStyle;
-    VSText: PIXI.TextStyle;
-    VSLoadingText: PIXI.TextStyle;
-    VSRulesText: PIXI.TextStyle;
-    VSRulesTextTitle: PIXI.TextStyle;
-    VSRulesDescText: PIXI.TextStyle;
-    VSStartingText: PIXI.TextStyle;
-    VSPlayerLabelText: PIXI.TextStyle;
-    VSCounterText: PIXI.TextStyle;
-    ReadyBarText: PIXI.TextStyle;
-    HudTitleBarText: PIXI.TextStyle;
-    ZombieWaveLabel: PIXI.TextStyle;
-    KillSplashLabel: PIXI.TextStyle;
-    KillSplashName: PIXI.TextStyle;
-    HudMediumTextWhite: PIXI.TextStyle;
-    SmallLabelText4: PIXI.TextStyle;
-    HudMediumTextWhite2: PIXI.TextStyle;
-    KillSpreeLabel: PIXI.TextStyle;
-    KillSpreeTitle: PIXI.TextStyle;
-    KillSpreeCount: PIXI.TextStyle;
-    ConsoleText: PIXI.TextStyle;
-    ActionTableText: PIXI.TextStyle;
-    GoldCountText: PIXI.TextStyle;
-    AmmoBarText: PIXI.TextStyle;
-    StatusBarLabel: PIXI.TextStyle;
-    StatusBarValue: PIXI.TextStyle;
-    StatusBarCount: PIXI.TextStyle;
-    InputFieldText: PIXI.TextStyle;
-    WeaponItem: PIXI.TextStyle;
-    ChatBubbleText: PIXI.TextStyle;
-    SocialDropdownText: PIXI.TextStyle;
-    SocialMenuItem: PIXI.TextStyle;
-    RankingItem: PIXI.TextStyle;
-    ProfileTabText: PIXI.TextStyle;
-    CustomizationItem: PIXI.TextStyle;
-    ClanTitle: PIXI.TextStyle;
-    PVPResultTitle: PIXI.TextStyle;
-    PVPResultTitle2: PIXI.TextStyle;
-    PVPResultData: PIXI.TextStyle;
-    PVPResultDataRank: PIXI.TextStyle;
-    PVPResultDataPromo: PIXI.TextStyle;
-    PVPVSTitle: PIXI.TextStyle;
-    GameoverCountdown: PIXI.TextStyle;
-    ServerListData: PIXI.TextStyle;
-    ServerListMapName: PIXI.TextStyle;
-    PVPDesc: PIXI.TextStyle;
-    PlayerLabel: PIXI.TextStyle;
-};
+declare var FontStyle: any;
 declare var accountmenustyle: {};
 declare class AccountMenuStyle {
     static text(a: any, b?: {}): PIXI.Text;
@@ -10544,6 +10453,8 @@ declare class Player extends Agent {
     hasBandana: boolean;
     bodyPartScale: number;
     useOptimizedTextures: boolean;
+    ninjaLeftKneeOverlap: boolean;
+    ninjaRightKneeOverlap: boolean;
     clanId: any;
     clanName: any;
     audio: {
@@ -11886,6 +11797,7 @@ declare class BulletTrails {
     unflown: any;
     constructor(a: any);
     static profile(a: any): any;
+    static isBolt(a: any): boolean;
     static createProfiles(): any;
     static getTexture(): any;
     attachLayer(): void;
@@ -12211,14 +12123,14 @@ declare class WeaponPrediction {
         y: number;
         ticks: number;
     } | null;
-    static pattern(a: any, b: any, c: any, d?: {}): number | {
+    static pattern(a: any, b: any, c: any, d?: {}): boolean | {
         x: any;
         y: any;
         vx: any;
         vy: any;
     }[] | {
         x: any;
-        y: number;
+        y: any;
         vx: number;
         vy: number;
         ttl?: any;
@@ -13421,6 +13333,8 @@ declare class DamageVolumeIndex {
     isInPresentedPassage /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     raycastPresentedLeg /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any): void;
     raycastPresentedMotion /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): void;
+    static resolvePresentedMotion(a: any): void;
+    static presentedRadius(a: any): any;
     raycastPresented(a: any, b: any, c: any, d?: number, e?: any, f?: number): number;
     raycastHistorical(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
     static raycastHistoricalVolume /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): null;
@@ -13991,7 +13905,9 @@ declare class WeaponPredictionController {
     gestureSlope: (() => any) | undefined;
     gestureBody: any;
     queryFluids: any;
-    hitMotionTime: number | undefined;
+    hitMotionTime: any;
+    stepBegun: boolean | undefined;
+    replayingFlight: boolean | undefined;
     hitDiagnostics: {
         records: {}[];
         next: number;
@@ -14037,7 +13953,11 @@ declare class WeaponPredictionController {
     flightStep(): number;
     advance(a: any, b: any, c?: number, d?: any, e?: boolean, f?: any, g?: boolean): boolean;
     clearExitedPassages /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    beginStep(a: any): void;
+    prepareHitMotion(): void;
     step(a?: number): void;
+    updateVisual(a: any): void;
+    present(a: any): void;
     reconcile(a: any, b?: boolean): {
         finished: boolean;
     } | null;
@@ -14369,6 +14289,7 @@ declare class Manager extends PIXI.EventEmitter {
     remoteViewTime: number | undefined;
     remoteViewProjected: boolean | undefined;
     remoteViewLimit: any;
+    hitMotionTick: any;
     remoteViewHold: {
         ticks: number;
         fraction: number;
@@ -14483,7 +14404,9 @@ declare class Manager extends PIXI.EventEmitter {
     recordPresentedHitMotion /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): void;
     rebuildHitMotionBoxes /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     sampleRemoteHitMotion /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): any;
-    prepareProjectileHitMotion(a: any): void;
+    getShotViewTick(): any;
+    prepareProjectileHitMotion(a: any, b?: boolean): void;
+    prepareActorHitMotion /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     updateRemoteViewHold /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
         ticks: number;
         fraction: number;
@@ -14591,6 +14514,7 @@ declare class Manager extends PIXI.EventEmitter {
     onUpdateObject(a: any): void;
     applyPhysicsUpdate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any): void;
     preparePresentationSmoothing(a: any): void;
+    static seedRoundPresentation(a: any): void;
     capturePhysicsPresentation /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     isActorPresentationVisible(a: any): boolean;
     static isPresentationBodyInView /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
@@ -14868,6 +14792,8 @@ declare class Canvas extends PIXI.EventEmitter {
     corpseFlames: any;
     localBulletSpawnPoint: PIXI.Point | undefined;
     localBulletSpawnOrigin: PIXI.Point | undefined;
+    heldReplays: any[] | undefined;
+    endingBolts: any[] | undefined;
     deagleSpawnPoint: PIXI.Point | undefined;
     deagleSpawnOrigin: PIXI.Point | undefined;
     arrowTrailLaunchPoint: PIXI.Point | undefined;
@@ -15076,6 +15002,14 @@ declare class Canvas extends PIXI.EventEmitter {
     getShotMuzzle(a: any): any;
     alignBulletSpawn(a: any, b?: any, c?: any): void;
     static isPredictedWeapon(a: any): any;
+    startFlightReplay(a: any): boolean;
+    finishFlightReplay(a: any): void;
+    presentBolt({ sprite: a, offset: b, p: c }: {
+        offset: any;
+        p: any;
+        sprite: any;
+    }): any;
+    presentFlightReplays(): void;
     alignBoltFlight(a: any): void;
     alignDeagleBulletSpawn(a: any, b?: any, c?: any): void;
     getPistolMuzzle(a: any): any;
@@ -15172,6 +15106,7 @@ declare namespace Canvas {
     var ZOMBIE_BACKGROUND_TRANSITION_MS: number;
     var OUTLINE_CHUNK_SIZE: number;
     var MAX_SIDE_SETTLE_MS: number;
+    var BOLT_REPLAY_MS: number;
     var CAMERA_MOTION_TRAIL_SECONDS: number;
     var CAMERA_MOTION_MAX_PIXELS: number;
     var CAMERA_MOTION_RESPONSE: number;
@@ -21622,7 +21557,7 @@ declare class CommandConsole extends PIXI.Container {
     teamChat: boolean | undefined;
     commandMode: boolean | undefined;
     constructor();
-    log /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    log(a: any, b?: number, c?: boolean): void;
     cancelFade(a?: boolean): void;
     update(): void;
     getInputY(): any;
@@ -21642,10 +21577,14 @@ declare class CommandConsole extends PIXI.Container {
     reset(): void;
     linkInterpreter(a: any): void;
     unlinkInterpreter(a: any): void;
+    static createText /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    static createSystemLine /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Container<PIXI.ContainerChild>;
     static normalizeTextSize(a: any): number;
 }
 declare namespace CommandConsole {
     var DEFAULT_TEXT_SCALE: number;
+    var LINE_HEIGHT: number;
+    var SYSTEM_ACCENT: number;
     var MIN_TEXT_SIZE: number;
     var MAX_TEXT_SIZE: number;
     var FontMessage: {
