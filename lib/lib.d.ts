@@ -11798,6 +11798,7 @@ declare class BulletTrails {
     constructor(a: any);
     static profile(a: any): any;
     static isBolt(a: any): boolean;
+    static replaysLaunch(a: any): boolean;
     static createProfiles(): any;
     static getTexture(): any;
     attachLayer(): void;
@@ -12117,26 +12118,14 @@ declare class WeaponPrediction {
         y: any;
     };
     static describe(a: any): any;
+    static updateCharge /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): false | null;
     static random(a: any): () => number;
     static recoil /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
         x: number;
         y: number;
         ticks: number;
     } | null;
-    static pattern(a: any, b: any, c: any, d?: {}): boolean | {
-        x: any;
-        y: any;
-        vx: any;
-        vy: any;
-    }[] | {
-        x: any;
-        y: any;
-        vx: number;
-        vy: number;
-        ttl?: any;
-        armTTL?: any;
-        r?: number | undefined;
-    }[];
+    static pattern(a: any, b: any, c: any, d?: {}): any;
 }
 declare namespace WeaponPrediction {
     var flakFuse: (a: any, b: any, c?: number) => {
@@ -12145,7 +12134,22 @@ declare namespace WeaponPrediction {
         ttl: number;
         armTTL: number;
     };
+    var TICK_TIMED: Set<string>;
+    var UNMONITORED: Set<string>;
     var PROJECTILES: Set<string>;
+    var CARRY: {
+        X75: number;
+        FlameThrower: number;
+        Sludger: number;
+    };
+    var CHARGES: {
+        Bow: number;
+        Sludger: number;
+    };
+    var DOUBLE_CLICK_MS: number;
+    var CHARGED_SPEED_LOSS: number;
+    var RELEASE_TICKS: number;
+    var TICK_RELOADS: Set<string>;
     var THROWABLES: Set<string>;
     var MELEE_REACH: number;
     var CHAINSAW_RAY: {
@@ -13457,6 +13461,10 @@ declare class PhysicsWorker {
         sweep: null;
     } | undefined;
     networkProjectionManifold: any;
+    steeredVelocity: {
+        x: number;
+        y: number;
+    } | undefined;
     localInteractionQueue: any[] | undefined;
     localInteractions: Map<any, any> | undefined;
     hasAccelerators: boolean | undefined;
@@ -13828,7 +13836,11 @@ declare class WeaponPredictionController {
         endTick: any;
     } | null;
     reloadHeld: boolean;
+    triggerHeld: boolean;
     held: boolean;
+    histories: any[];
+    flights: any[];
+    steering: Float64Array<ArrayBuffer>;
     sweep: {
         rayMaskBits: number;
         hit: boolean;
@@ -13885,11 +13897,18 @@ declare class WeaponPredictionController {
     };
     fluidQuery: (b: any) => boolean;
     pendingFirePredictionSeq: any;
-    lastHitAt: number | undefined;
+    lastHitAt: any;
     switchFireSupported: boolean | undefined;
     serverFire: boolean | undefined;
     triggerAt: number | undefined;
+    triggerTick: any;
     throwCharge: any;
+    flightState: {} | undefined;
+    steeringInput: {
+        x: number;
+        y: number;
+        held: boolean;
+    } | undefined;
     localContactRay: {
         p1: {};
         p2: {};
@@ -13915,12 +13934,41 @@ declare class WeaponPredictionController {
     } | undefined;
     constructor(a: any);
     acceptState(a: any): void;
-    prepare /** @param {any} a @param {any} [c] */(a: any, b?: number, c?: any): any;
+    static createWeapon(a: any): {
+        next: number;
+        nextTick: number;
+        used: boolean;
+        lastShot: number;
+        spec: any;
+        lastPressTime: number;
+        tensionStarted: null;
+        releaseTension: null;
+    };
+    presentTrigger /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    updateCharge /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+    finishReload /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    presentReload /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    prepare(a: any, b: number | undefined, c: any, d?: any): any;
     acceptThrowState(a: any): void;
     updateThrow(a: any, b: any, c: any, d: any, e?: number, f?: boolean): void;
     fireThrow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
     addPredictedRigid(a: any): void;
+    releaseHistory(a: any): void;
     recordThrowMotion /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    recordMotion /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    correctFlight(a: any, b: any, c: any, d: any, { x: e, y: f, vx: g, vy: h, r: k, w: l }: {
+        r: any;
+        vx: any;
+        vy: any;
+        w: any;
+        x: any;
+        y: any;
+    }): number;
+    reconcileFlight(a: any, b: any, c: any, d?: boolean): boolean;
+    recordFlights(): void;
+    sweepProvisionalActors /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    steeringAt(a: any): any;
+    recordSteering /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     reconcileThrow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): null;
     projectParticleUpdate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
     hasBashTarget(a: any): boolean;
@@ -13980,6 +14028,9 @@ declare class WeaponPredictionController {
 declare namespace WeaponPredictionController {
     var MaxFlightProjectionTicks: number;
     var STOP_AT_ACTORS: number;
+    var RigidKinds: Set<string>;
+    var SteeringTicks: number;
+    var TouchingResidual: number;
     var ParticleMotionFields: string[];
     var BASH_RETRY_DELAY: number;
 }
@@ -15667,6 +15718,7 @@ declare class ShockRifleTailRope extends PIXI.MeshRope {
     alphaDrop: number;
     eventMode: string;
     renderAboveTarget: boolean;
+    burst: any;
     constructor(a: any, b?: any);
     getTargetPosition(): {
         x: number;
@@ -20353,6 +20405,7 @@ declare namespace RPGRocket {
 declare function ShockRifleBullet(a: any): void;
 declare namespace ShockRifleBullet {
     export var Update: (a: any, b?: any) => void;
+    export var Steer: (a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any) => any;
     var _68: {
         onRemove: {
             audio: Howl;
