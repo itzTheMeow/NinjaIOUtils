@@ -7227,10 +7227,13 @@ declare class SpiderSprite {
     row: any;
     deadFor: number | undefined;
     alive: boolean | undefined;
+    carrierOffsetX: number | undefined;
+    carrierOffsetY: number | undefined;
+    carrierId: any;
     constructor(a: any);
     setRow(a: any): void;
     markMissing(): void;
-    update(a: any): boolean;
+    update(a: any, b?: any, c?: any): boolean;
     updateBodySpring /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     updateLegs /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     destroy(): void;
@@ -14389,6 +14392,7 @@ declare class Manager extends PIXI.EventEmitter {
         [StateChange.Agent.INSERTION]: () => boolean;
         [StateChange.Agent.MESSAGE]: (a: any, b?: any) => false | undefined;
         [StateChange.Agent.HOSTILE]: (a: any, b?: any) => boolean;
+        [StateChange.Agent.WEB_SLOW]: (a: any, b?: any) => void;
     } | undefined;
     stateChangeModelMap: {
         [StateChange.Model.PAINT_IMPACT]: (a: any) => null;
@@ -15027,6 +15031,7 @@ declare class Canvas extends PIXI.EventEmitter {
     clearTerrainOutlines(): void;
     addPlayer(a: any): void;
     addSpider(a: any): void;
+    popSpider /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     addDynamicObject(a: any): void;
     addStaticObject(a: any): void;
     areLineSegmentsOverlapping(a: any, b: any, c?: number): boolean;
@@ -20949,7 +20954,7 @@ declare class PredictionController {
     };
     getPredictedCrouchForce /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
     isHoldingObjectiveThrow /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    getPredictedGroundRollForce /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    getPredictedGroundRollForce(a: any, b: any, c?: any): number;
     isPredictedStandingJetActive /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     prepareJetPrediction /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     acceptAuthoritativeJetState /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
@@ -20973,7 +20978,7 @@ declare class PredictionController {
     updatePredictedGrounded /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     resetGroundContactPrediction(): void;
     hasGroundContact(a: any): boolean;
-    getPredictedHorizontalForce(a: any, b: any, c: any, d: any, e?: any): any;
+    getPredictedHorizontalForce(a: any, b: any, c: any, d: any, e?: any, f?: any): any;
     getPredictedJumpHorizontalForce /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
     getLatencyCompensatedTarget /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     capProjectedCorrectionForSmoothing /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
@@ -21072,6 +21077,7 @@ declare var statechange: {}, StateChange: {
         BURN: number;
         BALL_CHARGE: number;
         SLUDGE: number;
+        WEB_SLOW: number;
     };
     Model: {
         RANGE: number;
