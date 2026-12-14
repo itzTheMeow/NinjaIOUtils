@@ -10687,8 +10687,7 @@ declare class Player extends Agent {
     secondaryGearSway: number | undefined;
     reloadAnimationStopped: boolean | undefined;
     weaponBashFrame: number | undefined;
-    weaponRollPoseJustEnded: 0 | boolean | undefined;
-    weaponRollPoseActive: number | undefined;
+    weaponRollPoseActive: boolean | undefined;
     runSwingWeight: number | undefined;
     runSwingPhase: any;
     runSwingParts: any[] | undefined;
@@ -12255,6 +12254,7 @@ declare namespace WeaponPrediction {
 }
 declare var projectilephysics: {};
 declare class ProjectilePhysics {
+    static fluidDensity /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     static spawnRadius(a: any, b?: number): number;
     static safeSpawn /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
         x: any;
@@ -13348,20 +13348,14 @@ declare class DamageVolumeIndex {
         x: number;
         y: number;
     };
-    projectionAnchor: {
-        x: number;
-        y: number;
-        vx: number;
-        vy: number;
-    };
     viewTolerance: number;
     viewShiftY: number;
     viewShiftX: number;
     boundMotionSegmentReport: (b: any, c?: any, d?: any, e?: any) => any;
     latestHistoryTick: any;
     motionReport: any;
-    motionFractionOffset: number | undefined;
-    motionFractionScale: number | undefined;
+    motionFractionOffset: any;
+    motionFractionScale: any;
     activeRayP1: any;
     activeRayP2: any;
     activeRayReport: any;
@@ -13398,16 +13392,17 @@ declare class DamageVolumeIndex {
     hasPublishedPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     findPublishedTick(a: any, b: any, c?: any): any;
     sampleBufferedPose(a: any, b: any, c: any, d: any, e?: any): boolean;
-    sampleBufferedPoseAt(a: any, b: any, c: any, d: any, e?: boolean, f?: any): boolean;
+    sampleBufferedPoseAt(a: any, b: any, c: any, d: any, e?: boolean, f?: any, g?: boolean): boolean;
     setViewShift /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     missesBoundedView /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any): boolean;
     raycastBufferedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g?: number, h?: any): boolean;
     raycastBufferedBoundary /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any): void;
-    sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
-    sampleProjectedPoseAt(a: any, b: any, c: any, d: any, e: any, f?: any): boolean;
-    readPublishedPosition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any, g?: any, h?: number): boolean;
+    sampleProjectedPoseAt(a: any, b: any, c: any, d: any, e: any, f?: any, g?: any): boolean;
+    advanceProjection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    readPublishedPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     static projectedTicks /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number;
-    raycastProjectedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: number): boolean;
+    raycastProjectedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: number, l?: any, m?: number, n?: any): boolean;
     static querySweepCandidates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static sweepBodyFraction(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any, m?: {
         sweep: null;
@@ -13424,12 +13419,12 @@ declare class DamageVolumeIndex {
     static motionIntersection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number | null;
     static recordPresentedPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     static samplePresentedMotion /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
-    isInPresentedPassage /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    raycastPresentedLeg /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any): void;
-    raycastPresentedMotion /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): void;
+    isInPresentedPassage(a: any, b: any, c: any, d?: number): boolean;
+    raycastPresentedLeg /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any): void;
+    raycastPresentedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: number): void;
     static resolvePresentedMotion(a: any): void;
     static presentedRadius(a: any): any;
-    raycastPresented(a: any, b: any, c: any, d?: number, e?: any, f?: number): number;
+    raycastPresented(a: any, b: any, c: any, d?: number, e?: any, f?: number, g?: number): number;
     raycastHistorical(a: any, b: any, c: any, d: any, e: any, f?: number): boolean;
     static raycastHistoricalVolume /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): null;
     removeFromCells(a: any): void;
@@ -13440,7 +13435,7 @@ declare class DamageVolumeIndex {
     forEachAABBCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     queryAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     queryAABBEntry(a: any): void;
-    querySweptCircle(a: any, b: any, c: any, d: any, e?: number, f?: any, g?: any, h?: number): any[];
+    querySweptCircle(a: any, b: any, c: any, d: any, e?: number, f?: any, g?: any, h?: number, k?: number, l?: number, m?: any, n?: number): any[];
     querySweptCircleEntry(a: any): void;
     addSweepHit /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     static compareSweepHits /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
@@ -13470,6 +13465,7 @@ declare namespace DamageVolumeIndex {
     var SWEEP_EPSILON: number;
     var SERVER_TICK_MS: number;
     var HISTORY_TICKS: number;
+    var MAX_SWEEP_DISTANCE: number;
     var MAX_VIEW_BUFFER_TICKS: number;
     var HISTORY_POSE_STRIDE: number;
     var POSE_VOLUME_STRIDE: number;
@@ -13675,7 +13671,7 @@ declare class PhysicsWorker {
     destroyBody(a: any): void;
     queryActorDamage(a: any, b: any, c: any, d?: any, e?: number): void;
     clearExitedParticlePassage(a: any, b: any, c?: any): void;
-    isInParticlePassage(a: any, b: any, c?: any): boolean;
+    isInParticlePassage(a: any, b: any, c?: any, d?: number): boolean;
     raycastBullet /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): false | {
         body: any;
         p: any;
@@ -13683,6 +13679,7 @@ declare class PhysicsWorker {
         normal: any;
         frac: any;
     };
+    sweepActorHits /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
     raycastBulletHits(a: any, b: any, c: any, d?: boolean, e?: any, f?: number): any;
     raycast(a: any, b: any, c: any, d?: boolean, e?: boolean): false | {
         p: any;
@@ -14091,7 +14088,7 @@ declare class WeaponPredictionController {
     hasPredictedTimedRecoil /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     flightStep(): number;
     advance(a: any, b: any, c?: number, d?: any, e?: boolean, f?: any, g?: boolean): boolean;
-    clearExitedPassages /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    clearExitedPassages(a: any, b: any, c: any, d?: number): void;
     beginStep(a: any): void;
     prepareHitMotion(): void;
     step(a?: number): void;
@@ -14423,6 +14420,7 @@ declare class Manager extends PIXI.EventEmitter {
     bufferedRemoteView: boolean | undefined;
     contactHitTimeline: boolean | undefined;
     releaseRemoteContactHandler: ((a: any, b?: any, c?: any) => void) | undefined;
+    ownerInputSnapshotTick: boolean | undefined;
     ownerInputTickOffset: number | undefined;
     remoteSnapshotStep: number | undefined;
     remoteSnapshotTime: any;
