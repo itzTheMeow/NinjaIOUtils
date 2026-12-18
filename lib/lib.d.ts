@@ -1317,6 +1317,393 @@ declare class AchievementCelebration extends PIXI.Container {
     finish(): void;
     static elastic(a: any): number;
 }
+declare var physicscontacts: {};
+declare class PhysicsContacts {
+    world: any;
+    physics: any;
+    callback: any;
+    listener: any;
+    mixing: boolean;
+    pending: any[];
+    transient: Set<any>;
+    dispatching: boolean;
+    constructor(a: any, b?: any);
+    enableMaterialMixing(): void;
+    mixRestitution /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number;
+    listen(a: any): void;
+    enableFiltering(): void;
+    resolve(a: any): any;
+    begin /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    impact /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): void;
+    end /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    remove(a: any): void;
+    collect(): void;
+    flush(): void;
+    destroy(): void;
+}
+declare var physicsterrain: {};
+declare class PhysicsTerrain {
+    world: any;
+    tiles: Set<any>;
+    dirty: boolean;
+    nodes: Map<any, any> | null | undefined;
+    constructor(a: any);
+    add /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    remove(a: any): void;
+    static covered /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
+        start: number;
+        end: number;
+    } | null;
+    vertex /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    boundary(a: any): void;
+    static adjacent /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static compatible /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    static local /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        x: number;
+        y: number;
+    };
+    install(a: any): void;
+    rebuild(): void;
+}
+declare namespace PhysicsTerrain {
+    var WELD: number;
+}
+declare var physicsquery: {};
+declare class PhysicsQuery {
+    world: any;
+    b: any;
+    origin: any;
+    translation: any;
+    bounds: any;
+    filter: any;
+    lower: any;
+    upper: any;
+    vertices: any[];
+    crossings: any[];
+    hitPoint: {
+        x: number;
+        y: number;
+    };
+    hitNormal: {
+        x: number;
+        y: number;
+    };
+    reportRay: (c: any) => any;
+    limit: number;
+    reportOverlap: (c: any) => boolean;
+    nested: PhysicsQuery | undefined;
+    mask: any;
+    category: any;
+    visit: any;
+    fixtures: any;
+    x: any;
+    y: any;
+    dx: number | undefined;
+    dy: number | undefined;
+    pointTest: boolean | undefined;
+    constructor(a: any, b?: any);
+    checkVertex /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    reportFixture(a: any, b: any, c: any, d: any, e?: any, f?: any): any;
+    reportVertices(): void;
+    faceFraction /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): null;
+    acquire /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
+    closest(): boolean;
+    reportClosest /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+    ray(a: any, b: any, c?: any, d?: number): void;
+    overlap(a: any, b: any, c: any, d: any, e?: any): void;
+    destroy(): void;
+}
+declare var physicsjoint: {};
+declare class PhysicsJoint {
+    physics: any;
+    id: any;
+    m_bodyA: any;
+    m_bodyB: any;
+    m_localAnchor1: {
+        x: any;
+        y: any;
+    };
+    m_localAnchor2: {
+        x: any;
+        y: any;
+    };
+    m_referenceAngle: any;
+    m_lowerAngle: any;
+    m_upperAngle: any;
+    m_collideConnected: boolean;
+    m_enableLimit: boolean;
+    m_enableMotor: boolean;
+    m_maxMotorTorque: any;
+    m_motorSpeed: any;
+    m_userData: any;
+    static SPEED: any;
+    static TORQUE: any;
+    static MOTOR_ENABLED: any;
+    static LIMIT_ENABLED: any;
+    static LIMITS: any;
+    static WAKE: any;
+    constructor(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any);
+    GetJointAngle(): any;
+    SetUserData(a: any): void;
+    GetBodyA(): any;
+    GetBodyB(): any;
+    GetAnchorA(): {
+        x: any;
+        y: any;
+    };
+    GetAnchorB(): {
+        x: any;
+        y: any;
+    };
+    anchor /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        x: any;
+        y: any;
+    };
+    GetUserData(): any;
+    GetLowerLimit(): any;
+    GetUpperLimit(): any;
+    IsLimitEnabled(): boolean;
+    IsMotorEnabled(): boolean;
+    GetMotorSpeed(): any;
+    GetMotorTorque(): any;
+    SetLimits(a?: number, b?: number): void;
+    EnableLimit(a: any): void;
+    EnableMotor(a: any): void;
+    SetMaxMotorTorque(a: any): void;
+    SetMotorSpeed(a: any): void;
+    static awake(a: any): any;
+}
+declare var physicsimpacts: {};
+declare class PhysicsImpacts {
+    world: any;
+    physics: any;
+    rounds: Set<any>;
+    actors: Set<any>;
+    after: {};
+    origin: any;
+    travel: any;
+    proxy: any;
+    checkPath: (c: any) => -1 | 0;
+    blocked: boolean;
+    actorProxy: any;
+    round: any;
+    surface: any;
+    constructor(a: any, b?: any);
+    track(a: any): void;
+    prepare(): void;
+    discrete /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    continuous /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    trackRound /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    finish(a: any): void;
+    bounceActor /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    bounce /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    reflect /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any): void;
+    destroy(): void;
+}
+declare var entitycategory: {};
+declare const EntityCategory: {
+    STATIC_WORLD: number;
+    DYNAMIC_WORLD: number;
+    OPEN_WORLD: number;
+    BARRIER: number;
+    AGENT: number;
+    BULLET: number;
+    LIMB: number;
+    ITEM: number;
+    LOCAL: number;
+    ZONE: number;
+    ENTITY: number;
+    GRENADE: number;
+    BRIDGE: number;
+    PARTICLE: number;
+    OBJECTIVE: number;
+    THROWN: number;
+    BOT: number;
+    ITEM_BARRIER: number;
+    BOT_BULLET: number;
+    LOCAL2: number;
+    PLASMA: number;
+    THROWN_GRENADE: number;
+}, MaskBits: {};
+declare var actorshapes: {};
+declare class ActorShapes {
+    static definitions /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static build /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
+        damping: number;
+        parts: any[];
+    };
+    static attachLegacy /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): null;
+}
+declare namespace ActorShapes {
+    var cache: any[];
+}
+declare var shapeoptions: {};
+declare var ShapeOptions: {
+    NONE: number;
+    CIRCLE: number;
+    RECTANGLE: number;
+    ROUNDED_RECT: number;
+    PLAYER: number;
+    COMPOUND: number;
+    PARTICLE: number;
+    ZOMBIE: number;
+};
+declare var gameshape: {};
+declare var GameShape: {
+    BASE: number;
+    CIRCLE: number;
+    POLYGON: number;
+    RECTANGLE: number;
+};
+declare var physicsconstants: {}, PC: {
+    GRAVITY: {
+        x: number;
+        y: number;
+    };
+    PM_RATIO: number;
+    TEMPO_SCALE: number;
+};
+declare var gamebodybuilder: {};
+declare class GameBodyBuilder {
+    static create(a: any, b: any, c: any, d?: boolean): any;
+    static shapes /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+}
+declare var physicsworld: {};
+declare class PhysicsBatch {
+    b: any;
+    stride: any;
+    run: any;
+    ptr: number;
+    capacity: number;
+    count: number;
+    view: Float64Array<any> | null | undefined;
+    constructor(a: any, b?: any, c?: any);
+    data(): Float64Array<any> | null | undefined;
+    reserve(a: any): Float64Array<any> | null | undefined;
+    append(): Float64Array<any> | null | undefined;
+    body(a: any, b: any, c: any, d?: number, e?: number, f?: number): void;
+    motor(a: any, b: any, c?: number, d?: number): void;
+    flush(): void;
+    destroy(): void;
+}
+declare class PhysicsWorld {
+    id: any;
+    substeps: number;
+    motors: PhysicsBatch | null;
+    bodyWrites: PhysicsBatch | null;
+    manifoldBatch: PhysicsBatch | null;
+    botRays: PhysicsBatch | null;
+    stepSeconds: number;
+    scratch: any;
+    queryFilter: any;
+    entities: Map<any, any>;
+    bodies: Map<any, any>;
+    damped: Set<any>;
+    stateBuffer: any;
+    stateView: any;
+    freeSlots: any[];
+    slotCount: number;
+    fullUpdate: boolean;
+    shapes: Map<any, any>;
+    contacts: PhysicsContacts;
+    terrain: PhysicsTerrain;
+    impacts: PhysicsImpacts | null;
+    nextId: number;
+    query: PhysicsQuery | undefined;
+    state: Float64Array<any> | null | undefined;
+    static initialize(a: any): any;
+    constructor(a: any, b?: number, c?: boolean);
+    createGameBody /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    configureActor /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    setAngularVelocity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    createBody(a: any, b: any, c?: {}): any;
+    addShape(a: any, b: any, c?: {}, d?: any): any;
+    bodyRecord(a: any): any;
+    setDamping(a: any, b: any, c: any, d: any, e?: any, f?: any): void;
+    writeTransform /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    writeVelocity /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    applyForce(a: any, b: any, c: any, d: any, e?: any): void;
+    setFriction /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    setProneSupport /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    releaseGeometry(a: any): void;
+    removeShape(a: any): void;
+    setQueryOnly /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    destroyBody(a: any): void;
+    setJointFrame /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    createJoint(a: any, b: any, c: any, d: any, e?: {}): any;
+    createLocalJoint /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): null;
+    destroyJoint(a: any): void;
+    castClosest(a: any, b: any, c: any, d?: number, e?: number): boolean;
+    acquireQuery(a: any, b: any, c: any, d?: boolean): any;
+    castRay(a: any, b: any, c: any, d?: number, e?: number): void;
+    queryAABB(a: any, b: any, c: any, d: any, e: any, f?: number, g?: number): void;
+    applyDamping(a: any, b?: any): void;
+    step(a: any): void;
+    trackState(a: any): void;
+    stateData(): any;
+    readBuffered /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
+    scratchView(): Float64Array<any>;
+    readState /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
+    static unpack /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
+    destroy(): void;
+
+    static physics: any;
+    static ready: any;}
+declare namespace PhysicsWorld {
+    var QUERY_BIT: number;
+}
+declare var physicsrig: {};
+declare class PhysicsRig {
+    parts: any[];
+    world: PhysicsWorld | undefined;
+    constructor(a: any);
+    createGameBody(a: any): any;
+    createLocalJoint /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): PhysicsJoint | null;
+    bottom(a: any): number;
+    releaseOnFloor /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    step(a: any): void;
+    destroy(): void;
+}
+declare class PhysicsRigBody {
+    handle: any;
+    isRig: boolean;
+    userData: string;
+    position: {
+        x: any;
+        y: any;
+    };
+    angle: any;
+    m_linearVelocity: {
+        x: any;
+        y: any;
+    };
+    m_angularVelocity: any;
+    state: {};
+    poseChanged: boolean | undefined;
+    velocityChanged: boolean | undefined;
+    spinChanged: boolean | undefined;
+    constructor(a: any, b?: any);
+    GetUserData(): string;
+    GetPosition(): {
+        x: any;
+        y: any;
+    };
+    GetLinearVelocity(): {
+        x: any;
+        y: any;
+    };
+    GetAngle(): any;
+    GetAngularVelocity(): any;
+    IsAwake(): boolean;
+    GetContactList(): null;
+    SetPositionAndAngle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    SetPosition(a: any): void;
+    SetAngle(a: any): void;
+    SetLinearVelocity(a: any): void;
+    SetAngularVelocity(a: any): void;
+    write(a: any): void;
+    read(a: any): void;
+}
 declare var visualizer: {};
 declare class Visualizer extends PIXI.Container {
     widthPx: any;
@@ -1350,7 +1737,7 @@ declare class Visualizer extends PIXI.Container {
     interactive: boolean;
     menuRingInner: PIXI.Graphics;
     menuRingOuter: PIXI.Graphics;
-    world: any;
+    world: PhysicsRig | undefined;
     bodyFactory: any;
     canvas: Canvas | undefined;
     weaponAppearanceReady: Promise<boolean> | null | undefined;
@@ -7003,6 +7390,7 @@ declare class Box2DDebugDraw extends FastDebugLineRenderer {
     lowerX: number;
     upperY: number;
     upperX: number;
+    drawMatchFixture: (b: any) => boolean;
     constructor(a: any);
     update /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     setViewport(a: any): void;
@@ -7015,7 +7403,7 @@ declare class Box2DDebugDraw extends FastDebugLineRenderer {
     drawPolygon /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     drawEdge /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     drawBodyVelocity(a: any): void;
-    static createLegend(): PIXI.Text;
+    static createLegend(a: any): any;
 }
 declare namespace Box2DDebugDraw {
     var StaticBody: number;
@@ -8471,19 +8859,12 @@ declare class ClientPerformanceTracker {
         maxMs: number | null;
     };
     record(a: any, b: any, c: any, d: any, e?: number): any;
+    format(a: any): string;
     static round(a: any, b?: number): number;
 }
 declare namespace ClientPerformanceTracker {
     var REPORT_INTERVAL_MS: number;
 }
-declare var physicsconstants: {}, PC: {
-    GRAVITY: {
-        x: number;
-        y: number;
-    };
-    PM_RATIO: number;
-    TEMPO_SCALE: number;
-};
 declare var editorsession: {};
 declare class EditorSession {
     static listen(a: any): () => void;
@@ -9649,13 +10030,6 @@ declare function Paintball(a: any): void;
 declare function PaintLine(a: any): void;
 declare function PaintballGunPrefab(a: any): void;
 declare function LineGunPrefab(a: any): void;
-declare var gameshape: {};
-declare var GameShape: {
-    BASE: number;
-    CIRCLE: number;
-    POLYGON: number;
-    RECTANGLE: number;
-};
 declare var gameobject: {};
 declare class GameObject {
     id: any;
@@ -9696,31 +10070,6 @@ declare class GameObject {
     static isFiniteNumber(a: any): boolean;
     static clamp /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number;
 }
-declare var entitycategory: {};
-declare const EntityCategory: {
-    STATIC_WORLD: number;
-    DYNAMIC_WORLD: number;
-    OPEN_WORLD: number;
-    BARRIER: number;
-    AGENT: number;
-    BULLET: number;
-    LIMB: number;
-    ITEM: number;
-    LOCAL: number;
-    ZONE: number;
-    ENTITY: number;
-    GRENADE: number;
-    BRIDGE: number;
-    PARTICLE: number;
-    OBJECTIVE: number;
-    THROWN: number;
-    BOT: number;
-    ITEM_BARRIER: number;
-    BOT_BULLET: number;
-    LOCAL2: number;
-    PLASMA: number;
-    THROWN_GRENADE: number;
-}, MaskBits: {};
 declare var ghost: {};
 declare class Ghost {
     id: any;
@@ -9797,6 +10146,50 @@ declare namespace Ghost {
     };
     export { _j as Audio };
 }
+declare var physicsmath: {};
+declare class PhysicsVector {
+    x: number;
+    y: number;
+    constructor(a?: number, b?: number);
+    Set /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    SetV(a: any): void;
+    SetZero(): void;
+    Copy(): PhysicsVector;
+    Multiply(a: any): void;
+}
+declare class PhysicsBounds {
+    lowerBound: PhysicsVector;
+    upperBound: PhysicsVector;
+    constructor(a?: number, b?: number, c?: number, d?: number);
+    Contains(a: any): boolean;
+    TestOverlap(a: any): boolean;
+    Combine /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+}
+declare class PhysicsRotation {
+    col1: PhysicsVector;
+    col2: PhysicsVector;
+    constructor();
+    Set(a: any, b?: number, c?: number): void;
+}
+declare class PhysicsTransform {
+    position: PhysicsVector;
+    R: PhysicsRotation;
+    constructor();
+}
+declare const PhysicsMath: {
+    Vec2: typeof PhysicsVector;
+    Bounds: typeof PhysicsBounds;
+    Transform: typeof PhysicsTransform;
+    linearSlop: number;
+    maxTranslation: number;
+    maxRotation: number;
+    linearSleepTolerance: number;
+    angularSleepTolerance: number;
+    worldPoints(): {
+        m_normal: PhysicsVector;
+        m_points: PhysicsVector[];
+    };
+};
 declare var quadmesh: {};
 declare class QuadMesh extends PIXI.Mesh {
     constructor(a: any);
@@ -10298,32 +10691,8 @@ declare class Agent extends GameObject {
     addEmitter(a: any): void;
     removeEmitter(a: any): void;
 }
-declare var terrainseams: {};
-declare class TerrainSeams {
-    physics: any;
-    category: any;
-    slop: any;
-    pointSlop: number;
-    normalDot: number;
-    world: any;
-    boundary: {};
-    featureEdge: {};
-    feature: {
-        x: number;
-        y: number;
-        vertex: boolean;
-    };
-    rival: {
-        x: number;
-        y: number;
-        vertex: boolean;
-    };
-    points: {
-        x: number;
-        y: number;
-    }[];
-    heads: null[];
-    tails: null[];
+declare var terrainmovement: {};
+declare class TerrainMovement {
     static hasCeilingContact /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     static groundFollowState(a: any): any;
     static supportVelocity /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): null;
@@ -10334,14 +10703,12 @@ declare class TerrainSeams {
     static groundFollowWalkWeight(a: any): number;
     static groundFollowSlopeWeight(a: any): number;
     static groundFollowLength /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number;
-    static groundFollowAlignment /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): 1 | null;
     static groundFollowLengthWeight(a: any): number;
     static followGroundVelocity /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): boolean;
     static groundFollowRay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | null;
     static groundFollowFace /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     static groundFollowEdge /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    static groundFollowFixture(a: any): boolean;
-    static groundFollowExterior /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static surfaceAt /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
     static groundFollowContinuous /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): boolean;
     static updateCrouchAngle(a: any, b: any, c: any, d: any, e?: number): boolean;
     static updateProneSupport(a: any): boolean;
@@ -10349,31 +10716,16 @@ declare class TerrainSeams {
     static getProneAngle(a: any, b: any, c: any, d: any, e?: number, f?: boolean, g?: boolean, h?: number): any;
     static getSwimSlope(a: any): number;
     static proneSupportRay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | null;
-    static setRollAngle /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    static setRollAngle /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
     static setRollAngleStep /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    static rollSurfacePose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): boolean;
+    static rollSurfacePose /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any): boolean;
+    static spansRoll /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
     static rollSurfaceFixture(a: any): boolean;
     static rollSurfaceVertex /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): void;
     static rollSurfaceRay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | null;
     static rollSupportRay /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): -1 | 0;
+    static proneBounds /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     static rollSupport /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): number;
-    constructor(a: any, b?: any);
-    eligible(a: any): any;
-    collides /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    filter(a: any): boolean;
-    hidden /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    ownCircle /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
-    ownEmbeddedCircle /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
-    buried /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): boolean;
-    setCirclePlane /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): void;
-    closestPoint /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
-    contains /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
-    covers /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
-    orderContacts(a: any): void;
-    compatible /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    edge /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    parameter /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number;
-    recoverFeatures /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
 
     static ceilingManifold: any;
     static ceilingSupport: any;
@@ -10383,6 +10735,28 @@ declare class TerrainSeams {
     static proneManifold: any;
     static proneRay: any;
     static rollScratch: any;}
+declare var matchshape: {};
+declare class MatchShape {
+    m_type: number;
+    m_radius: any;
+    m_p: {
+        x: any;
+        y: any;
+    } | undefined;
+    m_centroid: {
+        x: number;
+        y: number;
+    } | undefined;
+    m_vertexCount: number | undefined;
+    m_vertices: {}[] | undefined;
+    m_normals: {}[] | undefined;
+    constructor(a: any);
+    SetAsOrientedBox(a: any, b: any, c: any, d?: number): void;
+    polygon(a: any): void;
+    GetType(): number;
+    ComputeAABB /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    TestPoint /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+}
 declare var actorhitboxes: {};
 declare class ActorHitboxes {
     static proneSlopeLowering /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
@@ -10684,6 +11058,7 @@ declare class Player extends Agent {
         x: number;
         y: number;
     } | undefined;
+    static get geometry(): any;
     constructor(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: string, m?: boolean);
     applyLoadedAppearance(a: any): void;
     setHostile(a: any): void;
@@ -10786,7 +11161,10 @@ declare class Player extends Agent {
         animating: {};
         local: boolean;
         active: boolean;
-        posePosition: any;
+        posePosition: {
+            x: number;
+            y: number;
+        };
     };
     presentBufferedPose(a: any): void;
     present(a: any, b: any, c: any, d?: boolean): void;
@@ -12280,6 +12658,8 @@ declare namespace Animation {
     var TOSS_RIGHT: string;
     var WEAPON_BASH_LEFT: string;
     var WEAPON_BASH_RIGHT: string;
+    var hasUprightJump: (a: any) => boolean;
+    var isFloorJump: (a: any, b?: any, c?: any) => boolean;
     var DURATIONS: {};
     var REPEAT: {};
     var ARM_PAIRS: {};
@@ -13254,6 +13634,49 @@ declare class SludgeFlow {
     static prepare(a: any): any;
     static solve /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
 }
+declare var matchmanifold: {};
+declare class MatchManifold {
+    world: any;
+    b: any;
+    transform: any;
+    p: any;
+    q: any;
+    cache: any;
+    px: number | undefined;
+    py: number | undefined;
+    cos: number | undefined;
+    sin: number | undefined;
+    best: any;
+    skin: any;
+    static local(): {
+        m_type: number;
+        m_pointCount: number;
+        m_localPoint: PhysicsVector;
+        m_localPlaneNormal: PhysicsVector;
+        m_points: {
+            m_localPoint: PhysicsVector;
+            m_id: {
+                key: number;
+            };
+        }[];
+    };
+    static worldPoints(): {
+        m_normal: PhysicsVector;
+        m_points: PhysicsVector[];
+    };
+    static copy /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static project /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    constructor(a: any, b?: any);
+    prepare(a: any): void;
+    read(a: any): void;
+    evaluate(a: any): void;
+    evaluateAt(a: any, b: any, c: any, d: any, e: any, f?: any): void;
+    enqueue /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    static reach(a: any): any;
+    geometry(a: any): any;
+    collide /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    destroy(): void;
+}
 declare var damagevolumeindex: {};
 declare class DamageVolumeIndex {
     cellSize: number;
@@ -13265,7 +13688,6 @@ declare class DamageVolumeIndex {
     sweepHitPool: any[];
     historySnapshots: any[];
     historicalVolume: {
-        fixture: null;
         worldCenter: {
             x: number;
             y: number;
@@ -13277,12 +13699,7 @@ declare class DamageVolumeIndex {
         halfWidth: number;
         halfHeight: number;
         skinRadius: number;
-        lowerX: number;
-        lowerY: number;
-        upperX: number;
-        upperY: number;
     };
-    boundRaycastEntry: (a: any) => void;
     boundAABBEntry: (a: any) => void;
     boundSweepEntry: (a: any) => void;
     boundBufferedSweepReport: (b: any, c?: any, d?: any, e?: any) => void;
@@ -13312,6 +13729,12 @@ declare class DamageVolumeIndex {
     motionReport: any;
     motionFractionOffset: any;
     motionFractionScale: any;
+    rayDX: number | undefined;
+    rayDY: any;
+    raySideTolerance: number | undefined;
+    rayInverseX: number | undefined;
+    rayInverseY: number | undefined;
+    activeRayIgnoredGroup: any;
     activeRayP1: any;
     activeRayP2: any;
     activeRayReport: any;
@@ -13338,7 +13761,7 @@ declare class DamageVolumeIndex {
     markAllDirty(): void;
     synchronize(): void;
     synchronizeEntry(a: any): void;
-    synchronizePoseDefinition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    synchronizePoseDefinition /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     ensureHistorySnapshotCapacity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     captureHistory(a: any): void;
     updateHistoryVelocity /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
@@ -13359,6 +13782,7 @@ declare class DamageVolumeIndex {
     readPublishedPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     static projectedTicks /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number;
     raycastProjectedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: number, l?: any, m?: number, n?: any): boolean;
+    static shapesOverlap /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
     static querySweepCandidates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static sweepBodyFraction(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any, m?: {
         sweep: null;
@@ -13386,7 +13810,7 @@ declare class DamageVolumeIndex {
     removeFromCells(a: any): void;
     visitCell /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     forEachRayCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    raycast(a: any, b: any, c: any, d?: number, e?: boolean): any;
+    raycast(a: any, b: any, c: any, d?: number, e?: boolean, f?: any): any;
     raycastEntry(a: any): void;
     forEachAABBCandidate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     queryAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
@@ -13399,11 +13823,13 @@ declare class DamageVolumeIndex {
     static raycastVolume(a: any, b: any, c: any, d?: number): boolean;
     static raycastVolumeLocal /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): boolean;
     static pointInVolume /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    static segmentIntersectsAABB /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): boolean;
+    static segmentIntersectsAABB(a: any, b: any, c: any, d: any, e: any, f: any, g?: number): boolean;
+    static rayIntersectsBounds /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any): boolean;
     static toVolumeLocal /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): null;
     static circleOverlapsVolume /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     static sweepCircleVolume /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number | null;
-}
+
+    static shapeSweep: ShapeSweep;}
 declare namespace DamageVolumeIndex {
     var LocalPoint: {
         x: number;
@@ -13449,10 +13875,14 @@ declare namespace DamageVolumeIndex {
     };
 }
 declare var physicsworker: {};
-declare const b2WorldManifold: any, b2ContactListener: any, b2DestructionListener: any, b2Filter: any, b2BodyType: any;
+declare const BodyType: Readonly<{
+    STATIC: 0;
+    KINEMATIC: 1;
+    DYNAMIC: 2;
+    PARTICLE: 3;
+}>;
 declare class PhysicsWorker {
     corpseContactManifold: any;
-    terrainSeams: TerrainSeams | null;
     _expSet: Set<any>;
     count: number;
     onMessage: any;
@@ -13461,11 +13891,18 @@ declare class PhysicsWorker {
     world: any;
     boundExplosionQueryResult: (a: any) => boolean;
     boundParticleQueryResult: (a: any) => boolean;
-    contactListener: any;
-    destructionListener: any;
+    destructionListener: {
+        SayGoodbyeJoint: (a: any) => void;
+        SayGoodbyeFixture(): void;
+    };
     beginManifold: any;
-    preManifold: any;
     particleSweepPosition: any;
+    contactListener: {
+        BeginContact: (a: any) => void;
+        EndContact: (a: any) => void;
+        PreSolve: (a: any) => void;
+        PostSolve(): void;
+    };
     bodyFactory: any;
     MsgMap: (() => void)[];
     packedUpdateBatch: {
@@ -13530,6 +13967,7 @@ declare class PhysicsWorker {
         p1: any;
         p2: any;
         blocked: boolean;
+        closestOnly: boolean;
         rayMaskBits: number;
         ReportFixture(d: any): -1 | 0;
     } | undefined;
@@ -13563,12 +14001,16 @@ declare class PhysicsWorker {
     kinematics: {} | undefined;
     particles: {} | undefined;
     entities: {} | undefined;
-    anchors: {} | undefined;
-    joints: {} | undefined;
+    anchors: any;
+    anchorJoints: any;
+    joints: any;
     forcesApplied: any[] | undefined;
     expList: any[] | undefined;
     corpseCuts: Set<any> | undefined;
     debugValidateContacts: boolean | undefined;
+    static get geometry(): any;
+    createWorld(): any;
+    static contactPoints(): any;
     static getTmpVec2(a?: number, b?: number): any;
     static configureOwnerCollision /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     markOwnerCollisionBounce(a: any): void;
@@ -13655,8 +14097,10 @@ declare class PhysicsWorker {
     explosion(a: any, b: any, c?: boolean): any[];
     resetSimulation(): void;
     onDestroyJoint(a: any): void;
+    createAnchorJoint(a: any): void;
     connectBodies(a: any): void;
     disconnectBodies(a: any): void;
+    static positionCarriedObjective(a: any, b: any, c: any, d: any, e: any, f?: number): void;
     static setObjectiveGravityScale /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static setSludgedLimbGravity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static floatSludgedLimb(a: any): void;
@@ -13723,13 +14167,14 @@ declare class PhysicsWorker {
     updatePlayerLinearDamping(a: any): void;
     getPlayerDryLinearDamping /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     preparePlayerTerrainContacts(): void;
+    refreshRemotePose(a: any, b?: boolean): boolean;
     finishLocalRagdollFollow(a: any): void;
-    filterTerrainSeamContact(a: any): boolean;
     endContact(a: any): void;
     _buildContactFeedback /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
     _clearState(): void;
 
-    static _riderTranslationVec: any;}
+    static _riderTranslationVec: any;
+    static MatchWorld: any;}
 declare namespace PhysicsWorker {
     var BlastSupportSlop: number;
     var PlayerDampingStartSpeed: number;
@@ -13803,6 +14248,8 @@ declare namespace PhysicsWorker {
     };
 }
 declare class ExplosionRayCallback {
+    staticOnly: boolean;
+    closestOnly: boolean;
     rayMaskBits: number;
     fix: any;
     frac: number;
@@ -13814,6 +14261,7 @@ declare class ExplosionRayCallback {
     ReportFixture /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): -1 | 0;
 }
 declare class RaycastCallback {
+    closestOnly: boolean;
     rayMaskBits: number;
     fix: any;
     frac: number;
@@ -13831,6 +14279,7 @@ declare namespace RaycastCallback {
     var Passable: number;
 }
 declare class RaycastBulletCallback {
+    closestOnly: boolean;
     rayMaskBits: number;
     fix: any;
     frac: number;
@@ -13848,6 +14297,8 @@ declare class RaycastBulletCollectCallback {
     origin: any;
     hits: any[];
     hitPool: any[];
+    checkEmptyRay: boolean;
+    borrowHit: boolean;
     rayMaskBits: number;
     constructor(a: any);
     Set(a: any): this;
@@ -13885,6 +14336,8 @@ declare class WeaponPredictionController {
     flights: any[];
     steering: Float64Array<ArrayBuffer>;
     sweep: {
+        closestOnly: boolean;
+        borrowHit: boolean;
         rayMaskBits: number;
         hit: boolean;
         ReportFixture(b: any): -1 | 0;
@@ -13911,6 +14364,8 @@ declare class WeaponPredictionController {
         };
     };
     terrainRay: {
+        closestOnly: boolean;
+        borrowHit: boolean;
         rayMaskBits: number;
         p: null;
         gi: number;
@@ -13925,6 +14380,8 @@ declare class WeaponPredictionController {
         ReportFixture(b: any, c?: any, d?: any, e?: any): -1 | null;
     };
     spawnRaycast: (b: any, c?: any) => {
+        closestOnly: boolean;
+        borrowHit: boolean;
         rayMaskBits: number;
         p: null;
         gi: number;
@@ -14176,12 +14633,15 @@ declare class LinkGunWater {
     hitPool: any[];
     seen: Set<any>;
     onPoint: (d: any) => boolean;
+    onContains: (d: any) => boolean;
+    inside: boolean;
     onEntry: (d: any, e?: any, f?: any, g?: any) => any;
     onSolid: (d: any) => -1 | 0;
     blocked: boolean;
     onFan: (d: any, e?: any, f?: any, g?: any) => any;
     fanFraction: any;
     onTarget: (d: any) => boolean;
+    poolBody: any;
     fluids: any;
     entities: any;
     owner: any;
@@ -14190,7 +14650,7 @@ declare class LinkGunWater {
     static MAX_TARGETS: any;
     static strength(a: any): number;
     constructor(a: any, b?: any, c?: any);
-    contains /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    contains /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     find /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
     targets /** @param {any} a @param {any} [b] */(a: any, b?: any): any[];
     fanEnd(a: any, b?: () => number): {
@@ -14438,6 +14898,7 @@ declare class Manager extends PIXI.EventEmitter {
     weaponPresentationOwners: any[] | undefined;
     weaponPresentationPass: any;
     spentProjectiles: Map<any, any> | undefined;
+    static get geometry(): any;
     constructor(a: any);
     _initMessageMaps(): void;
     isBotActor(a: any, b?: any): boolean;
@@ -20294,7 +20755,6 @@ declare namespace X75 {
 declare function GhostBotDebris1(a: any): void;
 declare function GhostBotDebris2(a: any): void;
 declare function GhostBotDebris3(a: any): void;
-declare var b2Body: any;
 declare function TinyShrapnel(a: any): void;
 declare function Prefab(a: any): void;
 declare namespace Prefab {
@@ -20764,20 +21224,9 @@ declare namespace ModelEvent {
     var SURFACE: string;
     var ZOMBIE_WAVE: string;
 }
-declare var shapeoptions: {};
-declare var ShapeOptions: {
-    NONE: number;
-    CIRCLE: number;
-    RECTANGLE: number;
-    ROUNDED_RECT: number;
-    PLAYER: number;
-    COMPOUND: number;
-    PARTICLE: number;
-    ZOMBIE: number;
-};
 declare var rayparticle: {};
 declare class RayParticle {
-    m_type: any;
+    m_type: 3;
     cat: number;
     mask: any;
     id: any;
@@ -20795,11 +21244,11 @@ declare class RayParticle {
 }
 declare var shapeplayer: {};
 declare class ShapePlayer {
-    static Create /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static Create /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
 }
 declare var shapezombie: {};
 declare class ShapeZombie {
-    static Create /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static Create /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
 }
 declare var shapecircle: {};
 declare class ShapeCircle {
@@ -20819,27 +21268,20 @@ declare namespace ShapeCompound {
         y: number;
     }[];
 }
-declare var bodyfactory: {}, b2Vec2: any, b2AABB: any, b2BodyDef: any;
-declare var b2FixtureDef: any, b2FilterData: any, b2Fixture: any, b2World: any, b2PolygonShape: any, b2CircleShape: any, b2Joint: any, b2RevoluteJointDef: any, b2WeldJointDef: any;
+declare var bodyfactory: {}, b2Vec2: any, b2AABB: any;
 declare var BodyFactory: {
     forWorld: (a: any) => any;
-    free: (a: any) => void;
-    createBody: (a: any) => RayParticle | {
-        GetPosition: () => {
-            x: any;
-            y: any;
-        };
-        GetUserData: () => any;
-        GetAngle: () => any;
-        GetType: () => 0;
-    };
+    free: (a: any) => any;
+    createBody: (a: any) => any;
     getBodyDef: (a: any) => any;
-    createRagdoll: (a: any, b: any, c?: number) => number;
+    createRagdoll: (a: any, b: any, c?: number) => {
+        scale: number;
+    };
     joinBodies: (a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any) => any;
     weldJoinBodies: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
     createJoint: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
 } & {
-    ShapeMap: (typeof ShapePlayer | null)[];
+    ShapeMap: (typeof ShapeCircle | null)[];
 };
 declare var playerevent: {}, PlayerEvent: {
     WIN_DM: string;
@@ -21910,6 +22352,415 @@ declare namespace ErrorReporter {
     var reported: boolean;
     var getContext: any;
 }
+declare var matchbody: {};
+declare class MatchBody {
+    m_world: any;
+    m_type: any;
+    m_userData: any;
+    m_fixtureList: any;
+    nativeState: any;
+    m_prev: any;
+    m_next: any;
+    m_jointList: any;
+    m_contactList: any;
+    m_fixtureCount: number;
+    m_fixturesDirty: boolean;
+    contactRevision: number;
+    m_xf: PhysicsTransform;
+    m_sweep: {
+        localCenter: PhysicsVector;
+        c: PhysicsVector;
+        c0: PhysicsVector;
+        a: any;
+        a0: any;
+    };
+    m_linearVelocity: PhysicsVector;
+    m_angularVelocity: any;
+    m_force: PhysicsVector;
+    m_torque: number;
+    m_gravityScale: any;
+    m_linearDamping: any;
+    m_angularDamping: any;
+    m_isAwake: boolean;
+    active: boolean;
+    bullet: boolean;
+    fixedRotation: boolean;
+    allowSleep: boolean;
+    massDirty: boolean;
+    mass: number;
+    inverseMass: number;
+    inverseInertia: number;
+    m_impulseRevision: any;
+    m_impulseStep: any;
+    constructor(a: any, b?: any, c?: any, d?: any);
+    GetType(): any;
+    GetUserData(): any;
+    SetUserData(a: any): void;
+    GetNext(): any;
+    GetContactList(): any;
+    GetFixtureList(): any;
+    GetJointList(): any;
+    GetPosition(): PhysicsVector;
+    GetAngle(): any;
+    GetTransform(): PhysicsTransform;
+    GetLinearVelocity(): PhysicsVector;
+    SetLinearVelocity(a: any): void;
+    GetAngularVelocity(): any;
+    SetAngularVelocity(a?: number): void;
+    GetLinearDamping(): any;
+    SetLinearDamping(a: any): void;
+    GetAngularDamping(): any;
+    SetAngularDamping(a: any): void;
+    GetGravityScale(): any;
+    SetGravityScale(a: any): void;
+    IsBullet(): boolean;
+    SetBullet(a: any): void;
+    IsFixedRotation(): boolean;
+    SetFixedRotation(a: any): void;
+    IsSleepingAllowed(): boolean;
+    SetSleepingAllowed(a: any): void;
+    IsAwake(): boolean;
+    SetAwake(a: any): void;
+    IsActive(): boolean;
+    SetActive(a: any): void;
+    ShouldCollide(a: any): boolean;
+    CreateFixture(a: any): any;
+    addShape(a: any, b: any, c?: any): any;
+    fixtureChanged(a: any): void;
+    removeContacts(a: any): void;
+    DestroyFixture(a: any): void;
+    readMass /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    GetMass(): number;
+    get m_invMass(): number;
+    get m_invI(): number;
+    GetWorldCenter(): PhysicsVector;
+    GetWorldPoint(a: any): null;
+    GetWorldVector(a: any): PhysicsVector;
+    GetWorldPoint_Out /** @param {any} a @param {any} [b] */(a: any, b?: any): null;
+    GetLocalPoint(a: any): PhysicsVector;
+    SetPosition /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    SetAngle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    SetPositionAndAngle(a: any, b: any, c?: boolean, d?: number, e?: number): void;
+    SynchronizeFixtures(): void;
+    ClearForces(): void;
+    ApplyForce /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    ApplyTorque(a: any): void;
+    ApplyImpulse /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+}
+declare class MatchFixture {
+    m_body: any;
+    m_userData: any;
+    m_filter: {
+        categoryBits: any;
+        maskBits: any;
+        groupIndex: null;
+    };
+    geometry: any;
+    m_shape: MatchShape;
+    m_aabb: PhysicsBounds;
+    m_density: any;
+    m_friction: any;
+    m_restitution: any;
+    m_isSensor: boolean;
+    m_proxy: any;
+    nativeShape: any;
+    m_next: any;
+    minRestitution: boolean;
+    constructor(a: any, b?: any, c?: any, d?: any);
+    GetType(): number;
+    GetBody(): any;
+    GetUserData(): any;
+    SetUserData(a: any): void;
+    GetShape(): MatchShape;
+    GetAABB(): PhysicsBounds;
+    GetNext(): any;
+    GetDensity(): any;
+    GetFriction(): any;
+    SetFriction(a: any): void;
+    GetRestitution(): any;
+    SetRestitution(a: any): void;
+    IsSensor(): boolean;
+    SetSensor(a: any): void;
+    GetFilterData(): {
+        categoryBits: any;
+        maskBits: any;
+        groupIndex: null;
+    };
+    SetFilterData(a: any): void;
+    SyncFilterData(): void;
+    TestPoint(a: any): any;
+    createProxy(): void;
+    syncBounds(a: any): void;
+    DestroyProxy(): void;
+    Destroy(): void;
+}
+declare var matchbroadphase: {};
+declare class MatchBroadPhase {
+    solver: any;
+    categories: number;
+    m_proxyCount: number;
+    nextId: number;
+    categoryCounts: Uint32Array<ArrayBuffer>;
+    dynamic: Set<any>;
+    changed: Set<any>;
+    refresh: boolean;
+    batch: any[];
+    candidates: any[];
+    collect: (b: any) => boolean;
+    visit: (b: any) => boolean;
+    manager: any;
+    current: any;
+    constructor(a: any);
+    CreateProxy /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        fixture: null;
+        category: number;
+        id: number;
+        aabb: any;
+    };
+    DestroyProxy(a: any): void;
+    setCategory /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    UpdateProxyFilter(a: any): void;
+    MoveProxy2 /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    TestOverlap /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    GetProxyCount(): number;
+    UpdatePairs(a: any): void;
+    queryBatch(): void;
+    destroy(): void;
+}
+declare namespace MatchBroadPhase {
+    var PADDING: number;
+}
+declare var matchcontacts: {};
+declare class MatchContacts {
+    solver: any;
+    world: any;
+    m_broadPhase: any;
+    free: any;
+    m_contactFilter: any;
+    m_contactListener: any;
+    constructor(a: any);
+    FindNewContacts(): void;
+    static ownerImmune /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    allows /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    find /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    AddPair /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    Destroy(a: any, b?: boolean): void;
+    Collide(): void;
+    update /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    impact /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+}
+declare class MatchContactEdge {
+    contact: any;
+    prev: any;
+    next: any;
+    other: any;
+    constructor(a: any);
+    link /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    unlink(a: any): void;
+}
+declare class MatchContact {
+    m_nodeA: MatchContactEdge;
+    m_nodeB: MatchContactEdge;
+    m_prev: any;
+    m_next: any;
+    m_manifold: {
+        m_type: number;
+        m_pointCount: number;
+        m_localPoint: PhysicsVector;
+        m_localPlaneNormal: PhysicsVector;
+        m_points: {
+            m_localPoint: PhysicsVector;
+            m_id: {
+                key: number;
+            };
+        }[];
+    };
+    m_oldManifold: {
+        m_type: number;
+        m_pointCount: number;
+        m_localPoint: PhysicsVector;
+        m_localPlaneNormal: PhysicsVector;
+        m_points: {
+            m_localPoint: PhysicsVector;
+            m_id: {
+                key: number;
+            };
+        }[];
+    };
+    m_isEnabled: any;
+    m_isSensor: any;
+    revisionA: number | undefined;
+    sensorRevisionA: any;
+    sensorTouching: any;
+    sensorRevisionB: any;
+    constructor();
+    GetFixtureA(): any;
+    GetFixtureB(): any;
+    GetNext(): any;
+    IsTouching(): any;
+    IsEnabled(): any;
+    SetEnabled(a: any): void;
+    IsSensor(): any;
+    SetSensor(a: any): void;
+    sensorOverlap(): any;
+    GetManifold(): {
+        m_type: number;
+        m_pointCount: number;
+        m_localPoint: PhysicsVector;
+        m_localPlaneNormal: PhysicsVector;
+        m_points: {
+            m_localPoint: PhysicsVector;
+            m_id: {
+                key: number;
+            };
+        }[];
+    };
+    GetWorldManifold(a: any): void;
+}
+declare var matchsolver: {};
+declare class MatchSolver {
+    source: any;
+    worker: any;
+    sweep: any;
+    b: any;
+    broadPhase: MatchBroadPhase;
+    fluidCategories: number;
+    staticCategories: number;
+    contacts: MatchContacts;
+    pending: Set<any>;
+    moved: Set<any>;
+    moving: Set<any>;
+    jointsDirty: boolean;
+    native: PhysicsWorld | null;
+    hitPosition: {
+        x: number;
+        y: number;
+    };
+    checkShot: (d: any) => false | undefined;
+    shotNearby: boolean;
+    gx: any;
+    gy: any;
+    manifolds: MatchManifold | null | undefined;
+    constructor(a: any, b?: any, c?: any);
+    usableTriangle(a: any): boolean;
+    overlaps /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
+    changed(a: any): void;
+    deferBody /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    poseChanged(a: any): void;
+    syncQueries(): void;
+    testPoint /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    volumeQuery(a: any, b?: number): any;
+    rayCast /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    queryPoint(a: any, b: any, c?: number): void;
+    queryAABB /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    removeJoint(a: any): void;
+    remove(a: any): void;
+    create(a: any): void;
+    syncJoint(a: any): void;
+    syncPose(a: any): void;
+    write /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    read /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    preSolve /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    preContinuous /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    impact /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    prepareBodies(): void;
+    prepare(): void;
+    step(a: any): void;
+    destroy(): void;
+}
+declare var matchworld: {};
+declare class MatchWorld {
+    batchMotors: boolean;
+    gravity: any;
+    m_bodyList: any;
+    lastBody: any;
+    m_jointList: any;
+    m_contactList: any;
+    m_stepRevision: number;
+    m_bodyCount: number;
+    m_jointCount: number;
+    m_contactCount: number;
+    locked: boolean;
+    matchSolver: MatchSolver;
+    m_contactManager: MatchContacts;
+    destructionListener: any;
+    queryBounds: PhysicsBounds | undefined;
+    constructor(a: any, b: any, c: any, d?: boolean);
+    static worldPoints(): {
+        m_normal: PhysicsVector;
+        m_points: PhysicsVector[];
+    };
+    SetContactListener(a: any): void;
+    SetContactFilter(a: any): void;
+    SetDestructionListener(a: any): void;
+    SetGravity(a: any): void;
+    GetGravity(): any;
+    GetBodyList(): any;
+    GetJointList(): any;
+    GetContactList(): any;
+    GetBodyCount(): number;
+    GetJointCount(): number;
+    GetContactCount(): number;
+    GetProxyCount(): number;
+    IsLocked(): boolean;
+    createGameBody(a: any, b: any, c?: boolean): any;
+    addShape /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
+    configureActor /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    setAngularVelocity /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    destroyBody(a: any): void;
+    CreateBody(a: any): any;
+    createBody /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    DestroyBody(a: any): void;
+    createLocalJoint(a: any, b: any, c: any, d: any, e: any, f?: {}): any;
+    linkJoint /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    unlinkJoint /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    DestroyJoint(a: any): void;
+    Step(a: any): void;
+    ClearForces(): void;
+    RayCast /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    QueryPoint /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    QueryAABB /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    QueryShape /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+}
+declare var shapesweep: {};
+declare class ShapeSweep {
+    physics: any;
+    input: any;
+    movingProxy: any;
+    fixedProxy: any;
+    point: any;
+    motion: {
+        start: any;
+        end: any;
+        q1: any;
+        q2: any;
+    };
+    fixed: {
+        start: any;
+        end: any;
+        q1: any;
+        q2: any;
+    };
+    distance: any;
+    proxyA: any;
+    proxyB: any;
+    pointsA: Float64Array<ArrayBuffer>;
+    pointsB: Float64Array<ArrayBuffer>;
+    relativePosition: any;
+    relativeRotation: any;
+    path: any;
+    parts: number | undefined;
+    constructor(a: any);
+    testPoint /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    setProxy(a: any, b: any, c?: any): boolean;
+    prepare /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    setInterval /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    overlaps /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean | undefined;
+    static nearEdge /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
+    test /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    cast /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    destroy(): void;
+}
 declare let app: any;
 declare var chatclient: {};
 declare class ChatClient extends PIXI.EventEmitter {
@@ -21950,5 +22801,5 @@ declare var uidpool: {};
 declare namespace UIDpool {
     var CHARSET: string[];
 }
-export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, AchieverTableRow, ActionTable, ActorHitboxes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatComposer, ChatConnectionBanner, ChatEndAnimation, ChatMessageList, ChatPanel, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanChatPanel, ClanCrest, ClanMemberList, ClanMemberRow, ClanMenu, ClanPanel, ClanPhotoPanel, ClanScrollList, ClanService, ClanTab, ClanTableRow, ClanUI, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlSurface, ControlsTab, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DailyTopTableRow, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, EmojiPicker, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FinishGrid, FinishTile, FistSprite, FitBalaclava, FitOGBodyPart, Flag, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendRow, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, GlobalRankingScrollbar, GlobalRankingTableRow, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, HudNotices, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, InvitationRow, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, KillFeed, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MedalsTab, MemberBrowserMenu, MemberDropdown, MemberDropdownActionRow, MemberMenu, MemberMenuButton, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, NoticeCard, OGHeadFits, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PVPRulesPanel, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsMessage, PhysicsWorker, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PlayerRow, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileChannelCard, ProfileChannels, ProfileDuels, ProfileMenu, ProfileScrollList, ProfileSpinner, ProfileStanding, ProfileStatGrid, ProfileWeapons, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListChip, ServerListMenu, ServerListPasswordPrompt, ServerListRow, ServerService, ServiceBase, SessionOverlay, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShopPriceTag, ShopUI, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, SkillRankingScrollbar, SkillRankingTableRow, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialBadge, SocialButton, SocialChat, SocialChatConnection, SocialHeader, SocialIconButton, SocialMemberList, SocialMemberRow, SocialMenu, SocialMenuToggleButton, SocialPopup, SocialPopupRow, SocialRow, SocialTab, SocialTabBar, SocialToast, SocialUI, SoundTab, Species, SpiderSprite, SpiderWebSprites, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamScore, TeamTrail, TerrainSeams, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, Typography, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponListItem, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponStatsScrollbar, WeaponStatsTableRow, WeaponTypeStatsScrollbar, WeaponTypeStatsTableRow, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieSurvivorTableRow, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actiontable, actorhitboxes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Body, b2BodyDef, b2BodyType, b2CircleShape, b2ContactListener, b2DestructionListener, b2Filter, b2FilterData, b2Fixture, b2FixtureDef, b2Joint, b2PolygonShape, b2RevoluteJointDef, b2Vec2, b2WeldJointDef, b2World, b2WorldManifold, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, chatpanel, checkbox, clanbrowsermenu, clanmenu, clanpanel, clanphotopanel, clanservice, clantab, clanui, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, controlsurface, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, flag, flameeffects, fontstyle, fxtextures, game, gameattribute, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, hudnotices, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, killfeed, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicsmessage, physicsworker, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilechannels, profileduels, profilemenu, profilescrolllist, profilestanding, profilestatgrid, profileweapons, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, sessionoverlay, setCookie, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapezombie, shockrifletailrope, shockwavefilter, shopui, shurikenicon, slider, sludgeflow, smoothgraphics, snowballicon, socialchat, socialmenu, socialui, socialwindows, soundtab, species, spidersprite, spiderwebsprites, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamscore, teamtrail, terrainseams, textcache, throwcharge, thumbnail, timer, touchcontrols, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, typography, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
+export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, AchieverTableRow, ActionTable, ActorHitboxes, ActorShapes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, BodyType, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatComposer, ChatConnectionBanner, ChatEndAnimation, ChatMessageList, ChatPanel, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanChatPanel, ClanCrest, ClanMemberList, ClanMemberRow, ClanMenu, ClanPanel, ClanPhotoPanel, ClanScrollList, ClanService, ClanTab, ClanTableRow, ClanUI, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlSurface, ControlsTab, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DailyTopTableRow, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, EmojiPicker, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FinishGrid, FinishTile, FistSprite, FitBalaclava, FitOGBodyPart, Flag, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendRow, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameBodyBuilder, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, GlobalRankingScrollbar, GlobalRankingTableRow, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, HudNotices, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, InvitationRow, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, KillFeed, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchBody, MatchBroadPhase, MatchContact, MatchContactEdge, MatchContacts, MatchFixture, MatchManifold, MatchShape, MatchSolver, MatchWorld, MedalsTab, MemberBrowserMenu, MemberDropdown, MemberDropdownActionRow, MemberMenu, MemberMenuButton, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, NoticeCard, OGHeadFits, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PVPRulesPanel, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsBatch, PhysicsBounds, PhysicsContacts, PhysicsImpacts, PhysicsJoint, PhysicsMath, PhysicsMessage, PhysicsQuery, PhysicsRig, PhysicsRigBody, PhysicsRotation, PhysicsTerrain, PhysicsTransform, PhysicsVector, PhysicsWorker, PhysicsWorld, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PlayerRow, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileChannelCard, ProfileChannels, ProfileDuels, ProfileMenu, ProfileScrollList, ProfileSpinner, ProfileStanding, ProfileStatGrid, ProfileWeapons, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListChip, ServerListMenu, ServerListPasswordPrompt, ServerListRow, ServerService, ServiceBase, SessionOverlay, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeSweep, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShopPriceTag, ShopUI, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, SkillRankingScrollbar, SkillRankingTableRow, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialBadge, SocialButton, SocialChat, SocialChatConnection, SocialHeader, SocialIconButton, SocialMemberList, SocialMemberRow, SocialMenu, SocialMenuToggleButton, SocialPopup, SocialPopupRow, SocialRow, SocialTab, SocialTabBar, SocialToast, SocialUI, SoundTab, Species, SpiderSprite, SpiderWebSprites, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamScore, TeamTrail, TerrainMovement, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, Typography, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponListItem, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponStatsScrollbar, WeaponStatsTableRow, WeaponTypeStatsScrollbar, WeaponTypeStatsTableRow, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieSurvivorTableRow, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actiontable, actorhitboxes, actorshapes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Vec2, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, chatpanel, checkbox, clanbrowsermenu, clanmenu, clanpanel, clanphotopanel, clanservice, clantab, clanui, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, controlsurface, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, flag, flameeffects, fontstyle, fxtextures, game, gameattribute, gamebodybuilder, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, hudnotices, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, killfeed, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, matchbody, matchbroadphase, matchcontacts, matchmanifold, matchshape, matchsolver, matchworld, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicscontacts, physicsimpacts, physicsjoint, physicsmath, physicsmessage, physicsquery, physicsrig, physicsterrain, physicsworker, physicsworld, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilechannels, profileduels, profilemenu, profilescrolllist, profilestanding, profilestatgrid, profileweapons, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, sessionoverlay, setCookie, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapesweep, shapezombie, shockrifletailrope, shockwavefilter, shopui, shurikenicon, slider, sludgeflow, smoothgraphics, snowballicon, socialchat, socialmenu, socialui, socialwindows, soundtab, species, spidersprite, spiderwebsprites, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamscore, teamtrail, terrainmovement, textcache, throwcharge, thumbnail, timer, touchcontrols, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, typography, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
 export * as PIXI from "pixi.js";
