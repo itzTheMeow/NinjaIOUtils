@@ -9775,6 +9775,9 @@ declare class Background extends PIXI.Container {
     stepHeight: number | undefined;
     varyX: number | undefined;
     varyY: number | undefined;
+    lastWidth: number | undefined;
+    lastHeight: number | undefined;
+    lastOpaque: boolean | undefined;
     constructor(a?: number, b?: number, c?: number, d?: number, e?: number, f?: number);
     setup(a?: number, b?: number, c?: number, d?: number, e?: number, f?: number): void;
     center /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -9801,7 +9804,8 @@ declare class Background extends PIXI.Container {
     generateNextChunk(): void;
     createChunk(a: any, b: any, c: any, d?: number): {
         chunkIndex: any;
-        texture: any;
+        trimTop: any;
+        texture: number;
         croppedTexture: PIXI.ContainerChild;
         sprite: number;
         repeatSprite: number;
@@ -11840,7 +11844,7 @@ declare namespace GoreRibbon {
 declare var lightningbeamshader: {};
 declare class LightningBeamShader {
     static Create(a: any): PIXI.Shader;
-    static CreateBeam /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): PIXI.Mesh<PIXI.MeshGeometry, PIXI.Shader>;
+    static CreateBeam(a: any): PIXI.Mesh<PIXI.MeshGeometry, PIXI.Shader>;
     static UpdateGeometry(a: any, b: any, c: any, d: any, e: any, f?: number): number;
 }
 declare namespace LightningBeamShader {
@@ -12127,10 +12131,10 @@ declare class FlameEffects {
     removeShot(a: any): void;
     acquire /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     isFull(): boolean;
-    flame /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): void;
+    flame(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: number): void;
     spark /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     splash /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    emit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    emit(a: any, b: any, c?: number): void;
     update(a?: number): void;
     emitSmoke(a: any): void;
     clear(): void;
@@ -15240,6 +15244,7 @@ declare class Canvas extends PIXI.EventEmitter {
         maxY: number;
     };
     projectileTrailPool: any[];
+    lightningPool: any[];
     goreDecals: any[];
     pendingEffects: any[];
     terrainGoreTextureNames: string[];
@@ -15322,6 +15327,7 @@ declare class Canvas extends PIXI.EventEmitter {
     energyBoundaryRadius: number;
     hasEnergyBoundary: boolean;
     layers: (Background | PIXI.Container<PIXI.ContainerChild> | Parallax)[];
+    scene: PIXI.Container<PIXI.ContainerChild> | undefined;
     cam: Camera;
     mouse: {
         x: number;
@@ -15331,6 +15337,12 @@ declare class Canvas extends PIXI.EventEmitter {
     lineSize: number;
     minDelta: number;
     zoomFunction: (() => void) | (() => void) | null;
+    sceneFilter: PIXI.AlphaFilter | null | undefined;
+    trialBaseline: any;
+    sampleTime: number | undefined;
+    sampleFrames: number | undefined;
+    stableWindows: number | undefined;
+    resolutionCooldown: number | undefined;
     scaleTarget: number | undefined;
     paintStepPoints: any[] | undefined;
     releaseRemotePaintStepHandler: ((a: any, b?: any, c?: any) => void) | undefined;
@@ -15340,6 +15352,9 @@ declare class Canvas extends PIXI.EventEmitter {
     presentationSuspended: boolean | undefined;
     paintLines: PaintLineLayer | undefined;
     pendingBulletSpawns: any[] | undefined;
+    fillOwners: any;
+    restoreFills: any;
+    goreCells: Map<any, any> | undefined;
     paintEffects: PaintEffects | undefined;
     flameEffects: FlameEffects | undefined;
     rocketEffects: RocketEffects | undefined;
@@ -15380,6 +15395,8 @@ declare class Canvas extends PIXI.EventEmitter {
     constructor(a?: {});
     createBackgroundLayer(): Background | PIXI.Container<PIXI.ContainerChild>;
     createGradientLayer(): Gradient | PIXI.Sprite;
+    resetSceneResolution(): void;
+    updateSceneResolution(a: any): void;
     getViewportRatio(): number;
     updateTransformedMouse(): void;
     setContainerPassive(a: any): void;
@@ -15441,6 +15458,7 @@ declare class Canvas extends PIXI.EventEmitter {
     applyProjectileHandoff(a: any, b?: boolean): void;
     onProjectileConfirmed /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     processStaticBuffer(): void;
+    batchStaticFills(): void;
     buildTerrainOutlines(): void;
     updateVisibleTerrainOutlines /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     clearTerrainOutlines(): void;
@@ -15484,6 +15502,8 @@ declare class Canvas extends PIXI.EventEmitter {
     };
     createPaintBalloonDecal /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     createTerrainGoreMesh /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
+    updateGoreCell(a: any): void;
+    indexGoreDecal(a: any): void;
     createTerrainGoreDecals(a: any, b?: number): 0 | 1;
     isTerrainContact(a: any): boolean;
     onDeadBodypartTerrainBounce /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -15594,11 +15614,11 @@ declare class Canvas extends PIXI.EventEmitter {
     getExplosionBurnTarget /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     onBurnFlameSpark(a: any): void;
     createLinkGunBeam(a: any, b: any, c: any, d: any, e?: number, f?: any, g?: any): void;
-    presentLinkGunBeam(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: any, l?: any): void;
+    presentLinkGunBeam(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: any, l?: any, m?: boolean): void;
     createEffect(a: any, b: any, c: any, d?: any): void;
     submitEffect(a: any): void;
-    presentEffects(): void;
-    presentEffect(a: any): void;
+    presentEffects(a?: boolean): void;
+    presentEffect(a: any, b?: boolean): void;
     handleLocalEffect /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     normalizeEffectPoint(a: any): {
         x: number;
@@ -15694,6 +15714,7 @@ declare namespace Canvas {
     var ELECTRIC_CORPSE_ROUTE: string[];
     var EXPLOSION_BURN_DECAY: number;
     var MAX_PROJECTILE_TRAIL_POOL_SIZE: number;
+    var MAX_LIGHTNING_POOL_SIZE: number;
     var EFFECT_SNAPSHOT_FIELDS: string[];
 }
 declare var canvasevent: {};
@@ -16305,6 +16326,7 @@ declare namespace BaseSprite {
     var CreateIndexData: (a: any) => Uint32Array<any>;
     var CreateGroupedMesh: (a: any, b?: any) => PIXI.Mesh<PIXI.Geometry, PIXI.Shader>;
     var ShaderCache: {};
+    var CombineStaticFills: (a: any) => () => void;
     var GetRotatedRectangleVertices: (a: any, b?: any) => ({
         x: any;
         y: number;
