@@ -1331,6 +1331,7 @@ declare class PhysicsContacts {
     enableMaterialMixing(): void;
     mixRestitution /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number;
     listen(a: any): void;
+    listenMatch(a: any): void;
     enableFiltering(): void;
     resolve(a: any): any;
     begin /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
@@ -1491,9 +1492,9 @@ declare class PhysicsImpacts {
     constructor(a: any, b?: any);
     track(a: any): void;
     prepare(): void;
-    discrete /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    continuous /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    trackRound /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    discrete /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    continuous /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    trackRound /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     finish(a: any): void;
     bounceActor /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     bounce /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -2204,6 +2205,7 @@ declare namespace RankingMenu {
     var clearTable: (a: any) => void;
     var weaponTitle: (a: any) => any;
     var createWeaponIcon: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
+    var fitWeaponIcon: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
     var formatShare: (a: any) => string;
     var addShareBar: (a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any) => {
         bar: PIXI.Graphics;
@@ -4772,6 +4774,8 @@ declare var particlecontainer: {};
 declare class ParticleContainer extends PIXI.Container {
     lastUpdate: number;
     terrainMesh: any;
+    collisionIndex: any;
+    collisionCells: any[];
     eventMode: string;
     spritePools: any;
     particleChildren: any[];
@@ -4795,8 +4799,10 @@ declare class ParticleContainer extends PIXI.Container {
     update(a: any): void;
     updateParticleTrails(a: any): void;
     configureVelocityStretch /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    updateVelocityStretch(a: any): void;
+    updateVelocityAppearance(a: any): void;
+    updateStretchRatios(a: any): void;
     updateCollidingParticle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    collisionCandidates /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
     checkCollision(a: any, b: any, c: any, d: any, e: any, f?: number): void;
     absorbBloodParticle /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
     clear(): void;
@@ -12154,12 +12160,8 @@ declare const FxTextures: {
     COVERAGE: number;
     textures: null;
     get(): {
-        puff: PIXI.Texture<PIXI.BufferImageSource>;
-        glow: PIXI.Texture<PIXI.BufferImageSource>;
-        size: number;
-    } | {
-        puff: PIXI.Texture<PIXI.TextureSource<any>>;
-        glow: PIXI.Texture<PIXI.TextureSource<any>>;
+        puff: any;
+        glow: any;
         size: number;
     };
     ramp(a: any, b?: any): null[];
@@ -12222,6 +12224,10 @@ declare class BulletTrails {
     idle: number;
     mesh: PIXI.Mesh<any, PIXI.TextureShader>;
     unflown: any;
+    minX: number | undefined;
+    minY: number | undefined;
+    maxX: number | undefined;
+    maxY: number | undefined;
     constructor(a: any);
     static profile(a: any): any;
     static isBolt(a: any): boolean;
@@ -12232,6 +12238,8 @@ declare class BulletTrails {
     addShot(a: any): void;
     removeShot(a: any): void;
     endAt /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    static distance /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    nearViewport /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     measure(a: any): void;
     static path(a: any): {
         px: Float32Array<any>;
@@ -12265,9 +12273,9 @@ declare class BulletTrails {
     contrailU(a: any): number;
     drawContrails(): void;
     contact /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    pathQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] @param {any} [m] @param {any} [n] @param {any} [p] @param {any} [q] @param {any} [r] @param {any} [t] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any, m?: any, n?: any, p?: any, q?: any, r?: any, t?: any): void;
+    pathQuad(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l: any, m: any, n: any, p: any, q: any, r: any, t: any, u?: number): void;
     static surfaceWidth /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): number;
-    quad(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any): void;
+    quad(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l: any, m?: any): void;
     draw(a: any, b: any, c?: any, d?: any): void;
     update(a?: number): void;
     flush(a?: number): void;
@@ -12315,7 +12323,16 @@ declare class ExplosionEffects {
     light: any;
     free: any[];
     shockwaves: any[];
+    waterCount: number;
+    limit: number;
+    reserve: number;
+    left: number | undefined;
+    top: number | undefined;
+    right: number | undefined;
+    bottom: number | undefined;
     constructor(a: any);
+    available(): number;
+    detailCount(a: any, b?: number): number;
     static profile(a: any): any;
     static createProfiles(): {
         annihilator: {
@@ -12486,7 +12503,8 @@ declare class ExplosionEffects {
     water(a: any, b: any, c: any, d: any, e: any, f?: boolean): void;
     createLayer(a: any): any;
     attachLayers(): void;
-    acquire /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] @param {any} [l] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any, l?: any): any;
+    acquire(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l: any, m?: boolean): any;
+    smokeDensity /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
     burst /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     spawnShockwave /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     spawnMushroomCloud /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
@@ -13976,7 +13994,6 @@ declare class PhysicsWorker {
         ReportFixture(d: any): -1 | 0;
     } | undefined;
     particleSweepStart: any;
-    particlesAdded: {} | undefined;
     particleWaterProbe: any;
     dynamicIndex: {
         source: any;
@@ -14000,6 +14017,7 @@ declare class PhysicsWorker {
     continuous: {} | undefined;
     contact: {} | undefined;
     fluids: {} | undefined;
+    particlesAdded: {} | undefined;
     submerged: {} | undefined;
     dynamics: {} | undefined;
     kinematics: {} | undefined;
@@ -14833,7 +14851,6 @@ declare class Manager extends PIXI.EventEmitter {
         [StateChange.Model.RANGE]: (a: any, b?: any) => boolean | null;
         [StateChange.Item.RANGE]: (a: any, b?: any) => any;
     } | undefined;
-    releaseRemoteWaterSplashHandler: ((a: any) => void) | undefined;
     releaseRemoteWaterTransitionHandler: ((a: any, b?: any, c?: any) => void) | undefined;
     linkGunWater: LinkGunWater | null | undefined;
     pendingOwnerUpdates: any[] | undefined;
@@ -14910,8 +14927,10 @@ declare class Manager extends PIXI.EventEmitter {
     getHudActorColor(a: any, b?: any, c?: number): number;
     _playWaterSplash(a: any): void;
     _onSubmerge(a: any): void;
+    claimPlayerWaterEntry(a: any): boolean;
     _onSurface(a: any): void;
     _setAuthoritativePlayerSubmerged /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    playerWaterEffect /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
     presentWaterTransition(a: any): void;
     releaseRemoteWaterTransition /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     _onLocalRaycast(a: any): void;
@@ -15181,6 +15200,7 @@ declare namespace Manager {
     var REMOTE_COLLIDER_EFFECT_MAX_WAIT_MS: number;
     var REMOTE_COLLIDER_EFFECT_TOLERANCE: number;
     var MAX_REMOTE_COLLIDER_EFFECTS: number;
+    var WATER_ENTRY_REPEAT_STEPS: number;
     var REMOTE_COLLIDER_TICK_EPSILON: number;
     var KINEMATIC_CORRECTION_FREQUENCY: number;
     var KINEMATIC_BODY_TYPE: number;
@@ -15261,7 +15281,12 @@ declare class Canvas extends PIXI.EventEmitter {
         segments: never[];
         index: null;
     };
-    terrainOutlines: any;
+    terrainOutlines: {
+        layer: number;
+        chunks: string;
+        index: any;
+        displayed: never[];
+    } | null;
     fb: {
         search: () => never[];
     };
@@ -15354,6 +15379,8 @@ declare class Canvas extends PIXI.EventEmitter {
     pendingBulletSpawns: any[] | undefined;
     fillOwners: any;
     restoreFills: any;
+    fillBatches: any[] | null | undefined;
+    dirtyFillLayers: Set<any> | null | undefined;
     goreCells: Map<any, any> | undefined;
     paintEffects: PaintEffects | undefined;
     flameEffects: FlameEffects | undefined;
@@ -15459,6 +15486,10 @@ declare class Canvas extends PIXI.EventEmitter {
     onProjectileConfirmed /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     processStaticBuffer(): void;
     batchStaticFills(): void;
+    canBatchFill(a: any): any;
+    prepareVisibleFills(): void;
+    clearVisibleFills(): void;
+    batchVisibleFills(a: any): void;
     buildTerrainOutlines(): void;
     updateVisibleTerrainOutlines /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     clearTerrainOutlines(): void;
@@ -15568,6 +15599,7 @@ declare class Canvas extends PIXI.EventEmitter {
     removeEmitter /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     requestLocalObject /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     onSubmerge(a: any): void;
+    showWaterEntry(a: any): void;
     onSurface(a: any): void;
     punchFx(a: any): void;
     explosionFx(a: any): void;
@@ -16326,7 +16358,28 @@ declare namespace BaseSprite {
     var CreateIndexData: (a: any) => Uint32Array<any>;
     var CreateGroupedMesh: (a: any, b?: any) => PIXI.Mesh<PIXI.Geometry, PIXI.Shader>;
     var ShaderCache: {};
+    var PackStaticFills: (a: any, b?: boolean) => {
+        xy: any;
+        uv: Float32Array<ArrayBuffer>;
+        colors: number;
+        triangles: number;
+    };
     var CombineStaticFills: (a: any) => () => void;
+    var FillBatch: {
+        new (a: any): {
+            attributes: {
+                aVertexPosition: PIXI.Buffer;
+                aUvs: PIXI.Buffer;
+                aColor: PIXI.Buffer;
+            };
+            x: any;
+            y: any;
+            free: any[];
+            draw(a: any, b?: any, c?: any): void;
+            release(a: any): void;
+            destroy(): void;
+        };
+    };
     var GetRotatedRectangleVertices: (a: any, b?: any) => ({
         x: any;
         y: number;
@@ -21244,6 +21297,7 @@ declare namespace ModelEvent {
     var INITIAL: string;
     var SUBMERGE: string;
     var SURFACE: string;
+    var WATER_ENTRY: string;
     var ZOMBIE_WAVE: string;
 }
 declare var rayparticle: {};
