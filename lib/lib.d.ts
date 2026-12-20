@@ -15203,6 +15203,7 @@ declare namespace Manager {
     var REMOTE_CORRECTION_SNAP_PIXELS: number;
     var REMOTE_PROJECTION_BLEND_HALF_LIFE_MS: number;
     var REMOTE_HIT_BLEND_LIMIT: number;
+    var REMOTE_BRAKE_MIN_DECELERATION: number;
     var REMOTE_PROJECTION_BLEND_SNAP: number;
     var REMOTE_PROJECTION_BLEND_STALE_MS: number;
     var REMOTE_COLLIDER_EFFECT_MAX_WAIT_MS: number;
