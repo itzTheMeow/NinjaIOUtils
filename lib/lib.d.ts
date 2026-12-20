@@ -11216,6 +11216,7 @@ declare class Player extends Agent {
     static sampleBowDraw /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     static getUprightSwimDirection(a: any): -1 | 0 | 1;
     static sampleSwimLeg /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number;
+    static sampleProceduralMotor /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number;
     static restoreRagdollPose /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static animateRagdoll(a: any, b?: boolean, c?: boolean): void;
     applyPrimaryItemDisplayScale(): void;
@@ -13806,6 +13807,7 @@ declare class DamageVolumeIndex {
     raycastProjectedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: number, l?: any, m?: number, n?: any): boolean;
     static shapesOverlap /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
     static querySweepCandidates /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static approachesTerrain /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     static sweepBodyFraction(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h: any, k: any, l?: any, m?: {
         sweep: null;
     }): number;
@@ -14148,6 +14150,8 @@ declare class PhysicsWorker {
     isPlayerProneExitBlocked /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     predictAcceleratorContact /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     updateLocalContinuousForce(a: any): void;
+    destroyRagdoll(a: any): void;
+    despawnRagdoll(a: any): void;
     remove(a: any, b: any, c?: boolean): void;
     limitParticleWaterRange /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     submergeParticle /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -14853,6 +14857,7 @@ declare class Manager extends PIXI.EventEmitter {
     } | undefined;
     releaseRemoteWaterTransitionHandler: ((a: any, b?: any, c?: any) => void) | undefined;
     linkGunWater: LinkGunWater | null | undefined;
+    deathCount: any;
     pendingOwnerUpdates: any[] | undefined;
     bufferedRemoteView: boolean | undefined;
     contactHitTimeline: boolean | undefined;
@@ -14942,6 +14947,8 @@ declare class Manager extends PIXI.EventEmitter {
         part: any;
     }): void;
     _scAgentAlive /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    limitDeadBodyparts(): void;
+    despawnCorpse(a: any): void;
     anchorRemoteCorpse(a: any): void;
     _scAgentHealth /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     presentAuthoritativeProjectileHit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -15113,6 +15120,7 @@ declare class Manager extends PIXI.EventEmitter {
     onRemoved(a: any): void;
 }
 declare namespace Manager {
+    var MAX_DEAD_BODYPARTS: number;
     var DefaultEnvironment: {
         weather: {
             precipitation: {
@@ -15296,6 +15304,7 @@ declare class Canvas extends PIXI.EventEmitter {
         onStaticObjectAdded: (a: any) => void;
         onGameObjectAdded: (a: any, b?: boolean) => void;
         onGameObjectRemoved: (a: any) => void;
+        onCorpseDespawned: (a: any) => void;
         onProjectileBurst: (a: any) => void;
         onProjectileResumed: (a: any) => void;
         onProjectileConfirmed: (a: any, b?: any) => void;
@@ -15587,6 +15596,9 @@ declare class Canvas extends PIXI.EventEmitter {
     updateSludgeLandings(a: any): void;
     clearSludgeLandings(): void;
     clearSludgeBlobs(a: any, b?: boolean): void;
+    onCorpseDespawned(a: any): void;
+    releaseCorpse /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    dissolveBodyparts /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     onGameObjectRemoved(a: any): void;
     onGameObjectContact(a: any): void;
     isFlameThrowerDamageSource(a: any): boolean;
@@ -21266,6 +21278,7 @@ declare namespace ModelEvent {
     var GAMEOBJECT_ADDED: string;
     var GAMEOBJECT_UPDATED: string;
     var GAMEOBJECT_DELETED: string;
+    var CORPSE_DESPAWNED: string;
     var PROJECTILE_BURST: string;
     var PROJECTILE_RESUMED: string;
     var PROJECTILE_CONFIRMED: string;
@@ -21485,6 +21498,10 @@ declare class PredictionController {
     walkStepY: any;
     walkStepVelocity: any;
     walkStepVelocityY: any;
+    flagInput: {
+        W: number;
+        S: number;
+    } | undefined;
     constructor(a: any, b?: {});
     reset(): void;
     clearCorrection(): void;
@@ -21522,13 +21539,9 @@ declare class PredictionController {
     getPredictedProneSlideFriction /** @param {any} a @param {any} [b] */(a: any, b?: any): number | null;
     getPredictedProneFlightFriction /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     acceptAuthoritativeUpdate /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    snapshotInput(a: any): {
-        A: boolean;
-        D: boolean;
-        W: boolean;
-        S: boolean;
-        X: boolean;
-        RM: boolean;
+    getMovementInput(): {
+        W: number;
+        S: number;
     } | null;
     isMovementInputActive(a: any): boolean;
     getVelocityX(a: any): number;
@@ -21579,8 +21592,7 @@ declare class LocalMovementPrediction {
         crawl: boolean;
         jet: boolean;
         jumpTicks: number;
-        jumpHeld: boolean;
-        grounded: boolean;
+        jumpAnimCount: number;
         rollPower: number;
         reverseRollTicks: number;
     };
