@@ -8878,6 +8878,8 @@ declare class RendererFactory {
     static GetWebGpuEnvironmentError(): Error | null;
     static LogRenderer(a: any): void;
     static UseCanvasTextureFormat(a: any): void;
+    static InstallExactBatchTextures(): void;
+    static GetBatchBindGroup /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number | PIXI.BindGroup;
     static CreateWebGl(a: any): Promise<PIXI.Application<PIXI.Renderer>>;
     static ConsumeRuntimeFallback(): boolean;
     static DisableWebGpuTemporarily(): void;
@@ -8888,6 +8890,7 @@ declare class RendererFactory {
     static Create(a: any, b?: boolean): Promise<boolean | PIXI.Application<PIXI.Renderer>>;
 }
 declare namespace RendererFactory {
+    var CollidedBatchGroups: Map<any, any>;
     var RuntimeFallbackKey: string;
     var RuntimeReportKey: string;
     var WebGpuDisabledUntilKey: string;
@@ -10383,6 +10386,7 @@ declare class JetFeetFlameRope extends PIXI.Container {
     clearNodes(): void;
     prependNode /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     compactNodes(a: any): void;
+    jumpedTo(a: any): boolean;
     update(a: any, b: any, c?: boolean): void;
     fade(): void;
     applyTextureShift(a: any): void;
@@ -10394,6 +10398,7 @@ declare namespace JetFeetFlameRope {
     var FADE_STEP: number;
     var TEXTURE_SHIFT_STEP: number;
     var NODE_SPACING: number;
+    var TELEPORT_DISTANCE: number;
     var EMISSION_INTERVAL: number;
     var NODE_LIFETIME: number;
     var BASE_FLAME_OFFSET: number;
@@ -11785,6 +11790,7 @@ declare namespace BurnFlameRope {
     var BASE_NODE_SPACING: number;
     var SEGMENT_SPACING_SCALE: number;
     var SPARK_EMISSION_SCALE: number;
+    var TELEPORT_DISTANCE: number;
     var NODE_PROFILES: {
         attachmentBlend: any;
         speedLength: number;
@@ -15977,6 +15983,7 @@ declare namespace BlackCape {
     var CONSTRAINT_ITERATIONS: number;
     var PHYSICS_CULL_PADDING: number;
     var MAX_ATTACHMENT_DELTA: number;
+    var TELEPORT_DISTANCE: number;
     var MIN_FRAME_SCALE: number;
     var MAX_FRAME_SCALE: number;
     var MAX_AMBIENT_WIND: number;
