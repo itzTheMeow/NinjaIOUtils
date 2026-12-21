@@ -11204,6 +11204,7 @@ declare class Player extends Agent {
     update /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     stopBallChargeVisual(): void;
     updateBallChargeVisual(a: any): void;
+    stopBowChargeVisual(): void;
     updateBowChargeVisual(): void;
     advanceJetFuel(a: any): void;
     advanceSimulation(a: any, b?: boolean): void;
