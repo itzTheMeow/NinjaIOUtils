@@ -466,10 +466,21 @@ declare namespace TextCache {
     export var UpdateText: (a: any, b?: any, c?: any, d?: any) => void;
     export var GetKeyForStyle: (a: any) => string;
     export var GetText: (a: any, b: any, c?: any, d?: boolean) => any;
+    export var GetKey: (a: any, b?: any, c?: any) => string;
     export var GetTexture: (a: any, b?: any, c?: any) => any;
     export var RetainTexture: (a: any) => void;
     export var ReleaseTexture: (a: any) => void;
     export var Trim: () => void;
+    export var Preloads: Map<any, any>;
+    export var Pending: any[];
+    export var PendingIndex: number;
+    export var PRELOAD_BUDGET_MS: number;
+    export var Preload: (a: any, b: any, c: any, d?: any) => void;
+    export var ReleasePreload: (a: any, b: any, c: any, d?: any) => void;
+    export var ReleasePreloads: (a: any) => void;
+    export var DropHold: (a: any) => void;
+    export var DrawPending: (a?: number) => void;
+    export var WarmStyle: (a: any, b?: any, c?: any) => void;
     export var ReleaseTree: (a: any) => void;
     export var GetTextSprite: (a: any) => any;
 }
@@ -486,11 +497,16 @@ declare class SmoothGraphics extends PIXI.Container {
     targetResolution: number;
     bakedResolution: number;
     dirty: boolean;
+    registered: boolean;
     constructor();
     get context(): PIXI.GraphicsContext;
     invalidate(): void;
+    register(): void;
+    unregister(): void;
+    onAttachedRender(): void;
     static updateAll /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    isShownUnder(a: any): boolean;
+    static release(a: any): void;
+    shownUnder(a: any): boolean | null;
     updateBake(a: any): void;
     bake /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     createBakeSource(): PIXI.Graphics;
@@ -13728,6 +13744,7 @@ declare class DamageVolumeIndex {
     boundBufferedSweepReport: (b: any, c?: any, d?: any, e?: any) => void;
     motionStartPose: {};
     motionEndPose: {};
+    priorPublishedPose: {};
     bufferedNextPose: {};
     bufferedBoundaryPose: {};
     motionStartVolume: {};
@@ -13802,7 +13819,9 @@ declare class DamageVolumeIndex {
     sampleProjectedPose(a: any, b: any, c: any, d: any, e: any, f?: any, g?: any, h?: number): boolean;
     sampleProjectedPoseAt(a: any, b: any, c: any, d: any, e: any, f?: any, g?: any): boolean;
     advanceProjection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    readPublishedPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    readPublishedPose(a: any, b: any, c: any, d?: any): boolean;
+    static projectionAcceleration(a: any, b: any, c: any, d?: number): number;
+    static projectedOffset /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): number;
     static projectedTicks /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number;
     raycastProjectedMotion(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: any, k?: number, l?: any, m?: number, n?: any): boolean;
     static shapesOverlap /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
@@ -13877,6 +13896,9 @@ declare namespace DamageVolumeIndex {
     var POSE_VOLUME_STRIDE: number;
     var INITIAL_HISTORY_CAPACITY: number;
     var MAX_PROJECTION_TICKS: number;
+    var MAX_PROJECTION_ACCELERATION: number;
+    var MAX_ACCELERATION_GAP_TICKS: number;
+    var PROJECTION_RUN_SPEED: number;
     var BLAST_PROJECTION_TICKS: number;
     var BLAST_PROJECTION_WINDOW: number;
     var VIEW_TOLERANCE: number;
@@ -13962,6 +13984,20 @@ declare class PhysicsWorker {
         sweep: null;
     } | {
         sweep: null;
+    } | undefined;
+    remotePathQuery: {
+        pose: PhysicsTransform;
+        bounds: PhysicsBounds;
+        part: PhysicsBounds;
+        input: {
+            sweepA: {
+                c0: PhysicsVector;
+                c: PhysicsVector;
+            };
+        };
+        tangentTolerance: number;
+        occupied: boolean;
+        visit: (c: any) => boolean;
     } | undefined;
     networkProjectionManifold: any;
     steeredVelocity: {
@@ -14062,6 +14098,11 @@ declare class PhysicsWorker {
     static clearRagdollAnimationState(a: any): void;
     static enableDeadRagdollSleeping(a: any): void;
     static flailDeadRagdoll /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static releaseDeathFlail(a: any): void;
+    static isRagdollAwake(a: any): boolean;
+    isCorpseDistant /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    updateDistantCorpse(a: any): void;
+    unparkCorpse(a: any): void;
     static releaseElectricDeathLimits(a: any): void;
     static settleFlailingRagdoll(a: any): void;
     static corpseReactionKind(a: any): "drag" | "leftelbowjoint" | "leftkneejoint" | "rightelbowjoint" | "rightkneejoint" | "run" | null;
@@ -14111,6 +14152,21 @@ declare class PhysicsWorker {
     };
     clipRemotePresentation(a: any, b: any, c: any, d: any, e: any, f: any, g?: any): number;
     slideRemotePresentation /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): any;
+    static createRemotePathQuery(): {
+        pose: PhysicsTransform;
+        bounds: PhysicsBounds;
+        part: PhysicsBounds;
+        input: {
+            sweepA: {
+                c0: PhysicsVector;
+                c: PhysicsVector;
+            };
+        };
+        tangentTolerance: number;
+        occupied: boolean;
+        visit: (c: any) => boolean;
+    };
+    remotePathClear /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): boolean;
     projectNetworkObjectUpdate(a: any, b: any, c: any, d?: number): boolean;
     isLocalInteractionBody(a: any, b?: any): boolean;
     recordLocalInteractions /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -14242,6 +14298,8 @@ declare namespace PhysicsWorker {
     var TimeDelta: number;
     var FUSE_HOLD_TICKS: number;
     var CorpseSides: string[];
+    var CorpseParkMargin: number;
+    var CorpseWakeMargin: number;
     var ElectricDeathPose: number[];
     var CorpseTorsoParts: string[];
     var CorpseSupportParts: string[];
@@ -14577,7 +14635,7 @@ declare class RemoteHitTimeline {
     correctionTime: number | null | undefined;
     extrapolated: any;
     constructor();
-    record(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: boolean, k?: boolean): {} | null | undefined;
+    record(a: any, b: any, c: any, d: any, e: any, f: any, g: any, h?: boolean, k?: boolean, l?: number): {} | null | undefined;
     newest(a?: number): {} | null;
     sample(a: any, b?: number, c?: {}, d?: boolean, e?: boolean): {} | null;
     samplePredicted(a: any, b?: number, c?: number, d?: {}, e?: number): {} | null;
@@ -18245,6 +18303,8 @@ declare class KillFeed extends PIXI.Container {
     moving: boolean;
     lastUpdate: number;
     constructor(a: any);
+    preloadLabel(a: any): void;
+    releaseLabel(a: any): void;
     push(a: any, b?: number): void;
     createRow(): PIXI.Container<PIXI.ContainerChild>;
     fillRow /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -18259,6 +18319,7 @@ declare namespace KillFeed {
     var TEXT_KEY: string;
     var MAX_ROWS: number;
     var MAX_CHARS: number;
+    var PRELOADED_COUNT: number;
     var ROW_HEIGHT: number;
     var ROW_PITCH: number;
     var PADDING: number;
@@ -18333,6 +18394,8 @@ declare class AmmoBar extends PIXI.Container {
     elements: PIXI.Sprite[];
     ammoCount: any;
     reloadLabelWidth: any;
+    preloadedBeltCount: number;
+    preloadedCount: number;
     shotCooldownBar: PIXI.Container<PIXI.ContainerChild>;
     shotCooldownFill: PIXI.Graphics;
     beltItemTitle: any;
@@ -18344,6 +18407,7 @@ declare class AmmoBar extends PIXI.Container {
     setShotCooldown(a: any, b: any, c: any, d?: number): void;
     setReloadProgress(a: any, b: any, c?: number): void;
     setMaxValue /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    preloadCounts(a: any): void;
     subtract(): void;
     update(): void;
     setItem(a: any): void;
@@ -18360,6 +18424,7 @@ declare class AmmoBar extends PIXI.Container {
 }
 declare namespace AmmoBar {
     var MAX_VALUE: number;
+    var MAX_PRELOADED_COUNT: number;
     var BELT_ICON_VERTICAL_OFFSET: number;
     var AMMO_ICON_X: number;
     var AMMO_ICON_Y: number;
@@ -19467,6 +19532,12 @@ declare class NoticeCard extends PIXI.Container {
     drawCard(a: any): void;
     drawMessage(a: any): void;
     setCardSize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static warmFonts(): void;
+}
+declare namespace NoticeCard {
+    var RESOLUTION: number;
+    var WARM_LABEL: string;
+    var WARM_TITLE: string;
 }
 declare class HudNotices extends PIXI.Container {
     cards: any[];
@@ -19526,6 +19597,7 @@ declare class Hud extends PIXI.Container {
     ammoBar: AmmoBar;
     goldCount: GoldCount;
     actionTable: ActionTable;
+    feedNames: Map<any, any>;
     gameoverDisplay: GameoverDisplay;
     weaponMenu: WeaponMenu;
     weaponMenuPrefersMinimized: boolean;
@@ -19697,6 +19769,7 @@ declare class Hud extends PIXI.Container {
     drawComboBar /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     addClient(a: any): void;
     removeClient(a: any): void;
+    holdFeedName /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     addSpectator(a: any): void;
     removeSpectator(a: any): void;
     updateSpectatorText(): void;
