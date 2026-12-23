@@ -10946,6 +10946,8 @@ declare class Player extends Agent {
     hasBandana: boolean;
     bodyPartScale: number;
     useOptimizedTextures: boolean;
+    leftNinjaSleeve: boolean;
+    rightNinjaSleeve: boolean;
     leftKneeOverlap: boolean;
     rightKneeOverlap: boolean;
     clanId: any;
@@ -12630,6 +12632,9 @@ declare class WeaponPrediction {
     };
     static describe(a: any): any;
     static updateCharge /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): false | null;
+    static recordHit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static sinceHit /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    static drift(a: any, b?: number): number;
     static random(a: any): () => number;
     static recoil /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
         x: number;
@@ -12658,6 +12663,7 @@ declare namespace WeaponPrediction {
         Sludger: number;
     };
     var DOUBLE_CLICK_MS: number;
+    var HIT_MEMORY_TICKS: number;
     var CHARGED_SPEED_LOSS: number;
     var RELEASE_TICKS: number;
     var TICK_RELOADS: Set<string>;
@@ -14443,25 +14449,7 @@ declare class WeaponPredictionController {
     manager: any;
     weapons: Map<any, any>;
     shots: Map<any, any>;
-    recoil: {
-        x: number;
-        y: number;
-        aimX: number | undefined;
-        aimY: number | undefined;
-        facing: null;
-        roll: any;
-        vx: any;
-        vy: any;
-        cr: any;
-        pr: any;
-        fl: boolean;
-        grounded: boolean;
-        moving: boolean;
-        slope: any;
-        id: any;
-        tick: any;
-        endTick: any;
-    } | null;
+    recoil: any;
     reloadHeld: boolean;
     triggerHeld: boolean;
     held: boolean;
@@ -14531,6 +14519,7 @@ declare class WeaponPredictionController {
     fluidQuery: (b: any) => boolean;
     pendingFirePredictionSeq: any;
     lastHitAt: any;
+    hitTicks: any[] | undefined;
     switchFireSupported: boolean | undefined;
     triggerAt: number | undefined;
     triggerTick: any;
@@ -14571,7 +14560,7 @@ declare class WeaponPredictionController {
         next: number;
         nextTick: number;
         used: boolean;
-        lastShot: number;
+        lastShotTick: undefined;
         spec: any;
         lastPressTime: number;
         tensionStarted: null;
@@ -14608,6 +14597,7 @@ declare class WeaponPredictionController {
     hasBashTarget(a: any): boolean;
     findBashTarget(a: any): boolean;
     isBashTarget /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    isCrouched(a: any): any;
     weaponPose /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
         x: number;
         y: number;
@@ -14628,7 +14618,7 @@ declare class WeaponPredictionController {
         p1: {};
         p2: {};
     };
-    fire(a: any, b: any, c: any, d: any, e?: number): void;
+    fire /** @param {any} a @param {any} b @param {any} c @param {any} d @param {any} [f] */(a: any, b: any, c: any, d: any, e?: number, f?: any): void;
     sampleGesture /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     applyRecoil(a: any, b?: any): void;
     hasPredictedTimedRecoil /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
