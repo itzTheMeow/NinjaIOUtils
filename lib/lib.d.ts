@@ -4320,6 +4320,7 @@ declare class ItemOverview extends PIXI.Container {
     containerMask: PIXI.Graphics;
     scrollbar: IOScrollbar;
     selectedId: any;
+    companionId: any;
     itemPrefix: any;
     constructor(a?: number);
     show(): void;
@@ -4328,6 +4329,7 @@ declare class ItemOverview extends PIXI.Container {
     contentHeight(): number;
     select(a: any): void;
     selectAndReveal(a: any, b?: boolean): void;
+    setCompanion(a: any): void;
     revealItem(a: any): void;
     loadItems(a: any, b: string | undefined, c: any, d: any, e?: boolean): void;
     setClassificationFilter(a: any): void;
@@ -4475,6 +4477,7 @@ declare namespace ItemPicker {
         camocape_snow: number;
         camocape_winter: number;
         cape_black: number;
+        cape_azure: number;
     };
     var Labels: {
         Head: string;
@@ -5032,6 +5035,9 @@ declare class CustomizationMenu extends Feature {
     openColorPickerForItem(a: any): void;
     closeColorPicker(): boolean;
     onCustomizationSelected(a: any): void;
+    static SlotOf(a: any, b?: any): any;
+    wearItem /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    getWornItems(a: any): any[];
     loadAssetSet(a: any): void;
     updateGearSaveButton(): void;
     createWeaponCustomization(a: any, b: any, c?: {}): {
@@ -5092,6 +5098,7 @@ declare class CustomizationMenu extends Feature {
 declare namespace CustomizationMenu {
     var PLAYER: string;
     var WEAPONS: string;
+    var PairedExtras: string[];
     var GOLD_COLOR: number;
     var SAPPHIRE_COLOR: number;
     var FOOTER: {
@@ -11257,6 +11264,205 @@ declare namespace BallCharge {
     var RISE_SPEED: number;
     var RISE_ACCELERATION: number;
 }
+declare var burningfire: {};
+declare class BurningFire extends PIXI.Mesh {
+    eventMode: string;
+    shape: any;
+    size: number;
+    phase: number;
+    lastTime: number | null;
+    originX: number;
+    originY: number;
+    unit: number;
+    rootX: number;
+    rootY: number;
+    lagX: Float32Array<ArrayBuffer>;
+    lagY: Float32Array<ArrayBuffer>;
+    spine: Float32Array<ArrayBuffer>;
+    world: PIXI.Matrix;
+    heat: number;
+    lit: boolean;
+    onRender: () => void;
+    static HasColor(a: any): boolean;
+    constructor(a: any, b?: any);
+    setLit(a: any): void;
+    locate(a: any): void;
+    writeCores /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    build(): void;
+    toWorld(a: any): PIXI.Matrix;
+    getLayer(a: any): any;
+    writeWorldQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] @param {any} [h] @param {any} [k] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any): any;
+    writeQuad /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): any;
+    updateLag /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    destroy(a: any): void;
+    static getLayout(a: any): any;
+    static getTexture(a: any): any;
+    static getHeat(): any;
+    static drawSheet(a: any): Uint8Array<ArrayBuffer>;
+}
+declare namespace BurningFire {
+    var NODES: number;
+    var MAX_TRAIL: number;
+    var TRAIL_MS: number;
+    var EXTINGUISH_MS: number;
+    var TELEPORT_DISTANCE: number;
+    var FLAME_FPS: number;
+    var FLAME_WIDTH: number;
+    var FLAME_HEIGHT: number;
+    var FLAME_COLUMNS: number;
+    var FLAME_ROWS: number;
+    var SHEET_WIDTH: number;
+    var SHEET_HEIGHT: number;
+    var Textures: any;
+    var heatMap: any;
+    var Frames: {
+        flames: number[][];
+        halo: number[];
+        eye: number[];
+        ember: number[];
+        glint: number[];
+    };
+    var Palettes: {
+        red: number[][];
+        green: number[][];
+        blue: number[][];
+        pink: number[][];
+        yellow: number[][];
+        violet: number[][];
+    };
+}
+declare var burninglimb: {};
+declare class BurningLimb extends BurningFire {
+    player: any;
+    part: any;
+    static Create(a: any): BurningLimb[];
+    static SlotKey(a: any): string;
+    constructor(a: any, b?: any, c?: any, d?: any);
+    follow(): void;
+    locate(a: any): void;
+    writeCores /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    getLayer(): any;
+    static IsSlim(a: any): boolean;
+}
+declare namespace BurningLimb {
+    var TEXTURE_SCALE: number;
+    var Slots: {
+        hands: {
+            parts: string[];
+            shape: {
+                upright: boolean;
+                halo: number;
+                haloX: number;
+                haloY: number;
+                embers: number;
+                spread: number;
+                cores: number;
+                core: {
+                    width: number;
+                    height: number;
+                    y: number;
+                };
+                tongues: {
+                    x: number;
+                    y: number;
+                    length: number;
+                    width: number;
+                    lean: number;
+                    root: number;
+                    frame: number;
+                    rate: number;
+                    offset: number;
+                }[];
+            };
+        };
+        feet: {
+            parts: string[];
+            shape: {
+                upright: boolean;
+                halo: number;
+                haloX: number;
+                haloY: number;
+                embers: number;
+                spread: number;
+                cores: number;
+                core: {
+                    width: number;
+                    height: number;
+                    y: number;
+                };
+                tongues: {
+                    x: number;
+                    y: number;
+                    length: number;
+                    width: number;
+                    lean: number;
+                    root: number;
+                    frame: number;
+                    rate: number;
+                    offset: number;
+                }[];
+            };
+        };
+    };
+    var Fit: {
+        armleftlower: {
+            left: {
+                x: number;
+                y: number;
+            };
+            right: {
+                x: number;
+                y: number;
+            };
+            slim: {
+                x: number;
+                y: number;
+            };
+        };
+        armrightlower: {
+            left: {
+                x: number;
+                y: number;
+            };
+            right: {
+                x: number;
+                y: number;
+            };
+            slim: {
+                x: number;
+                y: number;
+            };
+        };
+        legleftlower: {
+            left: {
+                x: number;
+                y: number;
+            };
+            right: {
+                x: number;
+                y: number;
+            };
+            slim: {
+                x: number;
+                y: number;
+            };
+        };
+        legrightlower: {
+            left: {
+                x: number;
+                y: number;
+            };
+            right: {
+                x: number;
+                y: number;
+            };
+            slim: {
+                x: number;
+                y: number;
+            };
+        };
+    };
+}
 declare var player: {};
 declare class Player extends Agent {
     g: {
@@ -11362,6 +11568,7 @@ declare class Player extends Agent {
         legleftupper: GameObject;
     };
     bodyparts: GameObject[];
+    limbFires: BurningLimb[];
     appearanceReady: Promise<boolean> | undefined;
     simulationWeaponX: any;
     secondaryItem: any;
@@ -12921,234 +13128,6 @@ declare namespace ExplosionEffects {
     var muzzleProfiles: any;
     var muzzleSmoke: any;
 }
-declare var fireworkeffects: {};
-declare class FireworkEffects {
-    canvas: any;
-    puffTexture: any;
-    glowTexture: any;
-    unit: number;
-    smokeLayer: any;
-    sparkLayer: any;
-    glowLayer: any;
-    smoke: any;
-    sparks: any;
-    bodyLayer: PIXI.Container<PIXI.ContainerChild>;
-    root: PIXI.Container<PIXI.ContainerChild>;
-    active: any[];
-    free: any[];
-    crackles: any[];
-    hit: {
-        x: number;
-        y: number;
-        nx: number;
-        ny: number;
-        fraction: number;
-    };
-    limit: number;
-    reduced: boolean;
-    changed: boolean;
-    mouth: {
-        x: number;
-        y: number;
-    } | undefined;
-    constructor(a: any);
-    createLayer(a: any): any;
-    attach(): void;
-    static random(a: any): () => number;
-    static bodyContext(a: any): any;
-    launch /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
-    acquire /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
-    throwSpark /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    spawnSparks /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    spawnSmoke /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    burst(a: any): void;
-    updateFirework /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    updateFountain /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    updateParticles /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    update(a?: number): void;
-    clear(): void;
-}
-declare namespace FireworkEffects {
-    var FOUNTAIN: number;
-    var ARROW: number;
-    var SHELL: number;
-    var PEONY: number;
-    var RING: number;
-    var WILLOW: number;
-    var CRACKLE: number;
-    var PATTERNS: number;
-    var MAX_ACTIVE: number;
-    var MAX_PARTICLES: number;
-    var MAX_PARTICLES_PERFORMANCE: number;
-    var GROUND_REACH: number;
-    var SHELL_GRAVITY: number;
-    var FOUNTAIN_FRAMES: number;
-    var FOUNTAIN_FADE: number;
-    var contexts: any;
-    var PALETTES: number[][];
-}
-declare var physicsmessage: {}, PhysicsMessage: {
-    ADD: number;
-    REMOVE: number;
-    UPDATE: number;
-    UPDATE_OBJECT: number;
-    ADDED: number;
-    REMOVED: number;
-    UPDATED: number;
-    START: number;
-    STOP: number;
-    FASTER: number;
-    SLOWER: number;
-    RESET: number;
-    APPLY: number;
-    APPLIED: number;
-    SUBMERGE: number;
-    SURFACE: number;
-    UPDATE_OBJECT_BATCH: number;
-    ARROW_PIN: number;
-    CORPSE_SEVERED: number;
-};
-declare var weaponprediction: {};
-declare class WeaponPrediction {
-    static damageRay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
-    static meleeEnd(a: any, b: any, c?: {}): {};
-    static origin(a: any, b: any, c?: number): {
-        x: number;
-        y: any;
-    };
-    static describe(a: any): any;
-    static updateCharge /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): false | null;
-    static recordHit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    static sinceHit /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
-    static drift(a: any, b?: number): number;
-    static random(a: any): () => number;
-    static recoil /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
-        x: number;
-        y: number;
-        ticks: number;
-    } | null;
-    static pattern(a: any, b: any, c: any, d?: {}): any;
-}
-declare namespace WeaponPrediction {
-    var flakFuse: (a: any, b: any, c?: number) => {
-        distance: any;
-        speed: any;
-        ttl: number;
-        armTTL: number;
-    };
-    var TICK_TIMED: Set<string>;
-    var UNMONITORED: Set<string>;
-    var PROJECTILES: Set<string>;
-    var CARRY: {
-        X75: number;
-        FlameThrower: number;
-        Sludger: number;
-    };
-    var CHARGES: {
-        Bow: number;
-        Sludger: number;
-    };
-    var DOUBLE_CLICK_MS: number;
-    var HIT_MEMORY_TICKS: number;
-    var CHARGED_SPEED_LOSS: number;
-    var RELEASE_TICKS: number;
-    var TICK_RELOADS: Set<string>;
-    var THROWABLES: Set<string>;
-    var MELEE_REACH: number;
-    var CHAINSAW_RAY: {
-        reach: number;
-        yOffset: number;
-    };
-    var LINK_GUN_RAY: {
-        reach: number;
-        yOffset: number;
-    };
-    var KINDS: Set<string>;
-    var FLIGHT_FIELDS: string[];
-}
-declare var statechange: {}, StateChange: {
-    ADD: number;
-    Item: {
-        RANGE: number;
-        EQUIP: number;
-        CARRY_PRIMARY: number;
-        CARRY_SECONDARY: number;
-        CARRY_BELT: number;
-        REMOVE_PRIMARY: number;
-        REMOVE_SECONDARY: number;
-        REMOVE_BELT: number;
-        DROP: number;
-        USE: number;
-        RELOAD: number;
-        CARRY_OBJECTIVE: number;
-        DROP_OBJECTIVE: number;
-        SCORE_OBJECTIVE: number;
-        RETURN_OBJECTIVE: number;
-        INIT_USE: number;
-        GORE: number;
-        STOP_USE: number;
-        SHOT_RESULT: number;
-        FIRE_PREDICTION_READY: number;
-        SWITCH_RESULT: number;
-    };
-    Agent: {
-        RANGE: number;
-        HEALTH: number;
-        ALIVE: number;
-        ACTIVE: number;
-        JET_START: number;
-        JET_STOP: number;
-        COMBO: number;
-        TELEPORT: number;
-        INSERTION: number;
-        IDLE: number;
-        GOLD: number;
-        JET: number;
-        MESSAGE: number;
-        HOSTILE: number;
-        BURN: number;
-        BALL_CHARGE: number;
-        SLUDGE: number;
-        WEB_SLOW: number;
-    };
-    Model: {
-        RANGE: number;
-        SPAWN: number;
-        KILL: number;
-        SCORE: number;
-        END: number;
-        CLEAR: number;
-        LEADER: number;
-        TEAM: number;
-        EVENT: number;
-        ENVIRONMENT: number;
-        ENERGY_RADIUS: number;
-        END_DB_MATCH: number;
-        MESSAGE: number;
-        INITIAL: number;
-        RESULT: number;
-        WAVE: number;
-        PAINT_LINE: number;
-        PAINT_IMPACT: number;
-    };
-};
-declare var projectilephysics: {};
-declare class ProjectilePhysics {
-    static fluidDensity /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    static spawnRadius(a: any, b?: number): number;
-    static safeSpawn /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
-        x: any;
-        y: any;
-    };
-    static penetrate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
-    static integrate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    static ricochet /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
-}
-declare namespace ProjectilePhysics {
-    var MIN_RADIUS: number;
-    var MARGIN: number;
-    var EPSILON: number;
-}
 declare var animations: {};
 /** @param {any} a @param {any} [b] */ declare function Animation(a: any, b?: any): void;
 declare namespace Animation {
@@ -13204,10 +13183,13 @@ declare namespace Animation {
     var TOSS_RIGHT: string;
     var WEAPON_BASH_LEFT: string;
     var WEAPON_BASH_RIGHT: string;
+    var FIREWORKS_LEFT: string;
+    var FIREWORKS_RIGHT: string;
     var hasUprightJump: (a: any) => boolean;
     var isFloorJump: (a: any, b?: any, c?: any) => boolean;
     var DURATIONS: {};
     var REPEAT: {};
+    var FIREWORKS_FUSE_TICKS: number;
     var ARM_PAIRS: {};
 }
 declare function StandAnimation(): void;
@@ -14150,7 +14132,260 @@ declare namespace TossRightAnimation {
         frames: number[];
     };
 }
+declare const FireworksShoulderFrames: any[], FireworksElbowFrames: (-0.1 | 0.35)[];
+declare function FireworksLeftAnimation(): void;
+declare namespace FireworksLeftAnimation {
+    var tlRightShoulder: {
+        joint: string;
+        frames: any[];
+    };
+    var tlRightElbow: {
+        joint: string;
+        frames: (-0.1 | 0.35)[];
+    };
+}
+declare function FireworksRightAnimation(): void;
+declare namespace FireworksRightAnimation {
+    var tlLeftShoulder: {
+        joint: string;
+        frames: number[];
+    };
+    var tlLeftElbow: {
+        joint: string;
+        frames: number[];
+    };
+}
 declare var Animations: {};
+declare var fireworkeffects: {};
+declare class FireworkEffects {
+    canvas: any;
+    puffTexture: any;
+    glowTexture: any;
+    unit: number;
+    smokeLayer: any;
+    sparkLayer: any;
+    glowLayer: any;
+    smoke: any;
+    sparks: any;
+    bodyLayer: PIXI.Container<PIXI.ContainerChild>;
+    root: PIXI.Container<PIXI.ContainerChild>;
+    active: any[];
+    fuses: any[];
+    free: any[];
+    crackles: any[];
+    hit: {
+        x: number;
+        y: number;
+        nx: number;
+        ny: number;
+        fraction: number;
+    };
+    limit: number;
+    reduced: boolean;
+    changed: boolean;
+    mouth: {
+        x: number;
+        y: number;
+    } | undefined;
+    constructor(a: any);
+    createLayer(a: any): any;
+    attach(): void;
+    static random(a: any): () => number;
+    static bodyContext(a: any): any;
+    ignite /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    launch /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
+    acquire /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): any;
+    throwSpark /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    spawnSparks /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    spawnSmoke /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    burst(a: any): void;
+    updateFirework /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    updateFountain /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    updateParticles /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    update(a?: number): void;
+    clear(): void;
+}
+declare namespace FireworkEffects {
+    var FOUNTAIN: number;
+    var ARROW: number;
+    var SHELL: number;
+    var PEONY: number;
+    var RING: number;
+    var WILLOW: number;
+    var CRACKLE: number;
+    var PATTERNS: number;
+    var MAX_ACTIVE: number;
+    var MAX_PARTICLES: number;
+    var MAX_PARTICLES_PERFORMANCE: number;
+    var GROUND_REACH: number;
+    var SHELL_GRAVITY: number;
+    var FOUNTAIN_FRAMES: number;
+    var FOUNTAIN_FADE: number;
+    var contexts: any;
+    var PALETTES: number[][];
+}
+declare var physicsmessage: {}, PhysicsMessage: {
+    ADD: number;
+    REMOVE: number;
+    UPDATE: number;
+    UPDATE_OBJECT: number;
+    ADDED: number;
+    REMOVED: number;
+    UPDATED: number;
+    START: number;
+    STOP: number;
+    FASTER: number;
+    SLOWER: number;
+    RESET: number;
+    APPLY: number;
+    APPLIED: number;
+    SUBMERGE: number;
+    SURFACE: number;
+    UPDATE_OBJECT_BATCH: number;
+    ARROW_PIN: number;
+    CORPSE_SEVERED: number;
+};
+declare var weaponprediction: {};
+declare class WeaponPrediction {
+    static damageRay /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): void;
+    static meleeEnd(a: any, b: any, c?: {}): {};
+    static origin(a: any, b: any, c?: number): {
+        x: number;
+        y: any;
+    };
+    static describe(a: any): any;
+    static updateCharge /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): false | null;
+    static recordHit /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    static sinceHit /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    static drift(a: any, b?: number): number;
+    static random(a: any): () => number;
+    static recoil /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
+        x: number;
+        y: number;
+        ticks: number;
+    } | null;
+    static pattern(a: any, b: any, c: any, d?: {}): any;
+}
+declare namespace WeaponPrediction {
+    var flakFuse: (a: any, b: any, c?: number) => {
+        distance: any;
+        speed: any;
+        ttl: number;
+        armTTL: number;
+    };
+    var TICK_TIMED: Set<string>;
+    var UNMONITORED: Set<string>;
+    var PROJECTILES: Set<string>;
+    var CARRY: {
+        X75: number;
+        FlameThrower: number;
+        Sludger: number;
+    };
+    var CHARGES: {
+        Bow: number;
+        Sludger: number;
+    };
+    var DOUBLE_CLICK_MS: number;
+    var HIT_MEMORY_TICKS: number;
+    var CHARGED_SPEED_LOSS: number;
+    var RELEASE_TICKS: number;
+    var TICK_RELOADS: Set<string>;
+    var THROWABLES: Set<string>;
+    var MELEE_REACH: number;
+    var CHAINSAW_RAY: {
+        reach: number;
+        yOffset: number;
+    };
+    var LINK_GUN_RAY: {
+        reach: number;
+        yOffset: number;
+    };
+    var KINDS: Set<string>;
+    var FLIGHT_FIELDS: string[];
+}
+declare var statechange: {}, StateChange: {
+    ADD: number;
+    Item: {
+        RANGE: number;
+        EQUIP: number;
+        CARRY_PRIMARY: number;
+        CARRY_SECONDARY: number;
+        CARRY_BELT: number;
+        REMOVE_PRIMARY: number;
+        REMOVE_SECONDARY: number;
+        REMOVE_BELT: number;
+        DROP: number;
+        USE: number;
+        RELOAD: number;
+        CARRY_OBJECTIVE: number;
+        DROP_OBJECTIVE: number;
+        SCORE_OBJECTIVE: number;
+        RETURN_OBJECTIVE: number;
+        INIT_USE: number;
+        GORE: number;
+        STOP_USE: number;
+        SHOT_RESULT: number;
+        FIRE_PREDICTION_READY: number;
+        SWITCH_RESULT: number;
+    };
+    Agent: {
+        RANGE: number;
+        HEALTH: number;
+        ALIVE: number;
+        ACTIVE: number;
+        JET_START: number;
+        JET_STOP: number;
+        COMBO: number;
+        TELEPORT: number;
+        INSERTION: number;
+        IDLE: number;
+        GOLD: number;
+        JET: number;
+        MESSAGE: number;
+        HOSTILE: number;
+        BURN: number;
+        BALL_CHARGE: number;
+        SLUDGE: number;
+        WEB_SLOW: number;
+    };
+    Model: {
+        RANGE: number;
+        SPAWN: number;
+        KILL: number;
+        SCORE: number;
+        END: number;
+        CLEAR: number;
+        LEADER: number;
+        TEAM: number;
+        EVENT: number;
+        ENVIRONMENT: number;
+        ENERGY_RADIUS: number;
+        END_DB_MATCH: number;
+        MESSAGE: number;
+        INITIAL: number;
+        RESULT: number;
+        WAVE: number;
+        PAINT_LINE: number;
+        PAINT_IMPACT: number;
+    };
+};
+declare var projectilephysics: {};
+declare class ProjectilePhysics {
+    static fluidDensity /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+    static spawnRadius(a: any, b?: number): number;
+    static safeSpawn /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
+        x: any;
+        y: any;
+    };
+    static penetrate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
+    static integrate /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    static ricochet /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
+}
+declare namespace ProjectilePhysics {
+    var MIN_RADIUS: number;
+    var MARGIN: number;
+    var EPSILON: number;
+}
 declare var deaglegesture: {};
 declare class DeagleGesture {
     id: any;
@@ -16654,6 +16889,18 @@ declare namespace CamoCapeWinter {
     };
     var ID: string;
 }
+declare var cape_azure: {};
+declare class CapeAzure extends CamoCape {
+    constructor(a: any, b?: any);
+    update(): void;
+}
+declare namespace CapeAzure {
+    var FX: {
+        tex: string;
+        fallback: string;
+    };
+    var ID: string;
+}
 declare var cape_black: {};
 declare class CapeBlack extends CamoCape {
     constructor(a: any, b?: any);
@@ -16806,6 +17053,7 @@ declare namespace Extra {
         camocape_desert: typeof CamoCapeDesert;
         camocape_snow: typeof CamoCapeSnow;
         cape_black: typeof CapeBlack;
+        cape_azure: typeof CapeAzure;
         splitcape: typeof SplitCape;
         splitcape2: typeof SplitCape2;
         splitcape3: typeof SplitCape3;
@@ -16814,6 +17062,355 @@ declare namespace Extra {
         redcape_centurion: typeof RedCapeCenturion;
     };
     export { _m as Map };
+}
+declare var burningeyes: {};
+declare class BurningEyes extends BurningFire {
+    fit: any;
+    static Supports(a: any): boolean;
+    constructor(a: any, b?: any);
+    locate(a: any): void;
+    writeCores /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+}
+declare namespace BurningEyes {
+    var Shape: {
+        halo: number;
+        haloX: number;
+        haloY: number;
+        embers: number;
+        spread: number;
+        cores: number;
+        tongues: {
+            x: number;
+            y: number;
+            length: number;
+            width: number;
+            lean: number;
+            root: number;
+            frame: number;
+            rate: number;
+            offset: number;
+        }[];
+    };
+    var DefaultFit: {
+        x: number;
+        y: number;
+        w: number;
+        a: number;
+    };
+    var HeadFit: {
+        head: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_cobalt: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_current: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_deadbolt: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_graveyard_shift: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_hair_short: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_hardcase: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_hornet: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_marrow_rot: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_pitfighter: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_private: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_recruit: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_recruit3: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_recruit4: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_recruit5: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_recruit6: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_redberet: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_redline: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_relay: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_riveter: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_sandstorm: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_scrapjack: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_ultraviolet: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_vex: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_whiteout: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_striker: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_vanguard: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_viridian: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_ninja: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_afro: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_bachelor: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_conan: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_crest: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_curly: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_dreads: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_faux: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_frizzy: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_goku: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_lazy: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_long: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_messy: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_pony: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_pony2: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_punk: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_santa: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_short: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_slick: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_spikes: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_straight: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_surfer: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_tail: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+        head_zulu_wild: {
+            x: number;
+            y: number;
+            w: number;
+            a: number;
+        };
+    };
 }
 declare var facefireeyes: {};
 declare class FaceFireEyes extends PIXI.Sprite {
@@ -16926,6 +17523,250 @@ declare namespace CustomFace {
         fireeyesorange: typeof FaceOrangeFireEyes;
     };
     export { _o as Map };
+}
+declare var thirdeye: {};
+declare class ThirdEye extends BurningFire {
+    fit: any;
+    constructor(a: any, b?: any);
+    locate(a: any): void;
+    writeCores /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
+}
+declare namespace ThirdEye {
+    var LENGTH: number;
+    var ANGLE: number;
+    var Shape: {
+        halo: number;
+        haloX: number;
+        haloY: number;
+        embers: number;
+        spread: number;
+        cores: number;
+        tongues: {
+            x: number;
+            y: number;
+            length: number;
+            width: number;
+            lean: number;
+            root: number;
+            frame: number;
+            rate: number;
+            offset: number;
+        }[];
+    };
+    var Foreheads: {
+        head: {
+            x: number;
+            y: number;
+        };
+        head_cobalt: {
+            x: number;
+            y: number;
+        };
+        head_current: {
+            x: number;
+            y: number;
+        };
+        head_deadbolt: {
+            x: number;
+            y: number;
+        };
+        head_graveyard_shift: {
+            x: number;
+            y: number;
+        };
+        head_hair_short: {
+            x: number;
+            y: number;
+        };
+        head_hardcase: {
+            x: number;
+            y: number;
+        };
+        head_hornet: {
+            x: number;
+            y: number;
+        };
+        head_marrow_rot: {
+            x: number;
+            y: number;
+        };
+        head_pitfighter: {
+            x: number;
+            y: number;
+        };
+        head_private: {
+            x: number;
+            y: number;
+        };
+        head_recruit: {
+            x: number;
+            y: number;
+        };
+        head_recruit3: {
+            x: number;
+            y: number;
+        };
+        head_recruit4: {
+            x: number;
+            y: number;
+        };
+        head_recruit5: {
+            x: number;
+            y: number;
+        };
+        head_recruit6: {
+            x: number;
+            y: number;
+        };
+        head_redberet: {
+            x: number;
+            y: number;
+        };
+        head_redline: {
+            x: number;
+            y: number;
+        };
+        head_relay: {
+            x: number;
+            y: number;
+        };
+        head_riveter: {
+            x: number;
+            y: number;
+        };
+        head_sandstorm: {
+            x: number;
+            y: number;
+        };
+        head_scrapjack: {
+            x: number;
+            y: number;
+        };
+        head_ultraviolet: {
+            x: number;
+            y: number;
+        };
+        head_vex: {
+            x: number;
+            y: number;
+        };
+        head_whiteout: {
+            x: number;
+            y: number;
+        };
+        head_striker: {
+            x: number;
+            y: number;
+        };
+        head_vanguard: {
+            x: number;
+            y: number;
+        };
+        head_viridian: {
+            x: number;
+            y: number;
+        };
+        head_ninja: {
+            x: number;
+            y: number;
+        };
+        head_zulu_afro: {
+            x: number;
+            y: number;
+        };
+        head_zulu_bachelor: {
+            x: number;
+            y: number;
+        };
+        head_zulu_conan: {
+            x: number;
+            y: number;
+        };
+        head_zulu_crest: {
+            x: number;
+            y: number;
+        };
+        head_zulu_curly: {
+            x: number;
+            y: number;
+        };
+        head_zulu_dreads: {
+            x: number;
+            y: number;
+        };
+        head_zulu_faux: {
+            x: number;
+            y: number;
+        };
+        head_zulu_frizzy: {
+            x: number;
+            y: number;
+        };
+        head_zulu_goku: {
+            x: number;
+            y: number;
+        };
+        head_zulu_lazy: {
+            x: number;
+            y: number;
+        };
+        head_zulu_long: {
+            x: number;
+            y: number;
+        };
+        head_zulu_messy: {
+            x: number;
+            y: number;
+        };
+        head_zulu_pony: {
+            x: number;
+            y: number;
+        };
+        head_zulu_pony2: {
+            x: number;
+            y: number;
+        };
+        head_zulu_punk: {
+            x: number;
+            y: number;
+        };
+        head_zulu_santa: {
+            x: number;
+            y: number;
+        };
+        head_zulu_short: {
+            x: number;
+            y: number;
+        };
+        head_zulu_slick: {
+            x: number;
+            y: number;
+        };
+        head_zulu_spikes: {
+            x: number;
+            y: number;
+        };
+        head_zulu_straight: {
+            x: number;
+            y: number;
+        };
+        head_zulu_surfer: {
+            x: number;
+            y: number;
+        };
+        head_zulu_tail: {
+            x: number;
+            y: number;
+        };
+        head_zulu_wild: {
+            x: number;
+            y: number;
+        };
+    };
+}
+declare var headeffect: {};
+declare class HeadEffect {
+    static Create /** @param {any} a @param {any} [b] */(a: any, b?: any): ThirdEye | null;
 }
 declare var bandanarope: {};
 declare class BandanaRope extends PIXI.MeshRope {
@@ -18281,7 +19122,30 @@ declare class SnowballProjectileSprite extends PIXI.Sprite {
     animate(a: any): void;
 }
 declare let rdScale: number;
-declare const reducedLowerArmTextureScale = 0.9, HeadRaise = 16, OGHeadFits: {
+declare const reducedLowerArmTextureScale = 0.9, HeadRaise = 16, PlayerHeadFits: {
+    head_recruit5: {
+        x: number;
+        y: number;
+    };
+    head_redline: {
+        scale: number;
+        x: number;
+        y: number;
+    };
+    head_current: {
+        scale: number;
+        x: number;
+        y: number;
+    };
+    head_hardcase: {
+        scale: number;
+        x: number;
+        y: number;
+    };
+    head_zulu_conan: {
+        scale: number;
+        y: number;
+    };
     head_zulu_curly: {
         scale: number;
         y: number;
@@ -18338,7 +19202,7 @@ declare const reducedLowerArmTextureScale = 0.9, HeadRaise = 16, OGHeadFits: {
 /** @param {any} a @param {any} [b] */ declare function GetHeadTextureId(a: any, b?: any): any;
 declare function FitOGBodyPart(a: any): void;
 declare class HeadSprite extends PIXI.Sprite {
-    face: PIXI.Sprite | undefined;
+    face: any;
     data: any;
     decal: any;
     z: number;
@@ -18414,7 +19278,7 @@ declare let rdZombieScale: number;
 declare function GetZombieTexture(a: any): any;
 /** @param {any} a @param {any} [b] */ declare function GetZombieHeadTextureId(a: any, b?: any): any;
 declare class ZombieHeadSprite extends PIXI.Sprite {
-    face: PIXI.Sprite | undefined;
+    face: any;
     data: any;
     decal: any;
     z: number;
@@ -18752,6 +19616,7 @@ declare const HeadCompatibility: {
     };
 };
 /** @param {any} a @param {any} [b] */ declare function CanDisplayFaceGear(a: any, b?: any): any;
+/** @param {any} a @param {any} [b] */ declare function GetFaceTextureId(a: any, b?: any): string;
 declare const BalaclavaHeadFit: {
     head: {
         scale: number;
@@ -18863,9 +19728,398 @@ declare const BalaclavaHeadFit: {
         x: number;
         y: number;
     };
+}, NinjaBalaclavaHeadFit: {
+    head_ninja: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_afro: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_bachelor: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_conan: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_crest: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_curly: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_dreads: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_faux: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_frizzy: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_goku: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_lazy: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_long: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_messy: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_pony: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_pony2: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_punk: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_santa: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_short: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_slick: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_spikes: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_straight: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_surfer: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_tail: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_wild: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+}, NinjaTacticalHeadFit: {
+    head_ninja: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_afro: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_bachelor: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_conan: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_crest: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_curly: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_dreads: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_faux: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_frizzy: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_goku: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_lazy: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_long: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_messy: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_pony: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_pony2: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_punk: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_santa: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_short: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_slick: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_spikes: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_straight: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_surfer: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_tail: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
+    head_zulu_wild: {
+        x: number;
+        y: number;
+        sx: number;
+        sy: number;
+    };
 };
 /** @param {any} a @param {any} [b] @param {any} [c] */ declare function FitBalaclava(a: any, b?: any, c?: any): void;
-declare const ChristmasHatHeadFit: {
+declare const OGShadesHeadFit: {
+    head_ninja: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_afro: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_bachelor: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_conan: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_crest: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_curly: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_dreads: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_faux: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_frizzy: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_goku: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_lazy: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_long: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_messy: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_pony: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_pony2: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_punk: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_santa: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_short: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_slick: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_spikes: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_straight: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_surfer: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_tail: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+    head_zulu_wild: {
+        x: number;
+        y: number;
+        scale: number;
+    };
+};
+/** @param {any} a @param {any} [b] @param {any} [c] */ declare function FitShades(a: any, b?: any, c?: any): void;
+declare const HeadwearHeadFit: {
     head_recruit: {
         scale: number;
         x: number;
@@ -18947,7 +20201,7 @@ declare const ChristmasHatHeadFit: {
         y: number;
     };
 };
-/** @param {any} a @param {any} [b] @param {any} [c] */ declare function FitChristmasHat(a: any, b?: any, c?: any): void;
+/** @param {any} a @param {any} [b] @param {any} [c] */ declare function FitHeadwear(a: any, b?: any, c?: any): void;
 declare const GameCommands: {
     CLEAR: string;
     MESSAGE: string;
@@ -23829,5 +25083,5 @@ declare var uidpool: {};
 declare namespace UIDpool {
     var CHARSET: string[];
 }
-export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, ActionTable, ActorHitboxes, ActorShapes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, BodyType, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatComposer, ChatConnectionBanner, ChatEndAnimation, ChatMessageList, ChatPanel, ChatWindow, Checkbox, ChristmasHatHeadFit, CircleSprite, Clamp, ClanBrowserMenu, ClanChatPanel, ClanCrest, ClanMemberList, ClanMemberRow, ClanMenu, ClanPanel, ClanPhotoPanel, ClanScrollList, ClanService, ClanTab, ClanTableRow, ClanUI, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlSurface, ControlsTab, CreationModePicker, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, EmojiPicker, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FinishGrid, FinishTile, FireworkEffects, FistSprite, FitBalaclava, FitChristmasHat, FitOGBodyPart, Flag, FlagAlert, FlagAlertRow, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendRow, FriendsPanel, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameBodyBuilder, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadRaise, HeadSprite, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, HudNotices, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, InvitationRow, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, KillFeed, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchBody, MatchBroadPhase, MatchContact, MatchContactEdge, MatchContacts, MatchFixture, MatchManifold, MatchShape, MatchSolver, MatchWorld, MedalsTab, MemberBrowserMenu, MemberDropdown, MemberDropdownActionRow, MemberMenu, MemberMenuButton, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, NoticeCard, OGHeadFits, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PVPRulesPanel, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsBatch, PhysicsBounds, PhysicsContacts, PhysicsImpacts, PhysicsJoint, PhysicsMath, PhysicsMessage, PhysicsQuery, PhysicsReplay, PhysicsRig, PhysicsRigBody, PhysicsRotation, PhysicsTerrain, PhysicsTransform, PhysicsVector, PhysicsWorker, PhysicsWorld, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PlayerRow, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileChannelCard, ProfileChannels, ProfileDuels, ProfileMenu, ProfileScrollList, ProfileSpinner, ProfileStanding, ProfileStatGrid, ProfileWeapons, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RankingRow, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, SelectionListTableRow, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListChip, ServerListMenu, ServerListPasswordPrompt, ServerListRow, ServerService, ServiceBase, SessionOverlay, SettingChoice, SettingRow, SettingSlider, SettingToggle, SettingsCard, SettingsPage, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeSweep, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShopPriceTag, ShopUI, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialBadge, SocialButton, SocialChat, SocialChatConnection, SocialHeader, SocialIconButton, SocialMemberList, SocialMemberRow, SocialMenu, SocialMenuToggleButton, SocialPopup, SocialPopupRow, SocialRow, SocialSearchField, SocialTab, SocialTabBar, SocialToast, SocialUI, SoundTab, Species, SpiderSprite, SpiderWebSprites, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamScore, TeamTrail, TerrainMovement, TextCache, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchGauge, TouchIcons, TouchLayout, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, Typography, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponListItem, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponSwitchPrediction, WinterLights, WinterSnowfall, WinterTheme, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actiontable, actorhitboxes, actorshapes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Vec2, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, chatpanel, checkbox, clanbrowsermenu, clanmenu, clanpanel, clanphotopanel, clanservice, clantab, clanui, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, controlsurface, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, fireworkeffects, flag, flagalert, flameeffects, fontstyle, fxtextures, game, gameattribute, gamebodybuilder, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, highscoremenu, hudnotices, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, killfeed, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, matchbody, matchbroadphase, matchcontacts, matchmanifold, matchshape, matchsolver, matchworld, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicscontacts, physicsimpacts, physicsjoint, physicsmath, physicsmessage, physicsquery, physicsreplay, physicsrig, physicsterrain, physicsworker, physicsworld, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilechannels, profileduels, profilemenu, profilescrolllist, profilestanding, profilestatgrid, profileweapons, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, sessionoverlay, setCookie, settingsform, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapesweep, shapezombie, shockrifletailrope, shockwavefilter, shopui, shurikenicon, slider, sludgeflow, smoothgraphics, snowballicon, socialchat, socialmenu, socialui, socialwindows, soundtab, species, spidersprite, spiderwebsprites, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamscore, teamtrail, terrainmovement, textcache, throwcharge, thumbnail, timer, touchcontrols, touchicons, touchlayout, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, typography, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, wintertheme, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
+export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, ActionTable, ActorHitboxes, ActorShapes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, BodyType, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, BurningEyes, BurningFire, BurningLimb, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeAzure, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatClient, ChatComposer, ChatConnectionBanner, ChatEndAnimation, ChatMessageList, ChatPanel, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanChatPanel, ClanCrest, ClanMemberList, ClanMemberRow, ClanMenu, ClanPanel, ClanPhotoPanel, ClanScrollList, ClanService, ClanTab, ClanTableRow, ClanUI, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlSurface, ControlsTab, CreationModePicker, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, EmojiPicker, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FinishGrid, FinishTile, FireworkEffects, FireworksElbowFrames, FireworksLeftAnimation, FireworksRightAnimation, FireworksShoulderFrames, FistSprite, FitBalaclava, FitHeadwear, FitOGBodyPart, FitShades, Flag, FlagAlert, FlagAlertRow, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendRow, FriendsPanel, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameBodyBuilder, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFaceTextureId, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadEffect, HeadRaise, HeadSprite, HeadwearHeadFit, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, HudNotices, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, InvitationRow, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, KillFeed, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchBody, MatchBroadPhase, MatchContact, MatchContactEdge, MatchContacts, MatchFixture, MatchManifold, MatchShape, MatchSolver, MatchWorld, MedalsTab, MemberBrowserMenu, MemberDropdown, MemberDropdownActionRow, MemberMenu, MemberMenuButton, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, NinjaBalaclavaHeadFit, NinjaTacticalHeadFit, NoticeCard, OGShadesHeadFit, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PVPRulesPanel, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsBatch, PhysicsBounds, PhysicsContacts, PhysicsImpacts, PhysicsJoint, PhysicsMath, PhysicsMessage, PhysicsQuery, PhysicsReplay, PhysicsRig, PhysicsRigBody, PhysicsRotation, PhysicsTerrain, PhysicsTransform, PhysicsVector, PhysicsWorker, PhysicsWorld, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PlayerHeadFits, PlayerRow, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileChannelCard, ProfileChannels, ProfileDuels, ProfileMenu, ProfileScrollList, ProfileSpinner, ProfileStanding, ProfileStatGrid, ProfileWeapons, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RankingRow, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, RewardGoldFX, RewardRow, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, SelectionListTableRow, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListChip, ServerListMenu, ServerListPasswordPrompt, ServerListRow, ServerService, ServiceBase, SessionOverlay, SettingChoice, SettingRow, SettingSlider, SettingToggle, SettingsCard, SettingsPage, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeSweep, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShopPriceTag, ShopUI, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialBadge, SocialButton, SocialChat, SocialChatConnection, SocialHeader, SocialIconButton, SocialMemberList, SocialMemberRow, SocialMenu, SocialMenuToggleButton, SocialPopup, SocialPopupRow, SocialRow, SocialSearchField, SocialTab, SocialTabBar, SocialToast, SocialUI, SoundTab, Species, SpiderSprite, SpiderWebSprites, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamScore, TeamTrail, TerrainMovement, TextCache, ThirdEye, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchGauge, TouchIcons, TouchLayout, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, Typography, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponListItem, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponSwitchPrediction, WinterLights, WinterSnowfall, WinterTheme, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actiontable, actorhitboxes, actorshapes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Vec2, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, burningeyes, burningfire, burninglimb, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_azure, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatclient, chatpanel, checkbox, clanbrowsermenu, clanmenu, clanpanel, clanphotopanel, clanservice, clantab, clanui, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, controlsurface, createCappedHowl, createWeaponHowl, ctf_leaderboard, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, fireworkeffects, flag, flagalert, flameeffects, fontstyle, fxtextures, game, gameattribute, gamebodybuilder, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, greencape, guestmenu, guestprofilemenu, handgrenadeicon, headeffect, highscoremenu, hudnotices, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, killfeed, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, matchbody, matchbroadphase, matchcontacts, matchmanifold, matchshape, matchsolver, matchworld, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicscontacts, physicsimpacts, physicsjoint, physicsmath, physicsmessage, physicsquery, physicsreplay, physicsrig, physicsterrain, physicsworker, physicsworld, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilechannels, profileduels, profilemenu, profilescrolllist, profilestanding, profilestatgrid, profileweapons, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, sessionoverlay, setCookie, settingsform, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapesweep, shapezombie, shockrifletailrope, shockwavefilter, shopui, shurikenicon, slider, sludgeflow, smoothgraphics, snowballicon, socialchat, socialmenu, socialui, socialwindows, soundtab, species, spidersprite, spiderwebsprites, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamscore, teamtrail, terrainmovement, textcache, thirdeye, throwcharge, thumbnail, timer, touchcontrols, touchicons, touchlayout, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, typography, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, wintertheme, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
 export * as PIXI from "pixi.js";
