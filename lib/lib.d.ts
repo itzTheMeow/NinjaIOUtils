@@ -7995,6 +7995,10 @@ declare class GrappleRopeView {
         x: number;
         y: number;
     };
+    placed: {
+        x: number;
+        y: number;
+    };
     constructor(a: any, b?: any);
     onEvent /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static play /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -8004,6 +8008,12 @@ declare class GrappleRopeView {
         x: number;
         y: number;
     };
+    static ease(a: any): number;
+    place /** @param {any} a @param {any} [b] */(a: any, b?: any): {
+        x: number;
+        y: number;
+    };
+    updateBends /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     drawRope(a: any): boolean;
     drawRetraction(a: any): boolean;
     draw /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
@@ -8019,10 +8029,15 @@ declare namespace GrappleRopeView {
         y: number;
     };
     var HOOK_SCALE: number;
-    var ACTOR_INSET: number;
     var SAG_SEGMENTS: number;
     var MIN_SLACK: number;
     var RETRACT_MS: number;
+    var RETRACT_MS_PER_PIXEL: number;
+    var BEND_MS: number;
+    var HAND_MS: number;
+    var DROP_MS: number;
+    var TIGHTEN_MS: number;
+    var SAME_BEND: number;
     var CLICK_LENGTH: number;
 }
 declare var game: {};
@@ -15698,35 +15713,37 @@ declare class GrappleRope {
     vx: number;
     vy: number;
     flight: any[];
-    target: any;
     body: any;
     localX: number;
     localY: number;
     corners: any[];
     reel: number;
     length: number;
+    fast: boolean;
+    click: number;
+    winch: number;
+    path: number | undefined;
     taut: boolean;
+    grip: boolean;
     revision: number;
     constructor(a: any, b?: any, c?: any);
     launch /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): this;
     get attached(): boolean;
     fly /** @param {any} a @param {any} [b] */(a: any, b?: any): false | null;
     attach /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
-    setAnchor /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    static cast(a: any, b: any, c: any, d?: any): {
+    static cast /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): {
         x: number;
         y: number;
         nx: number;
         ny: number;
         fraction: number;
         body: null;
-        target: null;
     } | null;
-    static hitActor /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number | null;
     static toLocal /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     static toWorld /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     pathLength /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
     setReel(a: any): void;
+    setTrigger /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     follow /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     sweepEnd /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): void;
     carry(): boolean;
@@ -15744,13 +15761,15 @@ declare class GrappleRope {
     static considerVertex /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     static onFixture(a: any): boolean;
     applyReel /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
-    solve(a: any, b: any, c: any, d?: number): void;
+    getWinchChange /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    getTopSpeed /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number;
+    getReach(): number;
+    solve(a: any, b: any, c: any, d?: boolean): void;
+    static pullOf /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): number;
     static predict /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): any;
     static push /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     static reelDirection /** @param {any} a @param {any} [b] */(a: any, b?: any): -1 | 0 | 1;
     isHookNear /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] */(a: any, b?: any, c?: any, d?: any, e?: any): boolean;
-    isPunched /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
-    isShotAlong /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
     static passes /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): boolean;
     static flipDirection /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
 }
@@ -15763,6 +15782,15 @@ declare namespace GrappleRope {
     var RANGE: number;
     var MIN_LENGTH: number;
     var REEL_SPEED: number;
+    var FAST_REEL: number;
+    var WINCH_RATE: number;
+    var WINCH_GAIN: number;
+    var PAY_RATE: number;
+    var CLIMB_SPEED: number;
+    var SPIN_SPEED: number;
+    var MAX_STORE: number;
+    var STEP: number;
+    var TAP_TICKS: number;
     var CLEARANCE: number;
     var MAX_STEP: number;
     var MAX_CORRECTION: number;
@@ -15776,11 +15804,7 @@ declare namespace GrappleRope {
     var SWING_FORCE: number;
     var FIRE_TICKS: number;
     var SHOULDER_Y: number;
-    var ACTOR_RADIUS: number;
-    var ACTOR_CORE: number;
     var HOOK_RADIUS: number;
-    var PUNCH_RADIUS: number;
-    var LEAD: number;
     var FOLD_CATEGORIES: number;
     var HOOK_CATEGORIES: number;
     var from: {
@@ -15839,7 +15863,6 @@ declare namespace GrappleRope {
         ny: number;
         fraction: number;
         body: null;
-        target: null;
     };
     var hookRay: {
         closestOnly: boolean;
@@ -15853,16 +15876,30 @@ declare class GrappleController {
     manager: any;
     ropes: Map<any, any>;
     waiting: any[];
-    presses: any[];
-    actors: any[];
+    triggers: any[];
     history: {
         tick: number;
         shot: number;
         x: number;
         y: number;
         reel: number;
+        fast: boolean;
         length: number;
         folds: number;
+        tether: {
+            x: number;
+            y: number;
+            rest: number;
+            share: number;
+            reach: number;
+            grip: boolean;
+        };
+    }[];
+    replayed: {
+        x: number;
+        y: number;
+        u: number;
+        v: number;
     }[];
     castHook: (b: any, c?: any) => {
         x: number;
@@ -15871,12 +15908,13 @@ declare class GrappleController {
         ny: number;
         fraction: number;
         body: null;
-        target: null;
     } | null;
     onEvent: any;
     jetPressed: boolean | undefined;
     jetBlocked: boolean | undefined;
+    triggerHeld: any;
     flip: number | undefined;
+    triggerSeq: any;
     reel: number | undefined;
     glideTicks: number | undefined;
     fireTick: any;
@@ -15890,11 +15928,10 @@ declare class GrappleController {
     reset(): void;
     resetInput(): void;
     isPredicted(a: any): boolean;
-    isAlly /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
-    queuePress /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    queueTrigger /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     beginTick /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     expire /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    pullTrigger /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    launch /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     letGo(a: any): void;
     drop(a: any): void;
     getSteering /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): number | null;
@@ -15906,14 +15943,26 @@ declare class GrappleController {
     stepRemoteHook /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     stepCorpse /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     record(a: any): void;
+    recordTether /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+    replay /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
+    onCorrection /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     recorded(a: any): {
         tick: number;
         shot: number;
         x: number;
         y: number;
         reel: number;
+        fast: boolean;
         length: number;
         folds: number;
+        tether: {
+            x: number;
+            y: number;
+            rest: number;
+            share: number;
+            reach: number;
+            grip: boolean;
+        };
     } | null;
     acceptState(a: any): void;
     applyWaiting(): void;
@@ -15923,7 +15972,6 @@ declare class GrappleController {
     isSameAnchor /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     adopt(a: any): void;
     onLife /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
-    isPunchTarget /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): boolean;
 }
 declare namespace GrappleController {
     var HISTORY: number;
@@ -24029,6 +24077,18 @@ declare class PredictionController {
     } | undefined;
     movementSignature: any;
     platformPose: {
+        x: number;
+        y: number;
+        u: number;
+        v: number;
+    } | undefined;
+    ropeError: {
+        x: number;
+        y: number;
+        u: number;
+        v: number;
+    } | undefined;
+    ropeBefore: {
         x: number;
         y: number;
         u: number;
