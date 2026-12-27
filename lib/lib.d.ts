@@ -2380,7 +2380,8 @@ declare namespace RankingMenu {
     var addAvatar: (a: any, b?: any, c?: any, d?: any) => any;
     var avatarEntries: (a: any) => any;
     var drawGoneAvatar: (a: any) => PIXI.Graphics;
-    var bakeAvatar: (a: any) => number;
+    var bakeAvatar: (a: any) => PIXI.RenderTexture;
+    var bakeQueue: Promise<void>;
     var createPlaceBadge: (a: any, b?: any) => any;
 }
 declare class RankingRow extends PIXI.Container {
