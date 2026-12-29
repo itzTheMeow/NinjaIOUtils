@@ -1457,8 +1457,13 @@ declare var physicsterrain: {};
 declare class PhysicsTerrain {
     world: any;
     tiles: Set<any>;
+    retained: boolean;
     dirty: boolean;
-    nodes: Map<any, any> | null | undefined;
+    sorted: any[] | null;
+    cells: Map<any, any> | null;
+    added: any[];
+    removed: any[];
+    isolated: Set<any>;
     constructor(a: any);
     add /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
     remove(a: any): void;
@@ -1466,8 +1471,23 @@ declare class PhysicsTerrain {
         start: number;
         end: number;
     } | null;
-    vertex /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
-    boundary(a: any): void;
+    static outline(a: any): any[];
+    static end /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): {
+        edge: any;
+        side: null;
+        x: null;
+        y: null;
+        cell: number;
+    };
+    static sameOutline /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    setOutline /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
+    reachedEnds(a: any): any[];
+    vertex({ x: a, y: b, cell: c }: {
+        cell: any;
+        x: any;
+        y: any;
+    }): any;
+    weld(a: any): void;
     static adjacent /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     static compatible /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     static local /** @param {any} a @param {any} [b] */(a: any, b?: any): {
@@ -1475,10 +1495,17 @@ declare class PhysicsTerrain {
         y: number;
     };
     install(a: any): void;
+    static compare /** @param {any} a @param {any} [b] */(a: any, b?: any): number;
+    sortTiles(): any[];
+    updateTiles(a: any): Set<any>;
+    findNeighbors(a: any, b: any, c?: any): void;
+    static byOrder(a: any): any[];
+    static addAdjacent /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     rebuild(): void;
 }
 declare namespace PhysicsTerrain {
     var WELD: number;
+    var CELL_ROW: number;
 }
 declare var physicsquery: {};
 declare class PhysicsQuery {
@@ -1502,8 +1529,10 @@ declare class PhysicsQuery {
         y: number;
     };
     reportRay: (c: any) => any;
-    limit: number;
+    reportHit: (c: any, d?: any, e?: any, f?: any, g?: any, h?: any, k?: any) => any;
+    visitor: any;
     reportOverlap: (c: any) => boolean;
+    limit: number | undefined;
     nested: PhysicsQuery | undefined;
     mask: any;
     category: any;
@@ -1515,6 +1544,7 @@ declare class PhysicsQuery {
     dy: number | undefined;
     pointTest: boolean | undefined;
     constructor(a: any, b?: any);
+    reportFixtureHit /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any): any;
     reportShape(a: any): boolean;
     checkVertex /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): void;
     reportFixture(a: any, b: any, c: any, d: any, e?: any, f?: any): any;
@@ -15996,7 +16026,7 @@ declare class NetworkBinaryReader {
     readVarUint(a?: number): number;
     readVarUint32(): number;
     readVarInt32(): number;
-    readString(): string;
+    readString(): string | number;
 }
 declare class NetworkUpdateBuffer {
     length: number;
@@ -16688,6 +16718,7 @@ declare class Canvas extends PIXI.EventEmitter {
     proneSlideDustPoints: any[] | undefined;
     proneSlideDustEffect: any;
     releaseRemoteSlideDustHandler: ((a: any, b?: any, c?: any) => void) | undefined;
+    goreFadeElapsed: number | undefined;
     presentationSuspended: boolean | undefined;
     paintLines: PaintLineLayer | undefined;
     pendingBulletSpawns: any[] | undefined;
@@ -16702,6 +16733,7 @@ declare class Canvas extends PIXI.EventEmitter {
         width: number;
         height: number;
         age: number;
+        time: number;
     } | undefined;
     goreCells: Map<any, any> | undefined;
     paintEffects: PaintEffects | undefined;
@@ -16778,6 +16810,7 @@ declare class Canvas extends PIXI.EventEmitter {
     updateRopes(a?: number): void;
     isRopePhysicsNearViewport /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     updateGoreDecals(a?: number): void;
+    static fadeGoreDecal(a: any): void;
     updateDissolve(a?: number): void;
     isPresentationActive(): boolean;
     discardTransientPresentation(): void;
@@ -17074,6 +17107,7 @@ declare namespace Canvas {
     var BODY_CONNECTIONS: string[][];
     var ELECTRIC_CORPSE_ROUTE: string[];
     var LOOSE_CULL_MARGIN: number;
+    var GORE_FADE_INTERVAL: number;
     var EXPLOSION_BURN_DECAY: number;
     var MAX_PROJECTILE_TRAIL_POOL_SIZE: number;
     var MAX_LIGHTNING_POOL_SIZE: number;
@@ -25488,9 +25522,13 @@ declare class ShapeSweep {
     pointsB: Float64Array<ArrayBuffer>;
     relativePosition: any;
     relativeRotation: any;
+    row: any;
+    rowView: Float64Array<any> | undefined;
     path: any;
     parts: number | undefined;
     constructor(a: any);
+    distanceRow(): Float64Array<any> | undefined;
+    static writePoints /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): any;
     testPoint /** @param {any} a @param {any} [b] */(a: any, b?: any): any;
     setProxy(a: any, b: any, c?: any): boolean;
     prepare /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
@@ -25500,6 +25538,9 @@ declare class ShapeSweep {
     test /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     cast /** @param {any} a @param {any} [b] @param {any} [c] */(a: any, b?: any, c?: any): boolean;
     destroy(): void;
+}
+declare namespace ShapeSweep {
+    var DISTANCE_ROW: number;
 }
 declare let app: any;
 declare var chatclient: {};
