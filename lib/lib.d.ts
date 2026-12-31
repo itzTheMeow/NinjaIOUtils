@@ -539,6 +539,54 @@ declare namespace SessionOverlay {
     var active: any;
     var TIMEOUT: number;
 }
+declare var inputdevice: {};
+declare class InputDevice {
+    static safeAreaProbe: HTMLDivElement | undefined;
+    static detect(a?: Navigator, b?: (c: any) => boolean): boolean;
+    static usesTouch(a: any): boolean;
+    static touchEnabled(a: any): boolean;
+    static vibrate(a: any): void;
+    static safeArea(): {
+        top: number;
+        right: number;
+        bottom: number;
+        left: number;
+    };
+}
+declare var shutdownnotice: {};
+declare class ShutdownNotice {
+    timer: number | null;
+    element: any;
+    farewell: {
+        text: any;
+        color: null;
+        until: any;
+    } | null;
+    active: {
+        message: string;
+        restart: boolean;
+        deadline: number;
+        since: number;
+    } | null;
+    drawn: any;
+    constructor();
+    receive(a: any, b?: number): void;
+    disconnected(a?: number): void;
+    say /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] */(a: any, b?: any, c?: any, d?: any): void;
+    static text /** @param {any} a @param {any} [b] */(a: any, b?: any): string;
+    static isShown /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    refresh(a?: number): void;
+    draw /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
+}
+declare namespace ShutdownNotice {
+    export var COLOR: number;
+    export var CLEAR_COLOR: number;
+    export var ARRIVAL_MS: number;
+    export var REMINDERS: number[];
+    export var REMINDER_SECONDS: number;
+    var _b: string;
+    export { _b as CSS };
+}
 declare var typography: {};
 declare var Typography: {
     Display: string[];
@@ -764,6 +812,7 @@ declare namespace Client {
     var CODE_TRY_AGAIN: number;
     var CODE_GUEST_CAPACITY: number;
     var CODE_GUEST_EVICTED: number;
+    var CODE_SHUTDOWN: number;
     var ADMISSION_MESSAGES: {
         [Client.CODE_IP_LIMIT]: string[];
         [Client.CODE_GUEST_LIMIT]: string[];
@@ -771,6 +820,7 @@ declare namespace Client {
         [Client.CODE_TRY_AGAIN]: string[];
         [Client.CODE_GUEST_CAPACITY]: string[];
         [Client.CODE_GUEST_EVICTED]: string[];
+        [Client.CODE_SHUTDOWN]: string[];
     };
     var getConnectionUrl: (a: any) => string;
     var measurePing: (a: any, b?: number) => Promise<number | null>;
@@ -1097,20 +1147,6 @@ declare class Feature extends PIXI.Graphics {
     hide(): void;
     resize /** @param {any} a @param {any} [b] */(a: any, b?: any): void;
     update(): void;
-}
-declare var inputdevice: {};
-declare class InputDevice {
-    static safeAreaProbe: HTMLDivElement | undefined;
-    static detect(a?: Navigator, b?: (c: any) => boolean): boolean;
-    static usesTouch(a: any): boolean;
-    static touchEnabled(a: any): boolean;
-    static vibrate(a: any): void;
-    static safeArea(): {
-        top: number;
-        right: number;
-        bottom: number;
-        left: number;
-    };
 }
 declare var gamemenu: {};
 declare class GameMenu extends Feature {
@@ -9793,6 +9829,14 @@ declare class ReplayBar extends PIXI.Container {
     static formatTime(a: any): string;
     update(): void;
     drawPlayIcon(a: any): void;
+    static placement(): {
+        scale: number;
+        width: number;
+        height: number;
+        narrow: boolean;
+        x: number;
+        y: number;
+    };
     layout(): void;
     destroy(a: any): void;
 }
@@ -9838,6 +9882,7 @@ declare var Protocol: {
         LIST_GAMES: string;
         LIST_GAMES_RESP: string;
         CLIENT_AUTH: string;
+        SHUTDOWN: string;
     };
     GAME: string;
     GAME_BIN: string;
@@ -10450,6 +10495,7 @@ declare class App extends PIXI.Container {
     user: any;
     replay: ReplaySession | null;
     game: any;
+    shutdownNotice: ShutdownNotice;
     switchingGame: boolean;
     background: MenuBackground | null;
     adLoaderBackground: PIXI.Sprite | null;
@@ -10744,8 +10790,8 @@ declare namespace App {
     export var TransformedMouseY: number;
     export var GameClient: {};
     export var CurrentGame: Game;
-    export var _f: {};
-    export { _f as PVPClient };
+    export var _g: {};
+    export { _g as PVPClient };
     export var AssetTree: {};
     export var Assets: {};
     export var UIVisible: boolean;
@@ -10759,7 +10805,7 @@ declare namespace App {
     export var GetCredential: () => {};
     export var GetSignedCredential: () => {};
     export var GenerateGuestName: (a: any) => any;
-    export var _h: {
+    export var _j: {
         HAIR: never[];
         TORSO: never[];
         ORB: never[];
@@ -10775,7 +10821,7 @@ declare namespace App {
         LEGRIGHTUPPER: never[];
         EXTRA: never[];
     };
-    export { _h as Customization };
+    export { _j as Customization };
     export var TimeToColourMap: number[];
     export var ContinentMap: {
         Europe: string;
@@ -11295,12 +11341,12 @@ declare namespace Ghost {
         s: boolean;
         d: number;
     }[];
-    var _j: {
+    var _k: {
         onRemove: {
             audio: Howl;
         }[];
     };
-    export { _j as Audio };
+    export { _k as Audio };
 }
 declare var physicsmath: {};
 declare class PhysicsVector {
@@ -11700,7 +11746,7 @@ declare class Energy extends PIXI.Sprite {
 }
 declare namespace Energy {
     export var Material: {};
-    var _k: {
+    var _l: {
         vacuum: typeof EnergyVacuum;
         dragon: typeof EnergyDragon;
         jetfeet: typeof EnergyJetFeet;
@@ -11711,7 +11757,7 @@ declare namespace Energy {
         chaos: typeof EnergyChaos;
         shell: typeof EnergyShell;
     };
-    export { _k as Map };
+    export { _l as Map };
     export var Shells: {
         energy_shell: typeof EnergyShell;
         energy_shell_tint: typeof EnergyShell;
@@ -12586,7 +12632,7 @@ declare class Player extends Agent {
     static LEG_ANIMATION_SIDES: any;
     static runSlopeManifold: any;}
 declare namespace Player {
-    var _l: {
+    var _m: {
         onContact: {
             audio: Howl;
             delta: number;
@@ -12595,7 +12641,7 @@ declare namespace Player {
             audio: Howl;
         }[];
     };
-    export { _l as Audio };
+    export { _m as Audio };
     export var Input: InputState;
     export var FACING_LEFT: number;
     export var FACING_RIGHT: number;
@@ -18090,7 +18136,7 @@ declare class Extra {
     constructor();
 }
 declare namespace Extra {
-    var _m: {
+    var _o: {
         blackcape: typeof BlackCape;
         greencape: typeof GreenCape;
         redcape: typeof RedCape;
@@ -18112,7 +18158,7 @@ declare namespace Extra {
         splitcape5: typeof SplitCape5;
         redcape_centurion: typeof RedCapeCenturion;
     };
-    export { _m as Map };
+    export { _o as Map };
 }
 declare var burningeyes: {};
 declare class BurningEyes extends BurningFire {
@@ -18564,7 +18610,7 @@ declare class CustomFace extends PIXI.Sprite {
     update(): void;
 }
 declare namespace CustomFace {
-    var _o: {
+    var _p: {
         fireeyes: typeof FaceFireEyes;
         fireeyesred: typeof FaceRedFireEyes;
         fireeyesgreen: typeof FaceGreenFireEyes;
@@ -18573,7 +18619,7 @@ declare namespace CustomFace {
         fireeyespink: typeof FacePinkFireEyes;
         fireeyesorange: typeof FaceOrangeFireEyes;
     };
-    export { _o as Map };
+    export { _p as Map };
 }
 declare var thirdeye: {};
 declare class ThirdEye extends BurningFire {
@@ -21336,14 +21382,14 @@ declare const GameCommands: {
 };
 /** @param {any} a @param {any} [b] */ declare function GameStatus(a: any, b?: any): void;
 declare namespace GameStatus {
-    var _p: {
+    var _q: {
         JOIN: number;
         LEAVE: number;
         SPEC: number;
         LIST: number;
     };
-    export { _p as Player };
-    export var _q: {
+    export { _q as Player };
+    export var _s: {
         RUNNING: number;
         PAUSED: number;
         GAMEOVER: number;
@@ -21352,7 +21398,7 @@ declare namespace GameStatus {
         TEAM: number;
         DAMAGE: number;
     };
-    export { _q as Game };
+    export { _s as Game };
     export var Settings: {
         WORLD: number;
     };
@@ -21635,6 +21681,7 @@ declare class FlagAlert extends PIXI.Container {
     setHolders(a: any, b: any, c?: number): void;
     setRow /** @param {any} a @param {any} [b] @param {any} [c] @param {any} [d] @param {any} [e] @param {any} [f] @param {any} [g] */(a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any): void;
     showScore(a: any, b: any, c: any, d: any, e?: number): void;
+    contentHeight(): any;
     clear(): void;
     update(a: any): void;
 }
@@ -21646,6 +21693,7 @@ declare namespace FlagAlert {
     var ROW_HEIGHT: number;
     var GAP: number;
     var BANNER_TOP: number;
+    var BANNER_HEIGHT: number;
     var MAX_NAME_WIDTH: number;
     var ENTRY_MS: number;
     var FLASH_MS: number;
@@ -22715,6 +22763,7 @@ declare class Hud extends PIXI.Container {
     manager: any;
     keyboardMapping: {};
     numSpectators: number;
+    replay: boolean;
     specMode: boolean;
     comboBar: PIXI.Container<PIXI.ContainerChild>;
     onKeyDownListener: (a: any) => void;
@@ -22795,6 +22844,7 @@ declare class Hud extends PIXI.Container {
     createConnectionWarning(): void;
     layoutConnectionWarning(): void;
     layoutFlagAlert(): void;
+    shutdownNoticeTop(): number;
     setConnectionProblem(a: any): void;
     createZombieWaveStatus(): void;
     setZombieWaveStatusCompact(a: any): void;
@@ -23298,7 +23348,7 @@ declare namespace GameAttribute {
 }
 declare function Gold(a: any): void;
 declare namespace Gold {
-    var _s: {
+    var _t: {
         onAdded: {
             audio: Howl;
         }[][];
@@ -23309,16 +23359,16 @@ declare namespace Gold {
             audio: Howl;
         }[];
     };
-    export { _s as Audio };
+    export { _t as Audio };
 }
 declare function Bouncyball(a: any): void;
 declare namespace Bouncyball {
-    var _t: {
+    var _u: {
         onContact: {
             audio: Howl;
         }[];
     };
-    export { _t as Audio };
+    export { _u as Audio };
 }
 declare var flag: {};
 declare function Flag(a: any): void;
@@ -23378,18 +23428,6 @@ declare namespace Flag {
 }
 declare function AK47Ammo(a: any): void;
 declare namespace AK47Ammo {
-    var _u: {
-        onAdded: {
-            audio: Howl;
-        }[];
-        onRemove: {
-            audio: Howl;
-        }[][];
-    };
-    export { _u as Audio };
-}
-declare function BarrettAmmo(a: any): void;
-declare namespace BarrettAmmo {
     var _w: {
         onAdded: {
             audio: Howl;
@@ -23400,8 +23438,8 @@ declare namespace BarrettAmmo {
     };
     export { _w as Audio };
 }
-declare function ChainsawAmmo(a: any): void;
-declare namespace ChainsawAmmo {
+declare function BarrettAmmo(a: any): void;
+declare namespace BarrettAmmo {
     var _x: {
         onAdded: {
             audio: Howl;
@@ -23412,21 +23450,9 @@ declare namespace ChainsawAmmo {
     };
     export { _x as Audio };
 }
-declare function ClusterNadeBox(a: any): void;
-declare namespace ClusterNadeBox {
+declare function ChainsawAmmo(a: any): void;
+declare namespace ChainsawAmmo {
     var _y: {
-        onAdded: {
-            audio: Howl;
-        }[];
-        onRemove: {
-            audio: Howl;
-        }[];
-    };
-    export { _y as Audio };
-}
-declare function DesertEagleAmmo(a: any): void;
-declare namespace DesertEagleAmmo {
-    var _z: {
         onAdded: {
             audio: Howl;
         }[];
@@ -23434,10 +23460,22 @@ declare namespace DesertEagleAmmo {
             audio: Howl;
         }[][];
     };
+    export { _y as Audio };
+}
+declare function ClusterNadeBox(a: any): void;
+declare namespace ClusterNadeBox {
+    var _z: {
+        onAdded: {
+            audio: Howl;
+        }[];
+        onRemove: {
+            audio: Howl;
+        }[];
+    };
     export { _z as Audio };
 }
-declare function FlameThrowerAmmo(a: any): void;
-declare namespace FlameThrowerAmmo {
+declare function DesertEagleAmmo(a: any): void;
+declare namespace DesertEagleAmmo {
     var _0: {
         onAdded: {
             audio: Howl;
@@ -23448,21 +23486,9 @@ declare namespace FlameThrowerAmmo {
     };
     export { _0 as Audio };
 }
-declare function HealthBox(a: any): void;
-declare namespace HealthBox {
+declare function FlameThrowerAmmo(a: any): void;
+declare namespace FlameThrowerAmmo {
     var _6: {
-        onAdded: {
-            audio: Howl;
-        }[];
-        onRemove: {
-            audio: Howl;
-        }[];
-    };
-    export { _6 as Audio };
-}
-declare function LaserGunAmmo(a: any): void;
-declare namespace LaserGunAmmo {
-    var _7: {
         onAdded: {
             audio: Howl;
         }[];
@@ -23470,10 +23496,22 @@ declare namespace LaserGunAmmo {
             audio: Howl;
         }[][];
     };
+    export { _6 as Audio };
+}
+declare function HealthBox(a: any): void;
+declare namespace HealthBox {
+    var _7: {
+        onAdded: {
+            audio: Howl;
+        }[];
+        onRemove: {
+            audio: Howl;
+        }[];
+    };
     export { _7 as Audio };
 }
-declare function LinkGunAmmo(a: any): void;
-declare namespace LinkGunAmmo {
+declare function LaserGunAmmo(a: any): void;
+declare namespace LaserGunAmmo {
     var _8: {
         onAdded: {
             audio: Howl;
@@ -23484,8 +23522,8 @@ declare namespace LinkGunAmmo {
     };
     export { _8 as Audio };
 }
-declare function MAC10Ammo(a: any): void;
-declare namespace MAC10Ammo {
+declare function LinkGunAmmo(a: any): void;
+declare namespace LinkGunAmmo {
     var _9: {
         onAdded: {
             audio: Howl;
@@ -23496,8 +23534,8 @@ declare namespace MAC10Ammo {
     };
     export { _9 as Audio };
 }
-declare function MinigunAmmo(a: any): void;
-declare namespace MinigunAmmo {
+declare function MAC10Ammo(a: any): void;
+declare namespace MAC10Ammo {
     var _10: {
         onAdded: {
             audio: Howl;
@@ -23508,21 +23546,9 @@ declare namespace MinigunAmmo {
     };
     export { _10 as Audio };
 }
-declare function NadeBox(a: any): void;
-declare namespace NadeBox {
+declare function MinigunAmmo(a: any): void;
+declare namespace MinigunAmmo {
     var _11: {
-        onAdded: {
-            audio: Howl;
-        }[];
-        onRemove: {
-            audio: Howl;
-        }[];
-    };
-    export { _11 as Audio };
-}
-declare function NadeLauncherAmmo(a: any): void;
-declare namespace NadeLauncherAmmo {
-    var _12: {
         onAdded: {
             audio: Howl;
         }[];
@@ -23530,10 +23556,22 @@ declare namespace NadeLauncherAmmo {
             audio: Howl;
         }[][];
     };
+    export { _11 as Audio };
+}
+declare function NadeBox(a: any): void;
+declare namespace NadeBox {
+    var _12: {
+        onAdded: {
+            audio: Howl;
+        }[];
+        onRemove: {
+            audio: Howl;
+        }[];
+    };
     export { _12 as Audio };
 }
-declare function PulseGunAmmo(a: any): void;
-declare namespace PulseGunAmmo {
+declare function NadeLauncherAmmo(a: any): void;
+declare namespace NadeLauncherAmmo {
     var _13: {
         onAdded: {
             audio: Howl;
@@ -23544,8 +23582,8 @@ declare namespace PulseGunAmmo {
     };
     export { _13 as Audio };
 }
-declare function RifleAmmo(a: any): void;
-declare namespace RifleAmmo {
+declare function PulseGunAmmo(a: any): void;
+declare namespace PulseGunAmmo {
     var _14: {
         onAdded: {
             audio: Howl;
@@ -23556,8 +23594,8 @@ declare namespace RifleAmmo {
     };
     export { _14 as Audio };
 }
-declare function RPGAmmo(a: any): void;
-declare namespace RPGAmmo {
+declare function RifleAmmo(a: any): void;
+declare namespace RifleAmmo {
     var _15: {
         onAdded: {
             audio: Howl;
@@ -23568,8 +23606,8 @@ declare namespace RPGAmmo {
     };
     export { _15 as Audio };
 }
-declare function ShockRifleAmmo(a: any): void;
-declare namespace ShockRifleAmmo {
+declare function RPGAmmo(a: any): void;
+declare namespace RPGAmmo {
     var _16: {
         onAdded: {
             audio: Howl;
@@ -23580,8 +23618,8 @@ declare namespace ShockRifleAmmo {
     };
     export { _16 as Audio };
 }
-declare function ShotgunAmmo(a: any): void;
-declare namespace ShotgunAmmo {
+declare function ShockRifleAmmo(a: any): void;
+declare namespace ShockRifleAmmo {
     var _17: {
         onAdded: {
             audio: Howl;
@@ -23592,45 +23630,57 @@ declare namespace ShotgunAmmo {
     };
     export { _17 as Audio };
 }
-declare function ShurikenBox(a: any): void;
-declare namespace ShurikenBox {
+declare function ShotgunAmmo(a: any): void;
+declare namespace ShotgunAmmo {
     var _18: {
         onAdded: {
             audio: Howl;
         }[];
         onRemove: {
             audio: Howl;
-        }[];
+        }[][];
     };
     export { _18 as Audio };
 }
-declare function SMGAmmo(a: any): void;
-declare namespace SMGAmmo {
+declare function ShurikenBox(a: any): void;
+declare namespace ShurikenBox {
     var _19: {
         onAdded: {
             audio: Howl;
         }[];
         onRemove: {
             audio: Howl;
-        }[][];
+        }[];
     };
     export { _19 as Audio };
 }
-declare function SnowballBox(a: any): void;
-declare namespace SnowballBox {
+declare function SMGAmmo(a: any): void;
+declare namespace SMGAmmo {
     var _20: {
         onAdded: {
             audio: Howl;
         }[];
         onRemove: {
             audio: Howl;
-        }[];
+        }[][];
     };
     export { _20 as Audio };
 }
+declare function SnowballBox(a: any): void;
+declare namespace SnowballBox {
+    var _21: {
+        onAdded: {
+            audio: Howl;
+        }[];
+        onRemove: {
+            audio: Howl;
+        }[];
+    };
+    export { _21 as Audio };
+}
 declare function X75Ammo(a: any): void;
 declare namespace X75Ammo {
-    var _21: {
+    var _22: {
         onAdded: {
             audio: Howl;
         }[];
@@ -23638,7 +23688,7 @@ declare namespace X75Ammo {
             audio: Howl;
         }[][];
     };
-    export { _21 as Audio };
+    export { _22 as Audio };
 }
 declare function AK47(a: any): void;
 declare namespace AK47 {
@@ -23652,13 +23702,13 @@ declare namespace AK47 {
         s: boolean;
         d: number;
     }[];
-    var _22: {
+    var _23: {
         onContact: {
             audio: Howl;
             delta: number;
         }[];
     };
-    export { _22 as Audio };
+    export { _23 as Audio };
 }
 declare function Annihilator(a: any): void;
 declare function AnnihilatorAmmo(a: any): void;
@@ -23683,13 +23733,13 @@ declare namespace Barrett {
         s: boolean;
         d: number;
     }[];
-    var _23: {
+    var _24: {
         onContact: {
             audio: Howl;
             delta: number;
         }[];
     };
-    export { _23 as Audio };
+    export { _24 as Audio };
 }
 declare function Dragunov(a: any): void;
 declare namespace Dragunov {
@@ -23718,13 +23768,13 @@ declare namespace BoomerangGun {
         s: boolean;
         d: number;
     }[];
-    var _24: {
+    var _25: {
         onContact: {
             audio: Howl;
             delta: number;
         }[];
     };
-    export { _24 as Audio };
+    export { _25 as Audio };
 }
 declare function Bow(a: any): void;
 declare namespace Bow {
@@ -23740,26 +23790,6 @@ declare namespace Bow {
         s: boolean;
         d: number;
     }[];
-    var _25: {
-        onContact: {
-            audio: Howl;
-            delta: number;
-        }[];
-    };
-    export { _25 as Audio };
-}
-declare function Carbine(a: any): void;
-declare namespace Carbine {
-    export var Shapes: {
-        t: number;
-        c: number;
-        w: number;
-        h: number;
-        fr: number;
-        re: number;
-        s: boolean;
-        d: number;
-    }[];
     var _26: {
         onContact: {
             audio: Howl;
@@ -23768,8 +23798,8 @@ declare namespace Carbine {
     };
     export { _26 as Audio };
 }
-declare function Chainsaw(a: any): void;
-declare namespace Chainsaw {
+declare function Carbine(a: any): void;
+declare namespace Carbine {
     export var Shapes: {
         t: number;
         c: number;
@@ -23788,9 +23818,8 @@ declare namespace Chainsaw {
     };
     export { _27 as Audio };
 }
-declare function Deagle(a: any): void;
-declare function DesertEagle(a: any): void;
-declare namespace DesertEagle {
+declare function Chainsaw(a: any): void;
+declare namespace Chainsaw {
     export var Shapes: {
         t: number;
         c: number;
@@ -23809,8 +23838,9 @@ declare namespace DesertEagle {
     };
     export { _28 as Audio };
 }
-declare function Flakstorm(a: any): void;
-declare namespace Flakstorm {
+declare function Deagle(a: any): void;
+declare function DesertEagle(a: any): void;
+declare namespace DesertEagle {
     export var Shapes: {
         t: number;
         c: number;
@@ -23829,8 +23859,8 @@ declare namespace Flakstorm {
     };
     export { _29 as Audio };
 }
-declare function FlameThrower(a: any): void;
-declare namespace FlameThrower {
+declare function Flakstorm(a: any): void;
+declare namespace Flakstorm {
     export var Shapes: {
         t: number;
         c: number;
@@ -23849,8 +23879,8 @@ declare namespace FlameThrower {
     };
     export { _30 as Audio };
 }
-declare function LaserGun(a: any): void;
-declare namespace LaserGun {
+declare function FlameThrower(a: any): void;
+declare namespace FlameThrower {
     export var Shapes: {
         t: number;
         c: number;
@@ -23866,12 +23896,11 @@ declare namespace LaserGun {
             audio: Howl;
             delta: number;
         }[];
-        checkAltContact: boolean;
     };
     export { _31 as Audio };
 }
-declare function LinkGun(a: any): void;
-declare namespace LinkGun {
+declare function LaserGun(a: any): void;
+declare namespace LaserGun {
     export var Shapes: {
         t: number;
         c: number;
@@ -23887,11 +23916,12 @@ declare namespace LinkGun {
             audio: Howl;
             delta: number;
         }[];
+        checkAltContact: boolean;
     };
     export { _32 as Audio };
 }
-declare function M60(a: any): void;
-declare namespace M60 {
+declare function LinkGun(a: any): void;
+declare namespace LinkGun {
     export var Shapes: {
         t: number;
         c: number;
@@ -23910,8 +23940,8 @@ declare namespace M60 {
     };
     export { _33 as Audio };
 }
-declare function MAC10(a: any): void;
-declare namespace MAC10 {
+declare function M60(a: any): void;
+declare namespace M60 {
     export var Shapes: {
         t: number;
         c: number;
@@ -23930,8 +23960,8 @@ declare namespace MAC10 {
     };
     export { _34 as Audio };
 }
-declare function Minigun(a: any): void;
-declare namespace Minigun {
+declare function MAC10(a: any): void;
+declare namespace MAC10 {
     export var Shapes: {
         t: number;
         c: number;
@@ -23950,8 +23980,8 @@ declare namespace Minigun {
     };
     export { _35 as Audio };
 }
-declare function NadeLauncher(a: any): void;
-declare namespace NadeLauncher {
+declare function Minigun(a: any): void;
+declare namespace Minigun {
     export var Shapes: {
         t: number;
         c: number;
@@ -23970,8 +24000,8 @@ declare namespace NadeLauncher {
     };
     export { _36 as Audio };
 }
-declare function PulseGun(a: any): void;
-declare namespace PulseGun {
+declare function NadeLauncher(a: any): void;
+declare namespace NadeLauncher {
     export var Shapes: {
         t: number;
         c: number;
@@ -23990,8 +24020,8 @@ declare namespace PulseGun {
     };
     export { _37 as Audio };
 }
-declare function Rifle(a: any): void;
-declare namespace Rifle {
+declare function PulseGun(a: any): void;
+declare namespace PulseGun {
     export var Shapes: {
         t: number;
         c: number;
@@ -24010,8 +24040,8 @@ declare namespace Rifle {
     };
     export { _38 as Audio };
 }
-declare function RocketLauncher(a: any): void;
-declare namespace RocketLauncher {
+declare function Rifle(a: any): void;
+declare namespace Rifle {
     export var Shapes: {
         t: number;
         c: number;
@@ -24030,8 +24060,8 @@ declare namespace RocketLauncher {
     };
     export { _39 as Audio };
 }
-declare function RPG(a: any): void;
-declare namespace RPG {
+declare function RocketLauncher(a: any): void;
+declare namespace RocketLauncher {
     export var Shapes: {
         t: number;
         c: number;
@@ -24050,8 +24080,8 @@ declare namespace RPG {
     };
     export { _40 as Audio };
 }
-declare function ShockRifle(a: any): void;
-declare namespace ShockRifle {
+declare function RPG(a: any): void;
+declare namespace RPG {
     export var Shapes: {
         t: number;
         c: number;
@@ -24069,6 +24099,26 @@ declare namespace ShockRifle {
         }[];
     };
     export { _41 as Audio };
+}
+declare function ShockRifle(a: any): void;
+declare namespace ShockRifle {
+    export var Shapes: {
+        t: number;
+        c: number;
+        w: number;
+        h: number;
+        fr: number;
+        re: number;
+        s: boolean;
+        d: number;
+    }[];
+    var _42: {
+        onContact: {
+            audio: Howl;
+            delta: number;
+        }[];
+    };
+    export { _42 as Audio };
 }
 declare function Shotgun(a: any, b?: number, c?: {
     t: number;
@@ -24091,13 +24141,13 @@ declare namespace Shotgun {
         s: boolean;
         d: number;
     }[];
-    var _42: {
+    var _43: {
         onContact: {
             audio: Howl;
             delta: number;
         }[];
     };
-    export { _42 as Audio };
+    export { _43 as Audio };
 }
 declare function SawedOff(a: any): void;
 declare namespace SawedOff {
@@ -24137,26 +24187,6 @@ declare namespace Sludger {
         s: boolean;
         d: number;
     }[];
-    var _43: {
-        onContact: {
-            audio: Howl;
-            delta: number;
-        }[];
-    };
-    export { _43 as Audio };
-}
-declare function SubmachineGun(a: any): void;
-declare namespace SubmachineGun {
-    export var Shapes: {
-        t: number;
-        c: number;
-        w: number;
-        h: number;
-        fr: number;
-        re: number;
-        s: boolean;
-        d: number;
-    }[];
     var _44: {
         onContact: {
             audio: Howl;
@@ -24165,8 +24195,8 @@ declare namespace SubmachineGun {
     };
     export { _44 as Audio };
 }
-declare function Uzi(a: any): void;
-declare namespace Uzi {
+declare function SubmachineGun(a: any): void;
+declare namespace SubmachineGun {
     export var Shapes: {
         t: number;
         c: number;
@@ -24185,8 +24215,8 @@ declare namespace Uzi {
     };
     export { _45 as Audio };
 }
-declare function X75(a: any): void;
-declare namespace X75 {
+declare function Uzi(a: any): void;
+declare namespace Uzi {
     export var Shapes: {
         t: number;
         c: number;
@@ -24205,6 +24235,26 @@ declare namespace X75 {
     };
     export { _46 as Audio };
 }
+declare function X75(a: any): void;
+declare namespace X75 {
+    export var Shapes: {
+        t: number;
+        c: number;
+        w: number;
+        h: number;
+        fr: number;
+        re: number;
+        s: boolean;
+        d: number;
+    }[];
+    var _47: {
+        onContact: {
+            audio: Howl;
+            delta: number;
+        }[];
+    };
+    export { _47 as Audio };
+}
 declare function GhostBotDebris1(a: any): void;
 declare function GhostBotDebris2(a: any): void;
 declare function GhostBotDebris3(a: any): void;
@@ -24215,13 +24265,13 @@ declare namespace Prefab {
 }
 declare function AK47Bullet(a: any): void;
 declare namespace AK47Bullet {
-    var _47: {
+    var _48: {
         onContact: {
             audio: Howl;
         }[][];
         checkAltContact: boolean;
     };
-    export { _47 as Audio };
+    export { _48 as Audio };
 }
 declare function AnnihilatorMissile(a: any): void;
 declare namespace AnnihilatorMissile {
@@ -24233,7 +24283,7 @@ declare namespace AnnihilatorMissile {
         blast: number;
         edgePlayerImpulse: number;
     };
-    var _48: {
+    var _49: {
         flight: {
             audio: Howl;
             range: number;
@@ -24242,35 +24292,25 @@ declare namespace AnnihilatorMissile {
             audio: Howl;
         }[][];
     };
-    export { _48 as Audio };
+    export { _49 as Audio };
 }
 declare const annihilatorLethalRadius = 11.16;
 declare function Arrow(a: any): void;
 declare namespace Arrow {
-    var _49: {
-        onContact: {
-            audio: Howl;
-        }[][];
-        checkAltContact: boolean;
-    };
-    export { _49 as Audio };
-}
-declare function BarrettBullet(a: any, b?: number, c?: number, d?: number): void;
-declare namespace BarrettBullet {
     var _50: {
         onContact: {
             audio: Howl;
         }[][];
-        onAgentContact: {
-            audio: Howl;
-        }[];
         checkAltContact: boolean;
     };
     export { _50 as Audio };
 }
-declare function DragunovBullet(a: any): void;
-declare namespace DragunovBullet {
+declare function BarrettBullet(a: any, b?: number, c?: number, d?: number): void;
+declare namespace BarrettBullet {
     var _51: {
+        onContact: {
+            audio: Howl;
+        }[][];
         onAgentContact: {
             audio: Howl;
         }[];
@@ -24278,11 +24318,21 @@ declare namespace DragunovBullet {
     };
     export { _51 as Audio };
 }
+declare function DragunovBullet(a: any): void;
+declare namespace DragunovBullet {
+    var _52: {
+        onAgentContact: {
+            audio: Howl;
+        }[];
+        checkAltContact: boolean;
+    };
+    export { _52 as Audio };
+}
 declare function Boomerang(a: any): void;
 declare namespace Boomerang {
     export var Update: (a: any, b?: any) => void;
     export var projectHeading: (a: any, b?: any, c?: any, d?: any, e?: any) => any;
-    var _52: {
+    var _53: {
         onContact: {
             audio: Howl;
         }[];
@@ -24290,20 +24340,10 @@ declare namespace Boomerang {
             audio: Howl;
         }[];
     };
-    export { _52 as Audio };
+    export { _53 as Audio };
 }
 declare function CarbineBullet(a: any): void;
 declare namespace CarbineBullet {
-    var _53: {
-        onContact: {
-            audio: Howl;
-        }[][];
-        checkAltContact: boolean;
-    };
-    export { _53 as Audio };
-}
-declare function DesertEagleBullet(a: any): void;
-declare namespace DesertEagleBullet {
     var _54: {
         onContact: {
             audio: Howl;
@@ -24311,6 +24351,16 @@ declare namespace DesertEagleBullet {
         checkAltContact: boolean;
     };
     export { _54 as Audio };
+}
+declare function DesertEagleBullet(a: any): void;
+declare namespace DesertEagleBullet {
+    var _55: {
+        onContact: {
+            audio: Howl;
+        }[][];
+        checkAltContact: boolean;
+    };
+    export { _55 as Audio };
 }
 declare function FlakShell(a: any): void;
 declare namespace FlakShell {
@@ -24321,7 +24371,7 @@ declare namespace FlakShell {
         blast: number;
     };
     export var DEFAULT_TTL: number;
-    var _55: {
+    var _56: {
         onContact: {
             audio: Howl;
         }[][];
@@ -24330,17 +24380,17 @@ declare namespace FlakShell {
             audio: Howl;
         }[][];
     };
-    export { _55 as Audio };
+    export { _56 as Audio };
 }
 declare function FlakShrapnel(a: any): void;
 declare namespace FlakShrapnel {
-    var _56: {
+    var _57: {
         onContact: {
             audio: Howl;
         }[][];
         checkAltContact: boolean;
     };
-    export { _56 as Audio };
+    export { _57 as Audio };
 }
 declare function FlameThrowerLiquid(a: any): void;
 declare namespace FlameThrowerLiquid {
@@ -24355,7 +24405,7 @@ declare namespace FlameThrowerLiquid {
 }
 declare function GhostLaser(a: any): void;
 declare namespace GhostLaser {
-    var _57: {
+    var _58: {
         onAdded: {
             audio: Howl;
         }[];
@@ -24363,39 +24413,29 @@ declare namespace GhostLaser {
             audio: Howl;
         }[];
     };
-    export { _57 as Audio };
+    export { _58 as Audio };
 }
 declare function LaserGunBullet(a: any): void;
 declare namespace LaserGunBullet {
-    var _58: {
+    var _59: {
         onContact: {
             audio: Howl;
         }[][];
         checkAltContact: boolean;
     };
-    export { _58 as Audio };
+    export { _59 as Audio };
 }
 declare function LauncherNade(a: any): void;
 declare namespace LauncherNade {
-    var _59: {
+    var _60: {
         onRemove: {
             audio: Howl;
         }[][];
     };
-    export { _59 as Audio };
+    export { _60 as Audio };
 }
 declare function M60Bullet(a: any): void;
 declare namespace M60Bullet {
-    var _60: {
-        onContact: {
-            audio: Howl;
-        }[][];
-        checkAltContact: boolean;
-    };
-    export { _60 as Audio };
-}
-declare function MAC10Bullet(a: any): void;
-declare namespace MAC10Bullet {
     var _61: {
         onContact: {
             audio: Howl;
@@ -24404,8 +24444,8 @@ declare namespace MAC10Bullet {
     };
     export { _61 as Audio };
 }
-declare function MinigunBullet(a: any): void;
-declare namespace MinigunBullet {
+declare function MAC10Bullet(a: any): void;
+declare namespace MAC10Bullet {
     var _62: {
         onContact: {
             audio: Howl;
@@ -24414,40 +24454,39 @@ declare namespace MinigunBullet {
     };
     export { _62 as Audio };
 }
-declare function PulseGunBullet(a: any): void;
-declare namespace PulseGunBullet {
-    export var Update: (a: any, b?: any) => void;
+declare function MinigunBullet(a: any): void;
+declare namespace MinigunBullet {
     var _63: {
-        onContact: {
-            audio: Howl;
-        }[];
-        checkAltContact: boolean;
-    };
-    export { _63 as Audio };
-}
-declare function RifleBullet(a: any): void;
-declare namespace RifleBullet {
-    var _64: {
         onContact: {
             audio: Howl;
         }[][];
         checkAltContact: boolean;
     };
+    export { _63 as Audio };
+}
+declare function PulseGunBullet(a: any): void;
+declare namespace PulseGunBullet {
+    export var Update: (a: any, b?: any) => void;
+    var _64: {
+        onContact: {
+            audio: Howl;
+        }[];
+        checkAltContact: boolean;
+    };
     export { _64 as Audio };
 }
-declare function RLRocket(a: any): void;
-declare namespace RLRocket {
-    export var Update: (a: any, b?: any) => void;
+declare function RifleBullet(a: any): void;
+declare namespace RifleBullet {
     var _65: {
-        onRemove: {
+        onContact: {
             audio: Howl;
         }[][];
         checkAltContact: boolean;
     };
     export { _65 as Audio };
 }
-declare function RPGRocket(a: any): void;
-declare namespace RPGRocket {
+declare function RLRocket(a: any): void;
+declare namespace RLRocket {
     export var Update: (a: any, b?: any) => void;
     var _66: {
         onRemove: {
@@ -24457,29 +24496,40 @@ declare namespace RPGRocket {
     };
     export { _66 as Audio };
 }
+declare function RPGRocket(a: any): void;
+declare namespace RPGRocket {
+    export var Update: (a: any, b?: any) => void;
+    var _67: {
+        onRemove: {
+            audio: Howl;
+        }[][];
+        checkAltContact: boolean;
+    };
+    export { _67 as Audio };
+}
 declare function ShockRifleBullet(a: any): void;
 declare namespace ShockRifleBullet {
     export var Update: (a: any, b?: any) => void;
     export var Steer: (a: any, b?: any, c?: any, d?: any, e?: any, f?: any, g?: any) => any;
-    var _67: {
+    var _68: {
         onRemove: {
             audio: Howl;
         }[];
     };
-    export { _67 as Audio };
+    export { _68 as Audio };
 }
 declare function ShotgunPellet(a: any): void;
 declare namespace ShotgunPellet {
     export var Contact: {
         damage: number;
     };
-    var _68: {
+    var _69: {
         onContact: {
             audio: Howl;
         }[][];
         checkAltContact: boolean;
     };
-    export { _68 as Audio };
+    export { _69 as Audio };
 }
 declare function SawedOffPellet(a: any): void;
 declare function SludgeGlob(a: any): void;
@@ -24497,12 +24547,12 @@ declare namespace SludgeGlob {
         fr: number;
         re: number;
     }[];
-    var _69: {
+    var _70: {
         onRemove: {
             audio: Howl;
         }[];
     };
-    export { _69 as Audio };
+    export { _70 as Audio };
 }
 declare function SludgePuddle(a: any): void;
 declare namespace SludgePuddle {
@@ -24511,7 +24561,7 @@ declare namespace SludgePuddle {
     export var MAX_RADIUS: number;
     export var RadiusFor: (a: any) => number;
     export var FRESH_TICKS: number;
-    var _70: {
+    var _71: {
         onAdded: {
             audio: Howl;
         }[][];
@@ -24519,7 +24569,7 @@ declare namespace SludgePuddle {
             audio: Howl;
         }[];
     };
-    export { _70 as Audio };
+    export { _71 as Audio };
     export var SettledAudio: {
         onRemove: {
             audio: Howl;
@@ -24528,16 +24578,6 @@ declare namespace SludgePuddle {
 }
 declare function SubmachineGunBullet(a: any): void;
 declare namespace SubmachineGunBullet {
-    var _71: {
-        onContact: {
-            audio: Howl;
-        }[][];
-        checkAltContact: boolean;
-    };
-    export { _71 as Audio };
-}
-declare function UziBullet(a: any): void;
-declare namespace UziBullet {
     var _72: {
         onContact: {
             audio: Howl;
@@ -24545,6 +24585,16 @@ declare namespace UziBullet {
         checkAltContact: boolean;
     };
     export { _72 as Audio };
+}
+declare function UziBullet(a: any): void;
+declare namespace UziBullet {
+    var _73: {
+        onContact: {
+            audio: Howl;
+        }[][];
+        checkAltContact: boolean;
+    };
+    export { _73 as Audio };
 }
 declare function X75Nade(a: any): void;
 declare namespace X75Nade {
@@ -24554,16 +24604,16 @@ declare namespace X75Nade {
         blast: number;
         mod: string;
     };
-    var _73: {
+    var _74: {
         onRemove: {
             audio: Howl;
         }[][];
     };
-    export { _73 as Audio };
+    export { _74 as Audio };
 }
 declare function ClusterNade(a: any): void;
 declare namespace ClusterNade {
-    var _74: {
+    var _75: {
         onAdded: {
             audio: Howl;
         }[][];
@@ -24571,20 +24621,20 @@ declare namespace ClusterNade {
             audio: Howl;
         }[][];
     };
-    export { _74 as Audio };
+    export { _75 as Audio };
 }
 declare function ClusterNadeFragment(a: any): void;
 declare namespace ClusterNadeFragment {
-    var _75: {
+    var _76: {
         onRemove: {
             audio: Howl;
         }[][];
     };
-    export { _75 as Audio };
+    export { _76 as Audio };
 }
 declare function Nade(a: any): void;
 declare namespace Nade {
-    var _76: {
+    var _77: {
         onAdded: {
             audio: Howl;
         }[][];
@@ -24596,7 +24646,7 @@ declare namespace Nade {
             audio: Howl;
         }[][];
     };
-    export { _76 as Audio };
+    export { _77 as Audio };
 }
 declare function ShurikenBlade(a: any): void;
 declare namespace ShurikenBlade {
@@ -24611,7 +24661,7 @@ declare namespace ShurikenBlade {
         fr: number;
         re: number;
     }[];
-    var _77: {
+    var _78: {
         onAdded: {
             audio: Howl;
         }[][];
@@ -24622,11 +24672,11 @@ declare namespace ShurikenBlade {
         }[];
         checkAltContact: boolean;
     };
-    export { _77 as Audio };
+    export { _78 as Audio };
 }
 declare function SnowballProjectile(a: any): void;
 declare namespace SnowballProjectile {
-    var _78: {
+    var _79: {
         onAdded: {
             audio: Howl;
         }[][];
@@ -24635,7 +24685,7 @@ declare namespace SnowballProjectile {
         }[][];
         checkAltContact: boolean;
     };
-    export { _78 as Audio };
+    export { _79 as Audio };
 }
 declare var modelevent: {};
 /** @param {any} a @param {any} [b] */ declare function ModelEvent(a: any, b?: any): void;
@@ -25769,8 +25819,8 @@ declare class CommandConsole extends PIXI.Container {
     targetAlpha: any;
     interactiveChildren: boolean;
     messages: any[];
+    flagged: any;
     top: number;
-    indent: number;
     lines: any[];
     interpreters: any[];
     enterReleaseRequired: boolean;
@@ -25791,9 +25841,10 @@ declare class CommandConsole extends PIXI.Container {
     log(a: any, b?: number, c?: boolean, d?: any): void;
     clear(): void;
     removeMessage(a: any): void;
-    removeFlag(a: any): void;
-    updateReportFlags(): void;
-    createReportFlag(a: any): PIXI.Container<PIXI.ContainerChild>;
+    createReportLine /** @param {any} a @param {any} [b] */(a: any, b?: any): PIXI.Container<PIXI.ContainerChild>;
+    showFlag(a: any): void;
+    static isOnFlag /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
+    keepsOpen /** @param {any} a @param {any} [b] */(a: any, b?: any): boolean;
     cancelFade(a?: boolean): void;
     update(): void;
     getInputY(): any;
@@ -25825,7 +25876,8 @@ declare namespace CommandConsole {
     var DEFAULT_TEXT_SCALE: number;
     var LINE_HEIGHT: number;
     var SYSTEM_ACCENT: number;
-    var FLAG_SPACE: number;
+    var FLAG_SIZE: number;
+    var FLAG_GAP: number;
     var MIN_TEXT_SIZE: number;
     var MAX_TEXT_SIZE: number;
     var INPUT: string;
@@ -25836,8 +25888,8 @@ declare function DevLog(): void;
 declare var orderedcontainer: {};
 declare function OrderedContainer(): void;
 declare namespace OrderedContainer {
-    var _79: {};
-    export { _79 as Storage };
+    var _80: {};
+    export { _80 as Storage };
     export var prototype: {
         add: (a: any, b?: any) => any;
         remove: (a: any) => void;
@@ -26354,5 +26406,5 @@ declare var uidpool: {};
 declare namespace UIDpool {
     var CHARSET: string[];
 }
-export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, ActionTable, ActorHitboxes, ActorShapes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, BodyType, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, BurningEyes, BurningFire, BurningLimb, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeAzure, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatComposer, ChatConnectionBanner, ChatDialog, ChatEndAnimation, ChatMessageList, ChatPanel, ChatSafety, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanChatPanel, ClanCrest, ClanMemberList, ClanMemberRow, ClanMenu, ClanPanel, ClanPhotoPanel, ClanScrollList, ClanService, ClanTab, ClanTableRow, ClanUI, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlSurface, ControlsTab, CreationModePicker, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, EmojiPicker, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FinishGrid, FinishTile, FireworkEffects, FireworksElbowFrames, FireworksLeftAnimation, FireworksRightAnimation, FireworksShoulderFrames, FistSprite, FitBalaclava, FitHeadwear, FitOGBodyPart, FitShades, Flag, FlagAlert, FlagAlertRow, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendRow, FriendsPanel, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameBodyBuilder, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFaceTextureId, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GrappleController, GrappleGun, GrappleGunSprite, GrappleRope, GrappleRopeView, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadEffect, HeadRaise, HeadSprite, HeadwearHeadFit, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, HudNotices, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, InvitationRow, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, KillFeed, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchBody, MatchBroadPhase, MatchContact, MatchContactEdge, MatchContacts, MatchFixture, MatchManifold, MatchShape, MatchSolver, MatchWorld, MedalsTab, MemberBrowserMenu, MemberDropdown, MemberDropdownActionRow, MemberMenu, MemberMenuButton, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, MobileTab, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, NinjaBalaclavaHeadFit, NinjaTacticalHeadFit, NoticeCard, OGShadesHeadFit, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PVPRulesPanel, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsBatch, PhysicsBounds, PhysicsContacts, PhysicsImpacts, PhysicsJoint, PhysicsMath, PhysicsMessage, PhysicsQuery, PhysicsReplay, PhysicsRig, PhysicsRigBody, PhysicsRotation, PhysicsTerrain, PhysicsTransform, PhysicsVector, PhysicsWorker, PhysicsWorld, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PlayerHeadFits, PlayerRow, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileChannelCard, ProfileChannels, ProfileDuels, ProfileMenu, ProfileScrollList, ProfileSpinner, ProfileStanding, ProfileStatGrid, ProfileWeapons, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, REPLAY_ARRAY, REPLAY_DECIMAL, REPLAY_FALSE, REPLAY_FLOAT, REPLAY_ID, REPLAY_ID_CHARS, REPLAY_INITIAL_WEIGHT, REPLAY_INPUTS, REPLAY_INT, REPLAY_LEARNING_RATE, REPLAY_NULL, REPLAY_OBJECT, REPLAY_STRING, REPLAY_TABLE_BITS, REPLAY_TRUE, REPLAY_UNDEFINED, REPLAY_VELOCITY, REPLAY_WEIGHT_SETS, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RankingRow, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, ReplayBar, ReplayBitCoder, ReplayCodec, ReplayFile, ReplayNode, ReplaySession, RewardCard, RewardGoldFX, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePackageCard, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, SelectionListTableRow, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListChip, ServerListMenu, ServerListPasswordPrompt, ServerListRow, ServerService, ServiceBase, SessionOverlay, SettingChoice, SettingRow, SettingSlider, SettingToggle, SettingsCard, SettingsPage, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeSweep, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShopPriceTag, ShopUI, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialBadge, SocialButton, SocialChat, SocialChatConnection, SocialHeader, SocialIconButton, SocialMemberList, SocialMemberRow, SocialMenu, SocialMenuToggleButton, SocialPopup, SocialPopupRow, SocialRow, SocialSearchField, SocialTab, SocialTabBar, SocialToast, SocialUI, SoundTab, Species, SpiderSprite, SpiderWebSprites, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamScore, TeamTrail, TerrainMovement, TextCache, ThirdEye, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchEditor, TouchGauge, TouchIcons, TouchLayout, TouchLayoutCard, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, Typography, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponListItem, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponSwitchPrediction, WinterLights, WinterSnowfall, WinterTheme, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actiontable, actorhitboxes, actorshapes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Vec2, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, burningeyes, burningfire, burninglimb, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_azure, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatpanel, chatsafety, checkbox, clanbrowsermenu, clanmenu, clanpanel, clanphotopanel, clanservice, clantab, clanui, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, controlsurface, createCappedHowl, createWeaponHowl, ctf_leaderboard, curve$jscomp$3, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, fireworkeffects, flag, flagalert, flameeffects, fontstyle, from$jscomp$9, fxtextures, game, gameattribute, gamebodybuilder, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, grapplecontroller, grapplegunsprite, grapplerope, grappleropeview, greencape, guestmenu, guestprofilemenu, handgrenadeicon, headeffect, highscoremenu, hudnotices, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, killfeed, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, matchbody, matchbroadphase, matchcontacts, matchmanifold, matchshape, matchsolver, matchworld, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, mobiletab, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicscontacts, physicsimpacts, physicsjoint, physicsmath, physicsmessage, physicsquery, physicsreplay, physicsrig, physicsterrain, physicsworker, physicsworld, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilechannels, profileduels, profilemenu, profilescrolllist, profilestanding, profilestatgrid, profileweapons, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, replaybar, replaycodec, replayfile, replaysession, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, sessionoverlay, setCookie, settingsform, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapesweep, shapezombie, shockrifletailrope, shockwavefilter, shopui, shurikenicon, slider, sludgeflow, smoothgraphics, snowballicon, socialchat, socialmenu, socialui, socialwindows, soundtab, species, spidersprite, spiderwebsprites, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamscore, teamtrail, terrainmovement, textcache, thirdeye, throwcharge, thumbnail, timer, touchcontrols, toucheditor, touchicons, touchlayout, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, typography, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, wintertheme, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
+export { AK47, AK47Ammo, AK47AmmoSprite, AK47Bullet, AK47BulletSprite, AK47Sprite, APIClient, AccountMenuStyle, AccountTab, AchievementAPI, AchievementBadge, AchievementCelebration, AchievementNotice, AchievementsTab, ActionTable, ActorHitboxes, ActorShapes, Agent, AgentMap, AmmoBar, Analytics, AnalyticsConsent, AnalyticsPanels, AnalyticsTracker, AnchorBase, Animation, Animations, Annihilator, AnnihilatorAmmo, AnnihilatorAmmoSprite, AnnihilatorMissile, AnnihilatorMissileSprite, AnnihilatorRocketSprite, AnnihilatorSprite, App, AppEvent, ArmLeftLowerSprite, ArmLeftUpperSprite, ArmRightLowerSprite, ArmRightUpperSprite, Arrow, ArrowSprite, AssetLoader, AudioEffects, AudioFiles, AudioManager, AudioPackCompressedURL, AudioPackURL, Background, BalaclavaHeadFit, BallCharge, BallSprite, BandanaRope, Barrett, BarrettAmmo, BarrettAmmoSprite, BarrettBullet, BarrettBulletSprite, BarrettSprite, Base62Charset, Base62Decode, Base62Encode, BaseSprite, BlackCape, BlueCape, BodyFactory, BodyType, Boomerang, BoomerangGun, BoomerangGunSprite, BoomerangSprite, Bouncyball, Bow, BowSprite, Box2DDebugDraw, BulletTrailRope, BulletTrails, BurnFlameBatch, BurnFlameRope, BurningEyes, BurningFire, BurningLimb, Button, CTFLeaderboardRow, CTFRowLabel, CachedTextSprite, Camera, CamoCape, CamoCapeDesert, CamoCapeJungle, CamoCapeSnow, CamoCapeWinter, CanDisplayFaceGear, Canvas, CanvasEvent, CapeAzure, CapeBlack, Carbine, CarbineBullet, CarbineBulletSprite, CarbineSprite, CatalogPanel, CatalogSurface, Chainsaw, ChainsawAmmo, ChainsawAmmoSprite, ChainsawSprite, ChatAnimation, ChatComposer, ChatConnectionBanner, ChatDialog, ChatEndAnimation, ChatMessageList, ChatPanel, ChatSafety, ChatWindow, Checkbox, CircleSprite, Clamp, ClanBrowserMenu, ClanChatPanel, ClanCrest, ClanMemberList, ClanMemberRow, ClanMenu, ClanPanel, ClanPhotoPanel, ClanScrollList, ClanService, ClanTab, ClanTableRow, ClanUI, Client, ClientPerformanceTracker, ClusterGrenadeIcon, ClusterNade, ClusterNadeBox, ClusterNadeBoxSprite, ClusterNadeFragment, ClusterNadeFragmentSprite, ClusterNadeSprite, ColorPicker, CommandConsole, ContentActionButton, ContentGearPreview, ContentMenu, ControlSurface, ControlsTab, CreationModePicker, CrouchLeftAnimation, CrouchMoveLeftAnimation, CrouchMoveRightAnimation, CrouchRightAnimation, CustomFace, Customization, CustomizationCatalog, CustomizationMenu, CustomizationSuccessFX, DBRowLabel, DMLeaderboardRow, DMRowLabel, DamageVignette, DamageVolumeIndex, Deagle, DeagleGesture, DeagleSprite, DefaultLegAnchors, DesertEagle, DesertEagleAmmo, DesertEagleAmmoSprite, DesertEagleBullet, DesertEagleBulletSprite, DesertEagleSprite, DevLog, Dragunov, DragunovBullet, DragunovSprite, DropDisplayTableRow, DropSelectionListTableRow, Dropdown, EditorSession, EditorsPanel, EmojiPicker, Energy, EnergyChaos, EnergyDragon, EnergyJetFeet, EnergyJetFeet2, EnergyJetFeet3, EnergyJetFeetRope, EnergyJetpack, EnergyShell, EnergyVacuum, EnergyZombieJet, EntityCategory, ErrorReporter, EscapeMenu, EscapeMenuButton, EventDispatcher, ExplosionEffects, ExplosionRayCallback, Extra, FaceBlueFireEyes, FaceFireEyes, FaceGreenFireEyes, FaceOrangeFireEyes, FacePinkFireEyes, FaceRedFireEyes, FaceYellowFireEyes, FallLeftAnimation, FallRightAnimation, FastDebugLineRenderer, FastRope, Feature, FeedbackPanel, FindWeaponCustomization, FinishGrid, FinishTile, FireworkEffects, FireworksElbowFrames, FireworksLeftAnimation, FireworksRightAnimation, FireworksShoulderFrames, FistSprite, FitBalaclava, FitHeadwear, FitOGBodyPart, FitShades, Flag, FlagAlert, FlagAlertRow, FlagSprite, FlakShell, FlakShellSprite, FlakShrapnel, FlakShrapnelSprite, Flakstorm, FlakstormSprite, FlameEffects, FlameThrower, FlameThrowerAmmo, FlameThrowerAmmoSprite, FlameThrowerLiquid, FlameThrowerLiquidSprite, FlameThrowerSprite, FontStyle, FraglineAnalyticsConfig, FriendRow, FriendsPanel, FxTextures, GAME_MODES, GEAR_TYPES, Game, GameAttribute, GameBodyBuilder, GameCommands, GameLobbyChatPanel, GameLobbyClient, GameMenu, GameObject, GameShape, GameStatus, GameoverDisplay, GearMenuSurface, GearPublishPanel, GetFaceTextureId, GetFlippedRagdollTextureId, GetHeadTextureId, GetLegAnchor, GetRagdollTexture, GetRagdollTextureId, GetZombieHeadTextureId, GetZombieTexture, Ghost, GhostBotDebris1, GhostBotDebris2, GhostBotDebris3, GhostBotDebrisSprite1, GhostBotDebrisSprite2, GhostBotDebrisSprite3, GhostLaser, GhostLaserSprite, GhostSprite, Gold, GoldCount, GoldSprite, GoldWindow, GoreRibbon, Gradient, GraphicsTab, GrappleController, GrappleGun, GrappleGunSprite, GrappleRope, GrappleRopeView, GreenCape, GuestMenu, GuestMenuButton, GuestProfileMenu, HandGrenadeIcon, HeadCompatibility, HeadEffect, HeadRaise, HeadSprite, HeadwearHeadFit, HealthBar, HealthBox, HealthBoxSprite, HighscoreMenu, HoldGunLeftAnimation, HoldGunRightAnimation, Hud, HudEvent, HudNotices, IOItem, IOScrollbar, ImgButton, IncompleteAccountTab, InitializeAudioEffects, InputDevice, InputField, InputState, Interpreter, Intersect, Intersect3, InvitationRow, ItemList, ItemMap, ItemOverview, ItemPicker, JetBar, JetFeetFlameRope, JetLeftAnimation, JetRightAnimation, JumpLeft2Animation, JumpLeftAnimation, JumpRight2Animation, JumpRightAnimation, KeyInput, KillFeed, Label, LabelContainer, LaserGun, LaserGunAmmo, LaserGunAmmoSprite, LaserGunBullet, LaserGunBulletSprite, LaserGunSprite, LauncherNade, LauncherNadeSprite, Layer, Leaderboard, Leaderboard1V1, LeaderboardCTF, LeaderboardDB, LeaderboardDBRow, LeaderboardDM, LeaderboardRow, LeaderboardTDM, LeaderboardTDMRow, LeaderboardTR, LegLeftLowerSprite, LegLeftUpperSprite, LegRightLowerSprite, LegRightUpperSprite, LevelBar, LightningBeamShader, LineGunPrefab, LineGunSprite, LineSprite, LinkGun, LinkGunAmmo, LinkGunAmmoSprite, LinkGunSprite, LinkGunWater, LoadingMenu, LobbyActionButton, LobbyChatPanel, LobbyConfigPanel, LobbyIcons, LobbyInvitationBanner, LobbyInvitePanel, LobbyOverlayPanel, LobbyPlayerList, LobbyTextButton, LocalMovementPrediction, LoginActionButton, LoginMenu, LogoutMenu, M60, M60Bullet, M60BulletSprite, M60Sprite, MAC10, MAC10Ammo, MAC10AmmoSprite, MAC10Bullet, MAC10BulletSprite, MAC10Sprite, MAP_TYPES, MAX_SIMULTANEOUS_SOUND_INSTANCES, MAX_SIMULTANEOUS_WEAPON_SOUND_INSTANCES, MagazineWeaponSprite, MagicLeftAnimation, MagicRightAnimation, Manager, MapContentPanel, MapDisplayTableRow, MapMenuSurface, MapPublishPanel, MapSelectionListTableRow, MaskBits, MatchBody, MatchBroadPhase, MatchContact, MatchContactEdge, MatchContacts, MatchFixture, MatchManifold, MatchShape, MatchSolver, MatchWorld, MedalsTab, MemberBrowserMenu, MemberDropdown, MemberDropdownActionRow, MemberMenu, MemberMenuButton, Menu, MenuActionButton, MenuBackground, MenuHighlights, MenuPanelViewport, Minigun, MinigunAmmo, MinigunAmmoSprite, MinigunBullet, MinigunBulletSprite, MinigunSprite, Minimap, MinimizedWeaponMenu, MixPaintColor, MobileTab, ModelEvent, Nade, NadeBox, NadeBoxSprite, NadeLauncher, NadeLauncherAmmo, NadeLauncherAmmoSprite, NadeLauncherSprite, NadeSprite, NavigationMenu, NearLegBootAnchorDrop, NetworkBinaryReader, NetworkUpdateBuffer, NewsItem, NewsMenu, NewsScrollbar, NinjaBalaclavaHeadFit, NinjaTacticalHeadFit, NoticeCard, OGShadesHeadFit, OneVOneLeaderboardRow, OneVOneRowLabel, OrangeCape, OrderedContainer, OverviewTab, PC, PE, PP, PVPClient, PVPMenu, PVPResultMenu, PVPRulesPanel, PaintBalloon, PaintBalloonIcon, PaintBalloonSprite, PaintBeamSprite, PaintEffects, PaintLine, PaintLineLayer, PaintLineSprite, PaintShotScale, PaintSplashRope, PaintTeamColor, PaintTextures, Paintball, PaintballGunPrefab, PaintballGunSprite, PaintballSprite, Parallax, ParticleContainer, ParticleEffects, ParticleEmitter, PartnerMenu, PhysicsBatch, PhysicsBounds, PhysicsContacts, PhysicsImpacts, PhysicsJoint, PhysicsMath, PhysicsMessage, PhysicsQuery, PhysicsReplay, PhysicsRig, PhysicsRigBody, PhysicsRotation, PhysicsTerrain, PhysicsTransform, PhysicsVector, PhysicsWorker, PhysicsWorld, PinkCape, Player, PlayerDropdown, PlayerDropdownActionRow, PlayerEvent, PlayerHeadFits, PlayerRow, PredictionController, Prefab, PrefabClasses, PrefabList, Prefabs, ProfileActionButton, ProfileChannelCard, ProfileChannels, ProfileDuels, ProfileMenu, ProfileScrollList, ProfileSpinner, ProfileStanding, ProfileStatGrid, ProfileWeapons, ProjectilePhysics, ProjectileTrailRope, ProneEndAnimation, ProneLeftAnimation, ProneMoveLeftAnimation, ProneMoveRightAnimation, ProneRightAnimation, ProneScopeGunLeftAnimation, ProneScopeGunRightAnimation, Protocol, PulseGun, PulseGunAmmo, PulseGunAmmoSprite, PulseGunBullet, PulseGunBulletSprite, PulseGunSprite, PunchLeftAnimation, PunchRightAnimation, PurchasePanel, QuadMesh, REPLAY_ARRAY, REPLAY_DECIMAL, REPLAY_FALSE, REPLAY_FLOAT, REPLAY_ID, REPLAY_ID_CHARS, REPLAY_INITIAL_WEIGHT, REPLAY_INPUTS, REPLAY_INT, REPLAY_LEARNING_RATE, REPLAY_NULL, REPLAY_OBJECT, REPLAY_STRING, REPLAY_TABLE_BITS, REPLAY_TRUE, REPLAY_UNDEFINED, REPLAY_VELOCITY, REPLAY_WEIGHT_SETS, RLRocket, RLRocketSprite, RPG, RPGAmmo, RPGAmmoSprite, RPGRocket, RPGRocketSprite, RPGSprite, RandomBrightColor, RankingMenu, RankingRow, RawHowl, RayParticle, RaycastBulletCallback, RaycastBulletCollectCallback, RaycastCallback, RectangleSprite, RedCape, RedCapeCenturion, RegisterMenu, Registry, ReloadLeftAnimation, ReloadRightAnimation, RemoteHitTimeline, RemoteSnapshotClock, RenameMenu, RenderStats, RendererFactory, ReplayBar, ReplayBitCoder, ReplayCodec, ReplayFile, ReplayNode, ReplaySession, RewardCard, RewardGoldFX, RewardsMenu, Rifle, RifleAmmo, RifleAmmoSprite, RifleBullet, RifleBulletSprite, RifleSprite, RocketEffects, RocketLauncher, RocketLauncherSprite, RollLeftAnimation, RollRightAnimation, RowLabel, SMGAmmo, SMGAmmoSprite, SaluteLeftAnimation, SaluteRightAnimation, SapphirePackageCard, SapphirePanel, SawedOff, SawedOffPellet, SawedOffPelletSprite, SawedOffSprite, ScopeGunLeftAnimation, ScopeGunRightAnimation, SelectionListScrollbar, SelectionListTableRow, ServerCreationMenu, ServerCustomizationMenu, ServerDetailMenu, ServerListChip, ServerListMenu, ServerListPasswordPrompt, ServerListRow, ServerService, ServiceBase, SessionOverlay, SettingChoice, SettingRow, SettingSlider, SettingToggle, SettingsCard, SettingsPage, SettingsPanel, SettingsTab, ShapeCircle, ShapeCompound, ShapeOptions, ShapePlayer, ShapeRectangle, ShapeSweep, ShapeZombie, ShockRifle, ShockRifleAmmo, ShockRifleAmmoSprite, ShockRifleBullet, ShockRifleBulletSprite, ShockRifleSprite, ShockRifleTailRope, ShockwaveFilter, ShootBowLeftAnimation, ShootBowRightAnimation, ShopPriceTag, ShopUI, ShortAngle, Shotgun, ShotgunAmmo, ShotgunAmmoSprite, ShotgunPellet, ShotgunPelletSprite, ShotgunSprite, ShurikenBlade, ShurikenBladeSprite, ShurikenBox, ShurikenBoxSprite, ShurikenIcon, ShutdownNotice, Slider, SludgeFlow, SludgeGlob, SludgeGlobSprite, SludgePuddle, SludgePuddleSprite, Sludger, SludgerSprite, SmoothGraphics, SnowballBox, SnowballBoxSprite, SnowballIcon, SnowballProjectile, SnowballProjectileSprite, SocialBadge, SocialButton, SocialChat, SocialChatConnection, SocialHeader, SocialIconButton, SocialMemberList, SocialMemberRow, SocialMenu, SocialMenuToggleButton, SocialPopup, SocialPopupRow, SocialRow, SocialSearchField, SocialTab, SocialTabBar, SocialToast, SocialUI, SoundTab, Species, SpiderSprite, SpiderWebSprites, SplitCape, SplitCape2, SplitCape3, SplitCape4, SplitCape5, SpriteFactory, SpriteMap, StandAnimation, StateChange, StaticMapCache, Stats, SubmachineGun, SubmachineGunBullet, SubmachineGunBulletSprite, SubmachineGunSprite, SwitchLeftAnimation, SwitchRightAnimation, TDMRowLabel, TRLeaderboardRow, TRRowLabel, Team, TeamScore, TeamTrail, TerrainMovement, TextCache, ThirdEye, ThrowCharge, ThrowLeftAnimation, ThrowNadeLeftAnimation, ThrowNadeRightAnimation, ThrowRightAnimation, Thumbnail, Timer, TinyShrapnel, TinyShrapnelSprite, ToPrecision, TorsoLowerSprite, TorsoUpperSprite, TossLeftAnimation, TossRightAnimation, TouchControls, TouchEditor, TouchGauge, TouchIcons, TouchLayout, TouchLayoutCard, TouchSpectator, TouchStick, TournamentAPI, TournamentMedals, TournamentMenu, TrailSprite, Trainer, Typography, UIDpool, UITheme, UPResetMenu, User, UserInput, UserMenu, UserService, Uzi, UziBullet, UziBulletSprite, UziSprite, VictoryPodium, Visualizer, WalkLeftAnimation, WalkRightAnimation, WaveLeftAnimation, WaveRightAnimation, WeaponBashLeftAnimation, WeaponBashRightAnimation, WeaponButton, WeaponContainer, WeaponContentPanel, WeaponDisplayTableRow, WeaponListItem, WeaponMenu, WeaponMenuPreview, WeaponPrediction, WeaponPredictionController, WeaponSelectionListTableRow, WeaponSwitchPrediction, WinterLights, WinterSnowfall, WinterTheme, X75, X75Ammo, X75AmmoSprite, X75Nade, X75NadeSprite, X75Sprite, XPProgression, YellowCape, Zombie, ZombieArmLeftLowerSprite, ZombieArmLeftUpperSprite, ZombieArmRightLowerSprite, ZombieArmRightUpperSprite, ZombieHeadSprite, ZombieLegLeftLowerSprite, ZombieLegLeftUpperSprite, ZombieLegRightLowerSprite, ZombieLegRightUpperSprite, ZombieTorsoLowerSprite, ZombieTorsoUpperSprite, accountmenustyle, accounttab, achievementapi, achievementbadge, achievementnotice, achievementstab, actiontable, actorhitboxes, actorshapes, agent, analytics, analyticsconfig, analyticsconsent, analyticstracker, animations, annihilatorLethalRadius, annihilatorsprite, apiConfig, apiDomain, apiLocal, apiclient, app, arrowsInv, assetloader, audiofiles, audiofx, audiopack, azertyMap, b2AABB, b2Vec2, background, ballcharge, bandanarope, basesprite, blackcape, bluecape, bodyfactory, box2ddebugdraw, bullettrailrope, bullettrails, burnflamerope, burningeyes, burningfire, burninglimb, button, camocape, camocape_desert, camocape_jungle, camocape_snow, camocape_winter, canvas, canvasevent, cape_azure, cape_black, catalogpanel, characterMap, characterMapCTRL, characterMapShift, chatpanel, chatsafety, checkbox, clanbrowsermenu, clanmenu, clanpanel, clanphotopanel, clanservice, clantab, clanui, client, clientperformancetracker, clustergrenadeicon, colorpicker, commandconsole, contentmenu, controlstab, controlsurface, createCappedHowl, createWeaponHowl, ctf_leaderboard, curve$jscomp$3, customevent, customface, customizationcatalog, customizationmenu, customizationsuccessfx, damagevignette, damagevolumeindex, db_leaderboard, deaglegesture, dm_leaderboard, dp, dropdown, editorsession, editorspanel, energy, energychaos, energydragon, energyjetfeet, energyjetfeet2, energyjetfeet3, energyjetfeetrope, energyjetpack, energyshell, energyvacuum, energyzombiejet, entitycategory, errorreporter, escapemenu, eventdispatcher, explosioneffects, extra, facebluefireeyes, facefireeyes, facegreenfireeyes, faceorangefireeyes, facepinkfireeyes, faceredfireeyes, faceyellowfireeyes, fastAtan2, fastSplice, fastdebuglinerenderer, fastrope, feature, feedbackpanel, fireworkeffects, flag, flagalert, flameeffects, fontstyle, from$jscomp$9, fxtextures, game, gameattribute, gamebodybuilder, gamelobby, gamemenu, gamemodes, gameobject, gameshape, gearData, gearKey, gearPrefix, getDir, getDomain, ghost, goldcount, goreribbon, gradient, graphicstab, grapplecontroller, grapplegunsprite, grapplerope, grappleropeview, greencape, guestmenu, guestprofilemenu, handgrenadeicon, headeffect, highscoremenu, hudnotices, imgbutton, incompleteaccounttab, inputdevice, inputfield, inputstate, itemlist, itemoverview, itempicker, keyinput, killfeed, label, labelcontainer, layer, leaderboard, levelbar, lightningbeamshader, linkgunwater, loadingmenu, lobbyactionbutton, lobbychat, lobbyicons, lobbypanels, loginmenu, logoutmenu, mag, magazineweaponsprite, manager, mapType, mapcontentpanel, mappublishpanel, matchbody, matchbroadphase, matchcontacts, matchmanifold, matchshape, matchsolver, matchworld, medalstab, memberbrowsermenu, membermenu, menu, menubackground, menuhighlights, menupanelviewport, mobiletab, modelevent, navigationmenu, newsmenu, norm, numberWithPeriods, onevone_leaderboard, orangecape, orderedcontainer, overviewtab, paintballprefabs, paintballsprites, painteffects, paintlinelayer, parallax, parsedUrl, particlecontainer, particleeffects, partnermenu, perp, physicsconstants, physicscontacts, physicsimpacts, physicsjoint, physicsmath, physicsmessage, physicsquery, physicsreplay, physicsrig, physicsterrain, physicsworker, physicsworld, pinkcape, player, playerdropdown, playerevent, polyArea, polyAreaTri, polyBounds, polyCenter, polyCenterArr, polyRotateCopy, predictioncontroller, prefablist, profileactionbutton, profilechannels, profileduels, profilemenu, profilescrolllist, profilestanding, profilestatgrid, profileweapons, project, projectilephysics, projectiletrailrope, protocol, purchasepanel, pvpclient, pvpmenu, pvpresultmenu, quadmesh, rankingmenu, rayparticle, rdScale, rdZombieScale, redcape, redcapecenturion, reducedLowerArmTextureScale, registermenu, registry, remotehittimeline, renamemenu, rendererfactory, renderstats, replaybar, replaycodec, replayfile, replaysession, rewardgoldfx, rewardsmenu, rocketeffects, sapphirepanel, sawedoffsprite, servercreationmenu, servercustomizationmenu, serverdetailmenu, serverlistmenu, serverservice, servicebase, sessionoverlay, setCookie, settingsform, settingspanel, settingstab, shapecircle, shapecompound, shapeoptions, shapeplayer, shaperectangle, shapesweep, shapezombie, shockrifletailrope, shockwavefilter, shopui, shurikenicon, shutdownnotice, slider, sludgeflow, smoothgraphics, snowballicon, socialchat, socialmenu, socialui, socialwindows, soundtab, species, spidersprite, spiderwebsprites, splitcape, splitcape2, splitcape3, splitcape4, splitcape5, statechange, staticmapcache, stats, tdm_leaderboard, team, teamscore, teamtrail, terrainmovement, textcache, thirdeye, throwcharge, thumbnail, timer, touchcontrols, toucheditor, touchicons, touchlayout, tournamentapi, tournamentmedals, tournamentmenu, tr_leaderboard, trainer, typography, uidpool, uintToArr, upresetmenu, userinput, usermenu, userservice, util, victorypodium, visualizer, weaponcontainer, weaponcontentpanel, weaponprediction, weaponpredictioncontroller, whitelabel, wintertheme, xorshift128, xorshift128_seed, xpprogression, yellowcape, zombie };
 export * as PIXI from "pixi.js";
